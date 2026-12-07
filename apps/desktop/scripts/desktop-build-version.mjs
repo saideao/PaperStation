@@ -24,6 +24,7 @@
  */
 
 import { parse } from 'semver'
+import { PRODUCT } from './product.mjs'
 
 /** Environment variable that carries the build version through one packaging and upload run. */
 export const DESKTOP_BUILD_VERSION_ENV = 'DSH_DESKTOP_BUILD_VERSION'
@@ -90,6 +91,23 @@ export function resolveDesktopBuildVersion(env, productVersion) {
   const buildVersion = env[DESKTOP_BUILD_VERSION_ENV]?.trim()
   if (buildVersion === undefined || buildVersion === '') return productVersion
   return validateDesktopBuildVersion(buildVersion, productVersion)
+}
+
+/**
+ * Resolve the installed app version. An ordinary PaperStation package uses its own release number.
+ * Explicit harness builds and updater qualification retain their harness version contract.
+ * @param {NodeJS.ProcessEnv} env - Packaging mode and any numbered build override.
+ * @param {string} dshVersion - Version of the bundled harness runtime.
+ * @param {boolean} updaterQualification - Whether the package is part of an installed-updater fixture.
+ * @returns {string} The version for the app manifest and installer.
+ */
+export function resolvePackagedDesktopVersion(env, dshVersion, updaterQualification = false) {
+  const requested = env[DESKTOP_BUILD_VERSION_ENV]?.trim()
+  if (!updaterQualification && env.PAPERPANEL_BUILD !== 'test'
+    && (requested === undefined || requested === '' || requested === PRODUCT.version)) {
+    return validateDesktopBuildVersion(PRODUCT.version, PRODUCT.version)
+  }
+  return resolveDesktopBuildVersion(env, dshVersion)
 }
 
 /**

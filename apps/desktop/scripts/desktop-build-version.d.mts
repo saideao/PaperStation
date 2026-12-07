@@ -17,6 +17,11 @@ export function validateDesktopBuildVersion(buildVersion: string, productVersion
  */
 export function resolveDesktopBuildVersion(env: NodeJS.ProcessEnv, productVersion: string): string
 
+/** Installed PaperStation version, or the harness version for explicit harness builds. */
+export function resolvePackagedDesktopVersion(
+  env: NodeJS.ProcessEnv, dshVersion: string, updaterQualification?: boolean,
+): string
+
 /**
  * Everything a build version carries before its date, including the trailing separator.
  * @param productVersion - Version the manifests declare.

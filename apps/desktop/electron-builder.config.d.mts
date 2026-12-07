@@ -16,6 +16,8 @@ export interface DesktopElectronBuilderConfig {
   ]
   readonly extraMetadata: {
     readonly dshDesktopAppId: string
+    /** The installed application version when packaging overrides the workspace manifest. */
+    readonly version?: string
     readonly author?: { readonly name: string }
     readonly description?: string
   }

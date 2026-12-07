@@ -11,6 +11,7 @@ import {
 import { installPaperStationLicenses } from './paperpanel-licenses.ts'
 import { installPaperPanelTestCopyWindows } from './paperpanel-test-copy.ts'
 import { PRODUCT_NAME, PRODUCT_VERSION } from './product.ts'
+import { VERSION_NOTICE_URL, VersionNotice, versionNoticeFixture } from './version-notice.ts'
 import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
@@ -903,6 +904,27 @@ async function main(): Promise<void> {
     if (owner === undefined || event.sender !== owner.webContents || event.senderFrame !== owner.webContents.mainFrame
       || !event.senderFrame.url.startsWith('dsh-app://app/')) throw new Error('Rejected Platform command')
     return owner
+  }
+  if (RELEASE_SURFACES && (process.platform === 'darwin' || process.platform === 'win32')) {
+    const endpoint = RELEASE_BUILD && app.isPackaged ? new URL(VERSION_NOTICE_URL)
+      : TEST_BUILD ? versionNoticeFixture(process.env.PAPERPANEL_TEST_VERSION_NOTICE_URL) : undefined
+    const versionNotice = new VersionNotice(endpoint, TEST_BUILD ? PRODUCT_VERSION : app.getVersion(), process.platform,
+      (notice) => {
+        const owner = mainWindow
+        if (owner !== undefined && !owner.isDestroyed()) owner.webContents.send(DESKTOP_IPC.versionNoticeChanged, notice)
+      }, url => shell.openExternal(url))
+    ipcMain.handle(DESKTOP_IPC.versionNoticeStatus, (event) => { assertMainApplication(event); return versionNotice.notice })
+    ipcMain.handle(DESKTOP_IPC.versionNoticeCheck, (event) => { assertMainApplication(event); return versionNotice.check('manual') })
+    ipcMain.handle(DESKTOP_IPC.versionNoticeDismiss, (event, version: unknown) => {
+      assertMainApplication(event)
+      versionNotice.dismiss(version)
+    })
+    ipcMain.handle(DESKTOP_IPC.versionNoticeDownload, (event, version: unknown) => {
+      assertMainApplication(event)
+      return versionNotice.download(version)
+    })
+    app.on('will-quit', () => { versionNotice.dispose() })
+    versionNotice.start()
   }
   installFileActions(assertMainApplication, () => hostUrl)
   ipcMain.on(PLATFORM_IPC.bootstrap, (event) => {

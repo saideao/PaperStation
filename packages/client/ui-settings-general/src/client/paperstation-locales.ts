@@ -2,7 +2,7 @@
 export const paperstationZh = {
   'pp.group.conversation': '对话',
   'pp.group.other': '其他',
-  'pp.version.preview': '{version} 预览版',
+  'pp.version.preview': '预览版 {version}',
   'pp.version.copy': '复制',
   'pp.copied': '已复制',
   'licenses.title': '开源许可',

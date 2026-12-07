@@ -1,7 +1,7 @@
 import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/types'
 /** Origin-scoped boot, native directory selection, host paths of picked files, and update presentation with native confirmation actions. */
 
-import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import type { DesktopChannelState, DesktopChannelChangeResult, DesktopVersionNotice, DesktopVersionNoticeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import type { DesktopShortcutInput, ShortcutConfigSnapshot, ShortcutSaveResult } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { DESKTOP_IPC, RELEASE_SURFACES_ARGUMENT, SCHEME, type DshDesktopProductApi, type DesktopUpdatePresentation } from './ipc.ts'
@@ -89,6 +89,19 @@ function createProductApi(): DshDesktopProductApi {
         return () => { ipcRenderer.off(DESKTOP_IPC.shortcutsChanged, handle) }
       },
     },
+    ...(releaseSurfaces && (process.platform === 'darwin' || process.platform === 'win32') ? {
+      versionNotice: {
+        status: () => ipcRenderer.invoke(DESKTOP_IPC.versionNoticeStatus) as Promise<DesktopVersionNotice | undefined>,
+        check: () => ipcRenderer.invoke(DESKTOP_IPC.versionNoticeCheck) as Promise<DesktopVersionNoticeResult>,
+        dismiss: version => ipcRenderer.invoke(DESKTOP_IPC.versionNoticeDismiss, version) as Promise<void>,
+        download: version => ipcRenderer.invoke(DESKTOP_IPC.versionNoticeDownload, version) as Promise<void>,
+        subscribe(listener) {
+          const handle = (_event: Electron.IpcRendererEvent, notice: DesktopVersionNotice | undefined): void => { listener(notice) }
+          ipcRenderer.on(DESKTOP_IPC.versionNoticeChanged, handle)
+          return () => { ipcRenderer.off(DESKTOP_IPC.versionNoticeChanged, handle) }
+        },
+      },
+    } : {}),
     ...releaseSurfaces ? {} : { updates: createDesktopUpdateBridge() },
   }
 }

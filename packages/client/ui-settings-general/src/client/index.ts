@@ -34,7 +34,7 @@ import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client
 import { createSettingsShellStore } from './shell-store.ts'
 import { SettingsRoot } from './SettingsRoot.tsx'
 import { DesktopUpdateBadge } from './DesktopUpdateIndicator.tsx'
-import type { DesktopUpdateBridge } from '../types.ts'
+import type { DesktopUpdateBridge, DesktopVersionNoticeBridge } from '../types.ts'
 import { DesktopChannelSource } from './desktop-channel-source.ts'
 import { registerDesktopSkillsSettings } from './skills-settings-client.tsx'
 import { DesktopChannelRow, DesktopChannelToast } from './DesktopChannelRow.tsx'
@@ -43,6 +43,8 @@ import { CloseLabel, HeaderContent, TriggerContent } from './chrome.tsx'
 import { GeneralSection } from './GeneralSection.tsx'
 import { UsageSection } from './PaperPanelSections.tsx'
 import { CurrentVersionRow } from './CurrentVersionRow.tsx'
+import { DesktopVersionNoticeCard } from './DesktopVersionNoticeCard.tsx'
+import { observeDesktopVersionNotice } from './desktop-version-notice-source.ts'
 import { DeveloperToolsRow, type DeveloperToolsRowInjected } from './DeveloperToolsRow.tsx'
 import { SettingsDocumentAction } from './SettingsDocumentAction.tsx'
 import type { SettingsDocumentActionInjected } from './SettingsDocumentAction.tsx'
@@ -111,14 +113,32 @@ export function apply(ctx: ClientContext): void {
       },
     }),
   }, DeveloperToolsRow))
+  const carrier = (globalThis as typeof globalThis & { dshDesktop?: {
+    protocolVersion: number
+    updates?: DesktopUpdateBridge
+    versionNotice?: DesktopVersionNoticeBridge
+  } }).dshDesktop
+  const noticeBridge = carrier?.protocolVersion === 1 ? carrier.versionNotice : undefined
   // Version information follows the core preferences.
   ctx.slots.inject('settings.general.item', () => ctx.slots.register({
     name: 'settings.general.item', id: 'current-version', order: 100, locale: NS,
+    inject: () => noticeBridge === undefined ? {} : { checkVersion: () => noticeBridge.check() },
   }, CurrentVersionRow))
+  if (noticeBridge !== undefined) {
+    const versionNotice = observeDesktopVersionNotice(noticeBridge)
+    ctx.effect(() => () => { versionNotice.dispose() }, 'ui-settings-general: version notice carrier')
+    ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+      name: 'shell.overlay', id: 'desktop-version-notice', locale: NS,
+      inject: () => ({
+        hooks: { versionNotice: versionNotice.notice },
+        dismiss: (version: string) => noticeBridge.dismiss(version),
+        download: (version: string) => noticeBridge.download(version),
+      }),
+    }, DesktopVersionNoticeCard))
+  }
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-general: dictionaries')
   registerDesktopSkillsSettings(ctx)
   const connection = ctx.get('connection') as ConnectionHandle
-  const carrier = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge } }).dshDesktop
   const desktopUpdate = new DesktopUpdateSource(carrier?.protocolVersion === 1 ? carrier.updates : undefined)
   ctx.effect(() => () => { desktopUpdate.dispose() }, 'ui-settings-general: desktop update carrier')
   const channelBridge = carrier?.protocolVersion === 1 ? carrier.updates?.channels : undefined

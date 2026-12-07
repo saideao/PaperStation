@@ -41,6 +41,26 @@ export interface DesktopUpdateView {
   readonly opening: boolean
 }
 
+/** A version reminder carries display text only. Desktop retains the download URL. */
+export interface DesktopVersionNotice {
+  readonly version: string
+  readonly notes?: string
+}
+
+/** Result of an explicit check selected by the About row. */
+export type DesktopVersionNoticeResult =
+  | { readonly kind: 'current' | 'failed' }
+  | { readonly kind: 'available'; readonly version: string }
+
+/** Isolated Electron preload for the notice-only update surface. */
+export interface DesktopVersionNoticeBridge {
+  status(): Promise<DesktopVersionNotice | undefined>
+  check(): Promise<DesktopVersionNoticeResult>
+  dismiss(version: string): Promise<void>
+  download(version: string): Promise<void>
+  subscribe(listener: (notice: DesktopVersionNotice | undefined) => void): () => void
+}
+
 /** Shell-owned channel choices exposed through the isolated preload. */
 export type DesktopUpdateChannel = 'nightly' | 'stable'
 

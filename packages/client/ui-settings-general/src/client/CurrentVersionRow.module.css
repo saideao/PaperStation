@@ -25,3 +25,68 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.check .checkButton {
+  flex: none;
+  height: 36px;
+  min-width: 90px;
+  padding: 0 14px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .check .checkButton:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.checkStatus {
+  min-width: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.checkStatus:empty {
+  display: none;
+}
+
+.checkStatus[data-available] {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  animation: check-spin 1s linear infinite;
+}
+
+@keyframes check-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .check {
+    flex-basis: 100%;
+  }
+}

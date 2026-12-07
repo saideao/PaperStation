@@ -18,4 +18,4 @@ export const PRODUCT_LEGACY_WORKSPACE_FOLDER: string = 'PaperPanel'
  */
 export const PRODUCT_KEYCHAIN_NAME: string = 'PaperPanel'
 /** The product's own version (`version` in paperpanel.config.json; keep the two equal), shown in Settings. */
-export const PRODUCT_VERSION: string = '0.1.0'
+export const PRODUCT_VERSION: string = '0.1.1'

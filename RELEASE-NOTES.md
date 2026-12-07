@@ -35,4 +35,4 @@ Download the installer for your system from the official PaperStation GitHub Rel
 - **CodeBuddy hasn't been tested on a real Windows machine yet.**
 - **CodeBuddy isn't available in the Mac paper sidebar yet.** Use it from the Code Agent page. Also, local agents in the sidebar can only connect through port 443 or a proxy on your computer; if your network needs a direct connection to a remote proxy on another port, agents in the sidebar won't be able to connect.
 - **Local CLI sign-in expires.** If the CLI can't refresh its sign-in, sign in again with that CLI in a terminal, then go back to PaperStation and try again.
-- **No automatic updates.** When a new version is out, download the new installer from the official GitHub Releases page.
+- **No automatic updates.** When a new version is available, PaperStation shows a notice in the bottom-right corner. You can also click **Check for updates** in Settings. Click **Download** to get the new installer from the official GitHub Releases page and install it yourself. If your computer can only connect to the internet through a system proxy, you may not see the notice.
