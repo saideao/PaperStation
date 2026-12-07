@@ -1,0 +1,170 @@
+/* PaperStation (Max brand/licenses-page): the open-source licence page inside the settings content area. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  gap: 8px;
+}
+
+.back {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .back:hover { color: var(--dsw-alias-label-primary); }
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.searchInput {
+  width: 200px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  outline: none;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+}
+
+.searchInput:focus { box-shadow: inset 0 0 0 1px var(--dsw-focus-ring-color); }
+
+.count {
+  min-width: 44px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.arrow:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) {
+  .arrow:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.copy:disabled { color: var(--dsw-alias-label-tertiary); cursor: default; }
+
+.intro {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.box {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-module-platform);
+  /* A scrolling child on this raised surface uses the raised scrollbar pair. */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  color: var(--dsw-alias-label-primary);
+  font: 12px / 1.5 var(--dsw-font-mono, ui-monospace, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.box b { font-weight: 600; }
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 200px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font: 13px / 20px var(--dsw-font-family, system-ui);
+}
+
+.hit {
+  border-radius: 2px;
+  background: var(--pp-find-hit);
+  color: inherit;
+}
+
+.hitCurrent {
+  border-radius: 2px;
+  background: var(--pp-find-current);
+  color: inherit;
+}
+
+.chromiumNote {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.chromium {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chromium:hover { text-decoration: underline; }
+}

@@ -1,0 +1,120 @@
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+.leading,
+.model,
+.fixed {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* Reserve an intrinsic starting width for the leading labels and their
+   controls. The model takes the deficit once this space is reached. */
+.leading {
+  flex: 1 0 min-content;
+  min-inline-size: min-content;
+}
+
+.model {
+  flex: 0 1 auto;
+  min-inline-size: min-content;
+}
+
+.fixed {
+  flex: none;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.model:empty,
+.fixed:empty {
+  display: none;
+}
+
+.leading > *,
+.model > * {
+  max-inline-size: 100%;
+}
+
+.label {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wrapping supplies the intrinsic minimum. Clamp the inner text to one line,
+   so labels still gain all available room and never change row height. The
+   floor below sits on the outer label, never in the clamped box: a spacer
+   inside it counts as a hidden line, and Chromium draws an ellipsis even on a
+   name that fits (#底座:#60). Lines break at any character and start at the left, so a
+   cut name fills its room instead of stopping at a hyphen in the middle. */
+.row .label {
+  overflow: hidden;
+  text-align: start;
+}
+
+.row .text {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.leading .label {
+  --dsw-composer-label-min: 7ch;
+}
+
+.model .label {
+  --dsw-composer-label-min: 9ch;
+}
+
+/* The floor applies only to a name longer than it: a shorter name keeps its own
+   width, its chevron right after it (Max #底座:#60 fef7679d). The label's
+   minimum is the smaller of its text and the floor; the clamped inner text
+   supplies the rest. */
+:is(.leading, .model) .label {
+  min-inline-size: calc-size(max-content, min(size, var(--dsw-composer-label-min)));
+}
+
+/* Engines without calc-size() (WebKit) keep a floor spacer outside the clamped
+   text: there a short name is padded to the floor, but no name is cut below it. */
+@supports not (min-inline-size: calc-size(max-content, size)) {
+  :is(.leading, .model) .label::after {
+    display: block;
+    inline-size: var(--dsw-composer-label-min);
+    max-inline-size: 100%;
+    block-size: 0;
+    content: '';
+  }
+}
+
+.row[data-composer-compact] .label {
+  max-inline-size: var(--dsw-composer-label-min, 100%);
+}
+
+.row[data-composer-compact] [data-composer-icon-fallback],
+.row:not([data-composer-compact]) [data-composer-compact-only] {
+  display: none;
+}
+
+.row[data-composer-tight] {
+  column-gap: 0;
+  padding-inline: 2px;
+}
+
+.row[data-composer-tight] :is(button, label) {
+  padding-inline: 2px;
+}
+
+.row[data-composer-tight] [data-icon^="dsw-icon-chevron-down-outline-"] {
+  display: none;
+}

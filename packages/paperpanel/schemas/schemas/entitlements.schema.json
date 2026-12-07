@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/entitlements.schema.json",
+  "title": "EntitlementSnapshot",
+  "description": "What the current account may use. Same shape as the future cloud-signed entitlement credential; in Phase 0–5 it comes from a local mock toggled in Settings. The UI decides everything from this object and never hard-codes 'free' or 'pro'.",
+  "type": "object",
+  "required": [
+    "plan",
+    "features",
+    "quotas",
+    "issued_at",
+    "expires_at",
+    "source"
+  ],
+  "properties": {
+    "plan": {
+      "description": "e.g. 'free', 'pro'.",
+      "type": "string"
+    },
+    "features": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/FeatureKey"
+      }
+    },
+    "quotas": {
+      "description": "Numeric limits, e.g. {\"trial_points\": 200}. Actual numbers are decided later. assistant_turns (0.5.14): free-plan total assistant turns per account; absent means not counted (ADR 0029 §9). As returned to the UI (getEntitlements, onEntitlementsChange), assistant_turns is the number of free turns left (P35-40).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      },
+      "not": {
+        "required": [
+          "fix_actions_trial"
+        ]
+      }
+    },
+    "quota_resets_at": {
+      "type": "object",
+      "description": "0.5.18, optional (P35-40): when a counted quota resets, per quota key. Absent while a quota accumulates without reset (the free assistant_turns for now); filled if pricing later makes it monthly or daily.",
+      "properties": {
+        "assistant_turns": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "issued_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "source": {
+      "description": "local_mock now; signed_credential once the cloud backend exists.",
+      "type": "string",
+      "enum": [
+        "local_mock",
+        "signed_credential"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "FeatureKey": {
+      "title": "FeatureKey",
+      "description": "One row of the free/pro table in the plan §1.",
+      "type": "string",
+      "enum": [
+        "dashboard",
+        "single_review_standard",
+        "patch_apply",
+        "pdf_annotate",
+        "cross_review",
+        "review_agent",
+        "custom_presets",
+        "auto_loop",
+        "import_reviews",
+        "assistant_chat"
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+/* PaperStation community edition (Max 6faf4db5): not set up yet, not an error — no amber, no red; theme variables only. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+.icon { flex: none; color: var(--dsw-alias-label-tertiary); }
+.text { flex: 1; min-width: 0; }
+.action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .action:hover { text-decoration: underline; }
+}

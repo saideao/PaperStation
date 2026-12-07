@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "本机 Agent",
+    "description": "在主对话中使用本机 Agent，可选 Claude Code、Codex 或 CodeBuddy。"
+  }
+}

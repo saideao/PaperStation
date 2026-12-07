@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/patch.schema.json",
+  "title": "Patch",
+  "description": "One change to the working copy. Every modification is a patch, so all of them can be undone and traced back to the issue that caused it. Never applied to the user's original files. Field notes — `revision_id`: The revision this patch belongs to (the revision it produces). `base_revision_id`: The revision whose content `target` and `before` refer to. `edit_id`: The ProposedEdit this patch realises, if any. Field notes — `target`: a SourceLocation for LaTeX/docx; a PdfTarget only for PDF-only projects.",
+  "type": "object",
+  "required": [
+    "id",
+    "base_revision_id",
+    "action",
+    "target",
+    "before",
+    "after",
+    "status",
+    "created_by",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "base_revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "issue_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "edit_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "round": {
+      "description": "Auto-revise loop round that produced this patch.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "action": {
+      "description": "Id of the Action that produced it. Built-in: 'fix.one_click', 'fix.on_demand', 'auto_loop.write', 'user.manual'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "prompt": {
+      "description": "The user's own instruction for an on-demand fix.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Short reason the agent gave for this edit, carried from its proposal (0.5.1). Untrusted model text (ModelText); not shown until the UI decides, never exported.",
+      "$ref": "common.schema.json#/$defs/ModelText"
+    },
+    "latex_risk_characters": {
+      "description": "Advisory only, service-derived at placement for pdfLaTeX text targets: first ten distinct non-ASCII code points in after absent from the pinned project's text sources. Never supplied by the model or client; omitted when empty or using XeLaTeX/LuaLaTeX. Display as plain text, never export or use as an apply gate (0.5.8).",
+      "type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1, "pattern": "^[^\\u0000-\\u007F]$"}
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/SourceLocation"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/PdfTarget"
+        }
+      ]
+    },
+    "before": {
+      "description": "Exact text at `target` in the base revision. Applying must verify it still matches.",
+      "type": "string"
+    },
+    "after": {
+      "type": "string"
+    },
+    "status": {
+      "description": "Storage lifecycle only. applied/reverted are legacy read aliases of committed; new writers must use proposed/stale/rejected/committed. Never rewrite historical JSON.",
+      "enum": [
+        "proposed",
+        "stale",
+        "rejected",
+        "committed",
+        "applied",
+        "reverted"
+      ]
+    },
+    "created_by": {
+      "$ref": "common.schema.json#/$defs/Actor"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "context": {
+      "title": "PatchContext",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "suffix": {
+          "type": "string",
+          "maxLength": 20
+        }
+      },
+      "required": [
+        "prefix",
+        "suffix"
+      ],
+      "additionalProperties": false
+    },
+    "reverts": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "stale_reason": {
+      "enum": [
+        "base_changed",
+        "overlap",
+        "before_mismatch",
+        "ambiguous_insertion",
+        "target_missing"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "committed",
+              "applied",
+              "reverted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "revision_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "stale"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "stale_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "stale_reason"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "stale"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "before": {
+            "const": ""
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "stale",
+              "rejected",
+              "committed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "context"
+        ]
+      }
+    }
+  ]
+}

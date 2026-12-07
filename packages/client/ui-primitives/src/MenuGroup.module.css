@@ -1,0 +1,84 @@
+.group {
+  position: relative;
+}
+
+.start {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.group + .group {
+  margin-top: 3px;
+}
+
+.heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 7px 2px;
+  /* PaperStation (#UI-design:#25, Max 09a18978 3): the menu's own opaque fill, stuck or not, so a row scrolling under a
+     title never shows through even before the title is seen as stuck; the same as the menu, so it shows no band. */
+  background: var(--dsw-menu-surface-fill);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.heading[data-has-action] {
+  padding-block: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.heading[data-stuck] {
+  background: linear-gradient(var(--dsw-alias-menu-group-header-fill), var(--dsw-alias-menu-group-header-fill)),
+    var(--dsw-menu-surface-fill);
+}
+
+/* PaperStation (Max eb0439c1 2): a stuck title's fill reaches 4px past it above and below, behind its text, so half a row
+   does not peek out from under it; nothing moves. */
+.heading[data-stuck]::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+  z-index: -1;
+  background: inherit;
+  pointer-events: none;
+}
+
+:global(html:not([data-platform='darwin'])) .heading {
+  border-radius: var(--dsw-radius-md);
+}
+
+/* PaperStation (#UI-design:#25, Max b3e00d75): a menu list with groups comes to rest on a whole row, just under the stuck
+   title (22px, plus the 4px its fill reaches past it), never with half a row cut off under it. A group's start rests at
+   the very top, its title in place. Every menu with groups shares this. */
+:global(:has(> [data-menu-group])) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 26px;
+}
+
+.group > :not([data-menu-group-heading]) {
+  scroll-snap-align: start;
+}
+
+/* The first row rests with its group's start (the title in place), not 4px below it. */
+.group > .heading + * {
+  scroll-snap-align: none;
+}
+
+.group > .start {
+  scroll-margin-top: -26px;
+}
+
+/* A stuck title's fill never reaches into the next group. */
+.group {
+  overflow: clip;
+}

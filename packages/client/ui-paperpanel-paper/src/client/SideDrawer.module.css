@@ -1,0 +1,112 @@
+/* The narrow paper page's right panel as a drawer (Max #底座:#52 1d1d3f0a 二). */
+
+/* The view's aside, narrow: over the page from the right, as wide as min(380px, page − 56px), from under the page header
+   down to the draft bar (--pp-drawer-bottom, the view measures it). Shut, it slides out and stays mounted (the agent keeps
+   running). */
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--pp-drawer-bottom, 0px);
+  z-index: 30;
+  width: min(380px, calc(100% - 56px));
+  max-width: none;
+  box-shadow: var(--dsw-elevation-panel, 0 8px 24px rgb(0 0 0 / 12%));
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 180ms var(--ds-ease-in-out), visibility 0s linear 180ms;
+}
+
+.drawer[data-open] {
+  transform: none;
+  visibility: visible;
+  transition: transform 180ms var(--ds-ease-in-out), visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer[data-open] {
+    transition: none;
+  }
+}
+
+.scrim {
+  position: absolute;
+  inset: 0 0 var(--pp-drawer-bottom, 0px);
+  z-index: 29;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .switch:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* While the drawer is shut: a small arc while the agent runs, an amber dot while it waits for the author. */
+.spinner,
+.dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.spinner {
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: drawer-turn 800ms linear infinite;
+}
+
+.dot {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2400ms; }
+}
+
+@keyframes drawer-turn {
+  to { transform: rotate(360deg); }
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}

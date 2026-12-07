@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/anchor.schema.json",
+  "title": "Anchor",
+  "description": "Computed position of an issue's quote (or one of its proposed edits) in one revision. A cache: it can always be recomputed from the quote, and is recomputed after every applied patch. Field notes — `edit_id`: Set when this anchor is for one ProposedEdit; absent = the issue's main quote.",
+  "type": "object",
+  "required": [
+    "issue_id",
+    "revision_id",
+    "status",
+    "computed_at"
+  ],
+  "properties": {
+    "issue_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "edit_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "exact",
+        "fuzzy",
+        "unlocated"
+      ],
+      "description": "exact = after normalization (only what ADR 0011 allows: NFKC, ligatures, line-end hyphenation, whitespace, punctuation width) the quote equals contiguous text in the document character for character. Any wildcard/gap (e.g. a model writing $x$ for a rendered formula) or edit distance makes it fuzzy, with score < 1. unlocated = no acceptable match."
+    },
+    "score": {
+      "description": "Match confidence in [0, 1]. 1 only for exact matches; fuzzy matches (including any wildcard/gap) are < 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "ambiguous": {
+      "description": "true when the text occurs more than once and the context could not decide which occurrence is meant (shared captions, ToC vs heading, repeated phrases). The UI must not present the position as certain.",
+      "type": "boolean"
+    },
+    "matched_text": {
+      "description": "The text actually matched: in the PDF text layer (hyphenated line breaks joined), or in the Word paragraph for a source-only (Word `docx` mode) anchor. Differs from the quote for fuzzy matches. Patch.before for an editable source must be read from the source file at `source` (precision 'char'), never taken from the model's quote.",
+      "type": "string"
+    },
+    "unlocated_reason": {
+      "description": "Why status is 'unlocated': not_found (the text is not in the paper — often the model paraphrased), too_short (quote too short to place reliably), below_threshold (best fuzzy match too weak), no_text_layer (scanned PDF without text). revision_failed (0.5.4): the revision did not compile, so it has no artifact to locate on; derived at read time for inherited comments. ambiguous (W2, Word `docx` mode): the quote occurs more than once in the Word text, so no position is given — no source, no PDF regions, no \"first occurrence\". In `pdf` mode an ambiguous match stays exact/fuzzy with `ambiguous: true`.",
+      "type": "string",
+      "enum": [
+        "not_found",
+        "too_short",
+        "below_threshold",
+        "no_text_layer",
+        "patch_modified",
+        "revision_failed",
+        "ambiguous"
+      ]
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/SourceLocation"
+    },
+    "pdf": {
+      "description": "Highlight regions in the PDF rendered from this revision. Absent when unlocated, and for Word source-only anchors (`docx` mode, located by `source` alone).",
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/PdfRegion"
+      }
+    },
+    "computed_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "algorithm": {
+      "description": "Anchorer version that produced this, e.g. 'anchoring@0.1.0'. Anchors from an older version may be recomputed.",
+      "type": "string"
+    },
+    "quote_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Zero-based ImportedIssue.quotes index; absent for legacy Issue anchors. Mutually exclusive with edit_id. P15-35 verifies index bounds and prohibits all anchors for global imported issues."
+    },
+    "source_method": {
+      "type": "string",
+      "enum": [
+        "synctex_alignment",
+        "source_alignment",
+        "docx_alignment",
+        "user_selected"
+      ],
+      "description": "Method returned with this source location. Absent for legacy records; never inferred from render warnings. user_selected (0.5.38): an imported quote's docx position the user chose from the candidates (select_candidate, with its audit record); like a personal annotation's docx_selection it is never searched for again from its text anywhere (this version, relocation, migration): later versions carry it by position only and keep the value. Only select_candidate writes it first; relocation may keep it from a parent anchor that has it, never add it; imports and migrations never produce it."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "unlocated_reason"
+        ],
+        "properties": {
+          "unlocated_reason": {
+            "const": "patch_modified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "unlocated"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "unlocated_reason"
+        ],
+        "properties": {
+          "unlocated_reason": {
+            "const": "ambiguous"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "unlocated"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "pdf"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/session.schema.json",
+  "title": "Session",
+  "description": "One run of a session type against a revision. Session types are data: single_review, cross_review and auto_loop are the built-in ones; new types can be added without changing this schema.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "base_revision_id",
+    "status",
+    "config",
+    "review_ids",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "type": {
+      "description": "Built-in: single_review, cross_review, auto_loop.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "base_revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "branch": {
+      "description": "Branch the session writes to. auto_loop always uses its own branch.",
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "config": {
+      "description": "Type-specific config. For the built-in types it must be SingleReviewConfig / CrossReviewConfig / AutoLoopConfig (enforced); other types are free-form.",
+      "type": "object"
+    },
+    "estimate": {
+      "$ref": "usage-record.schema.json#/$defs/Estimate"
+    },
+    "review_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      }
+    },
+    "ac_review_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "rounds": {
+      "description": "auto_loop only.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Round"
+      }
+    },
+    "stop_reason": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "max_rounds",
+        "budget",
+        "no_major_issues",
+        "diminishing_returns",
+        "oscillation",
+        "cancelled",
+        "error"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "memory_snapshot": {
+      "$ref": "assistant.schema.json#/$defs/MemorySnapshot",
+      "description": "0.5.14: memories sent with this review (ADR 0029 §8). Absent on older sessions and when memory is off or empty."
+    },
+    "memory_omitted": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "0.5.17: enabled memories that did not fit the 4000 code-point block for this review (ADR 0029 §8). Absent when everything fit."
+    },
+    "memory_disabled": {
+      "const": true,
+      "description": "0.5.17: memory was switched off in settings (assistant.memory_in_review_and_modify) when this review started. Never together with memory_snapshot or memory_omitted."
+    },
+    "origin": {
+      "$ref": "assistant.schema.json#/$defs/AssistantOrigin",
+      "description": "0.5.19: set by the main process, in the same transaction that creates this record, when it was started from a confirmed assistant card (ADR 0029 §7, ADR 0030 §3); absent for the manual entries. The change log reads it from here."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ModelChoice": {
+      "title": "ModelChoice",
+      "type": "object",
+      "required": [
+        "preset_id",
+        "model"
+      ],
+      "properties": {
+        "preset_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "model": {
+          "description": "Model ref 'provider/model'.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SingleReviewConfig": {
+      "title": "SingleReviewConfig",
+      "type": "object",
+      "required": [
+        "reviewer"
+      ],
+      "properties": {
+        "reviewer": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$",
+          "description": "0.5.14: the user's own note for this review (background and needs, e.g. the target venue or what the supervisor cares about), typed in the start panel or taken from an assistant card. 0.5.49: up to 2000 code points, line feeds allowed (500, one line, before). It may decide what the review looks at and what it weighs most; it cannot change the quotation rules, the output format or the charge. Sent to the reviewer as a data block, escaped (ADR 0029 §7, §8)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CrossReviewConfig": {
+      "title": "CrossReviewConfig",
+      "type": "object",
+      "required": [
+        "reviewers",
+        "ac"
+      ],
+      "properties": {
+        "reviewers": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/ModelChoice"
+          }
+        },
+        "ac": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AutoLoopConfig": {
+      "title": "AutoLoopConfig",
+      "description": "Defaults from the plan §4.5: 3 rounds, all locks on.",
+      "type": "object",
+      "required": [
+        "reviewers",
+        "ac",
+        "writer",
+        "max_rounds"
+      ],
+      "properties": {
+        "reviewers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ModelChoice"
+          }
+        },
+        "ac": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "writer": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "max_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
+        },
+        "max_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "locked": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "data",
+              "results",
+              "equations",
+              "figures",
+              "tables",
+              "citations"
+            ]
+          }
+        },
+        "venue": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Round": {
+      "title": "Round",
+      "type": "object",
+      "required": [
+        "n",
+        "review_ids",
+        "patch_ids",
+        "counts"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "ac_review_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patch_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "rebutted_issue_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "counts": {
+          "description": "Open issues by severity after this round.",
+          "type": "object",
+          "required": [
+            "P0",
+            "P1",
+            "P2"
+          ],
+          "properties": {
+            "P0": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "P1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "P2": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Field notes — `revision_id`: Revision at the end of this round."
+    },
+    "ImportReviewConfig": {
+      "title": "ImportReviewConfig",
+      "type": "object",
+      "required": [
+        "source",
+        "revision_id",
+        "parser",
+        "analyzer"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "const": "paste"
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "parser": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "analyzer": {
+          "$ref": "#/$defs/ModelChoice"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "The round entered when importing these comments, when available."
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "accept",
+            "major_revision",
+            "minor_revision",
+            "reject"
+          ]
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Pinned submission PDF revision. P15-35 verifies revision_id equals Session.base_revision_id and the API revisionId. Analysis may produce quotations and suggestions using analyzer."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "single_review"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "$ref": "#/$defs/SingleReviewConfig"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "cross_review"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "$ref": "#/$defs/CrossReviewConfig"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "auto_loop"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "$ref": "#/$defs/AutoLoopConfig"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "import_review"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "$ref": "#/$defs/ImportReviewConfig"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "advisor_import"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "$ref": "advisor-import.schema.json#/$defs/AdvisorImportConfig"
+          }
+        }
+      }
+    }
+  ]
+}

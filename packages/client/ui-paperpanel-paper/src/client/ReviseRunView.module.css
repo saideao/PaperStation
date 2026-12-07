@@ -1,0 +1,705 @@
+/* 魔法对改 running and after (Max revise-loop-v2 2–5, 7). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font: 600 18px / 1.4 var(--pp-font-serif);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.status.statusWarn {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.error {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.meta {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.link,
+.inlineLink,
+.blockToggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inlineLink {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.blockToggle {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+}
+
+.outline,
+.primary {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+.primary {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.outline:disabled,
+.primary:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* A bar per round, its score above, the reviewers' dots under it. */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 16px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.barCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.barCol.barColOn {
+  background: var(--pp-selected-row);
+}
+
+.barValue {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.star {
+  margin-left: 2px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.scoredBy {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+}
+
+.barTrack {
+  position: relative;
+  width: 18px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.barFill {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--dsw-alias-brand-primary);
+}
+
+.barDots {
+  display: flex;
+  gap: 3px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--pp-dot-fill);
+}
+
+.dot.dotEmpty {
+  box-sizing: border-box;
+  border: 1px dashed var(--pp-dot-fill);
+  background: transparent;
+}
+
+.barLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+/* 原文 → 第 1 轮 → …: done ✓ green, the running one indigo, the rest hollow. */
+.timeline {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 150px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stepButton:disabled {
+  color: var(--dsw-alias-label-tertiary);
+  cursor: default;
+}
+
+.stepOn .stepButton {
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-label-primary);
+}
+
+.stepMark {
+  flex: none;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l4);
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.stepDone .stepMark,
+.step_done .stepMark {
+  border-color: var(--dsw-alias-state-success-primary);
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.step_now .stepMark {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary);
+}
+
+.step_stopped .stepMark {
+  border-color: var(--dsw-alias-state-warn-primary);
+}
+
+.stepScore {
+  margin-left: auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.empty {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.card {
+  padding: 14px 16px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardSub {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.row + .row {
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l1);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  width: 160px;
+  min-width: 0;
+}
+
+.name {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.sub,
+.hint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.hint {
+  margin-left: 6px;
+}
+
+.stage {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.rowWarn .stage {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+/* 「改」 in ink, like the AC. */
+.writerMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--pp-reviewer-ac);
+  color: var(--pp-reviewer-ac-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.block {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.block:first-of-type {
+  margin-top: 0;
+}
+
+.blockAuthor {
+  background: var(--pp-selected-row);
+}
+
+.blockSkipped {
+  background: var(--pp-warning-surface);
+}
+
+.blockGrey {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.blockTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-direction: column;
+}
+
+.note {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clamp,
+.skipNote {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.skipNote {
+  overflow-wrap: anywhere;
+}
+
+.scoreRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scoreRows li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scoreValue {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta.up {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.delta.down {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.delta.flat {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.diffFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.diffFileHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.diffFilePath {
+  overflow-wrap: anywhere;
+  font-family: var(--dsw-font-mono, ui-monospace, monospace);
+}
+
+.diffFileHead > :last-child {
+  flex-shrink: 0;
+}
+
+/* The version against the original: red removed, green added, unchanged stretches folded. */
+.diff {
+  max-height: 420px;
+  margin: 0;
+  overflow: auto;
+  padding: 8px 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  font: 12px / 1.6 var(--dsw-font-mono, ui-monospace, monospace);
+}
+
+.diffLine {
+  display: block;
+  padding: 0 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diff_del {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 14%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.diff_ins {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 14%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.diff_changed {
+  color: var(--dsw-alias-label-primary);
+}
+
+.diff_same {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.diff_gap {
+  color: var(--dsw-alias-label-tertiary);
+  text-align: center;
+}
+
+.refused {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12.5px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.dialog {
+  width: 380px;
+  padding: 20px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.dialogTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Inside a changed line: removed words struck through on red, new ones on green (Max 78127dc1). */
+.wordDel,
+.wordIns {
+  border-radius: 2px;
+  color: inherit;
+}
+
+.wordDel {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);
+  text-decoration: line-through;
+}
+
+.wordIns {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 30%, transparent);
+}
+
+/* A removed word right before its replacement: 2px apart, not touching (Max 97f3c857). */
+.wordDel + .wordIns {
+  margin-left: 2px;
+}
+
+/* The live rows' bars: 6px in the reviewer's colour (ink for the 改方), green done, grey stopped. */
+.bar {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.barLiveFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: round;
+  background: var(--pp-row-colour);
+  transition: width 400ms ease;
+}
+
+.barLiveFill.barLiveDone {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.barLiveFill.barLiveStopped {
+  background: var(--dsw-alias-label-tertiary);
+}
+
+.barPulse {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 24px;
+  background: var(--dsw-alias-bg-layer-1);
+  animation: pp-revise-wait 1.6s ease-in-out infinite;
+}
+
+@keyframes pp-revise-wait {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: .55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barPulse {
+    display: none;
+  }
+}
+
+.chevron {
+  margin-right: 6px;
+  vertical-align: -1px;
+  transition: transform 150ms ease;
+}
+
+.chevron.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.lockedLeft {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 等待名额 (Max local-agent-v1 4). */
+.rowQueued .stage,
+.queued {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.queued {
+  cursor: help;
+}
+
+.importedTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

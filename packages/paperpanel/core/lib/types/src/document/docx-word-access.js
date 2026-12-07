@@ -1,0 +1,1 @@
+var t=Object.defineProperty;var o=(e,r)=>t(e,"name",{value:r,configurable:!0});class c extends Error{static{o(this,"DocxWorkerError")}code="internal";retryable=!0;constructor(r="The Word document could not be read right now; try again"){super(r),this.name="DocxWorkerError"}}export{c as DocxWorkerError};

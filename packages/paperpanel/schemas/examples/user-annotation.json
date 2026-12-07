@@ -1,0 +1,35 @@
+{
+  "id": "a1",
+  "revision_id": "r0",
+  "quote": {
+    "exact": "中文 😀",
+    "prefix": "前文",
+    "suffix": "后文"
+  },
+  "pdf": {
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "algorithm": "pdf-selection-1",
+    "regions": [
+      {
+        "page": 1,
+        "quads": [
+          [
+            10,
+            30,
+            80,
+            30,
+            10,
+            20,
+            80,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "color": "green",
+  "note": "",
+  "created_at": "2026-11-14T16:00:00Z",
+  "updated_at": "2026-11-14T16:00:00Z",
+  "version": 1
+}

@@ -1,0 +1,30 @@
+{
+  "id": "s_02",
+  "type": "auto_loop",
+  "base_revision_id": "r1",
+  "branch": "auto/s_02",
+  "status": "succeeded",
+  "config": {
+    "reviewers": [
+      { "preset_id": "builtin.review.default", "model": "claude-cli/sonnet" },
+      { "preset_id": "builtin.review.default", "model": "codex-cli/gpt-6.1" }
+    ],
+    "ac": { "preset_id": "builtin.ac.default", "model": "claude-cli/opus" },
+    "writer": { "preset_id": "builtin.writer.default", "model": "claude-cli/opus" },
+    "max_rounds": 3,
+    "locked": ["data", "results", "equations", "figures", "tables", "citations"],
+    "language": "en"
+  },
+  "estimate": {
+    "points_min": 120, "points_max": 260,
+    "breakdown": [{ "label": "3 rounds × 2 reviewers", "points": 180 }, { "label": "AC + writer", "points": 80 }]
+  },
+  "review_ids": ["rev_a1", "rev_b1"],
+  "rounds": [
+    { "n": 1, "review_ids": ["rev_a1", "rev_b1"], "ac_review_id": "rev_ac1", "patch_ids": ["p_10", "p_11"],
+      "rebutted_issue_ids": ["R07"], "revision_id": "r2", "counts": { "P0": 1, "P1": 4, "P2": 9 } }
+  ],
+  "stop_reason": "no_major_issues",
+  "created_at": "2026-11-13T21:00:00Z",
+  "finished_at": "2026-11-13T21:20:00Z"
+}

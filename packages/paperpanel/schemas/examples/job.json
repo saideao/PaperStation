@@ -1,0 +1,11 @@
+{
+  "id": "j_01",
+  "kind": "compile",
+  "status": "failed",
+  "attempt": 1,
+  "progress": { "done": 1, "total": 1, "message": "latexmk" },
+  "error": { "code": "latex_missing_package", "message": "ctexart.cls not found", "retryable": false },
+  "created_at": "2026-11-13T20:29:00Z",
+  "started_at": "2026-11-13T20:29:01Z",
+  "finished_at": "2026-11-13T20:29:09Z"
+}

@@ -1,0 +1,29 @@
+/* The model-switch divider in a conversation (Max a7a90357 1): centred grey words between two hairlines. */
+.divider {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  align-self: stretch;
+  gap: 10px;
+  /* The conversation's column: above the input box it would otherwise span the whole pane, above a message only the
+     bubble's side. */
+  width: 100%;
+  max-width: 720px;
+  margin: 12px auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.line {
+  flex: 1;
+  min-width: 24px;
+  height: 0;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.text {
+  flex: none;
+  max-width: 80%;
+  text-align: center;
+}

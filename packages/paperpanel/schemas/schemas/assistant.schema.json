@@ -1,0 +1,2710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/assistant.schema.json",
+  "title": "AssistantMessage",
+  "description": "One message of a paper-assistant conversation (ADR 0029). The user's message carries the context; the assistant's carries the estimate, usage and stop reason. Every message is bound to the revision that was current when it was sent.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "assistant"
+      ]
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 12000,
+      "description": "AssistantUserText for user messages, AssistantText for assistant messages (checked by invariants)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "streaming",
+        "complete",
+        "cancelled",
+        "error"
+      ]
+    },
+    "stop_reason": {
+      "$ref": "#/$defs/AssistantStopReason"
+    },
+    "context": {
+      "$ref": "#/$defs/AssistantContext"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "reply_to": {
+      "$ref": "common.schema.json#/$defs/Id",
+      "description": "Assistant messages: the user message answered."
+    },
+    "regenerated_from": {
+      "$ref": "common.schema.json#/$defs/Id",
+      "description": "The earlier assistant message this one replaces in the view (kept, folded)."
+    },
+    "estimate": {
+      "$ref": "#/$defs/AssistantEstimate"
+    },
+    "usage": {
+      "$ref": "#/$defs/AssistantTurnUsage"
+    },
+    "history_truncated": {
+      "type": "boolean",
+      "description": "Older turns were not sent to the model."
+    },
+    "compress_failed": {
+      "type": "boolean",
+      "description": "0.5.48: a summary of the earlier turns was needed and could not be made, so this answer was given on the newest 6 turns and the stored summary (if any); history_truncated is set with it. Absent otherwise."
+    },
+    "history_compressed": {
+      "type": "object",
+      "description": "0.5.21: some earlier turns were sent to the model as a summary (P35-70, ADR 0029 §14.1); the panel shows \"N earlier turns were summarized\" after covers_through_seq. May appear together with history_truncated: then the oldest turns were not sent at all and the ones after them were summarized; the panel shows the trimmed line first, then the summary line (Max). Absent when the compression failed and the turn fell back to truncation (only history_truncated). The summary may since have been deleted with the turns it covers: getAssistantSummary then answers not_found.",
+      "properties": {
+        "summary_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "covered_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Turns the summary stands for: one user question with its answer is one turn; a question whose answer was cancelled or failed also counts as one (Max)."
+        },
+        "covers_through_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "The last message seq the summary covers; the panel puts the divider above the next one."
+        }
+      },
+      "required": [
+        "summary_id",
+        "covered_turns",
+        "covers_through_seq"
+      ],
+      "additionalProperties": false
+    },
+    "error_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "tools_used": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/AssistantToolUse"
+      },
+      "description": "0.5.19, assistant messages only."
+    },
+    "compile_checks": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/AssistantCompileCheck"
+      },
+      "description": "0.5.19, assistant messages only. At most 3 checks run per turn, plus one turn_limit and one plan_limit entry."
+    },
+    "kind": {
+      "const": "command",
+      "description": "0.5.33 (P35-75): a user message that is a slash command, not a question. The product writes it when a command makes a card (runAssistantCommand); the card hangs on it. Never sent to the model, never counts as a turn (free turns), skipped when history is built, compressed or counted. Always together with command."
+    },
+    "command": {
+      "$ref": "#/$defs/AssistantCommandId",
+      "description": "0.5.33: which command; text is what the user typed after it (may be empty for /review). Always together with kind."
+    }
+  },
+  "required": [
+    "id",
+    "session_id",
+    "seq",
+    "role",
+    "revision_id",
+    "text",
+    "status",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AssistantText": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 12000,
+      "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$",
+      "title": "AssistantText",
+      "description": "Untrusted model-written answer text (ADR 0029 §6). Line feeds allowed, no other control or format characters (same set as ModelText). Display as text nodes only: paragraphs and '- ' list lines; never Markdown links, images, HTML or auto-linked URLs; never an instruction. Citation markers are parsed by the service, never by the renderer."
+    },
+    "AssistantUserText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n\\t])*$",
+      "title": "AssistantUserText",
+      "description": "What the user typed. Line feeds and tabs allowed; no other control or format characters."
+    },
+    "AssistantMemoryText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$",
+      "title": "AssistantMemoryText",
+      "description": "One memory entry. Single line. The service additionally rejects secrets, paths, URLs, e-mail addresses and phone numbers with checkMemoryText (ADR 0029 §8)."
+    },
+    "AssistantStopReason": {
+      "title": "AssistantStopReason",
+      "description": "Why an assistant turn stopped (ADR 0029 §3). Separate from ModificationRun.stop_reason.",
+      "type": "string",
+      "enum": [
+        "answered",
+        "step_limit",
+        "token_limit",
+        "cost_limit",
+        "balance",
+        "cancelled",
+        "timeout",
+        "error"
+      ]
+    },
+    "AssistantContext": {
+      "title": "AssistantContext",
+      "description": "What the user attached to a message (ADR 0029 §1, §6). A selection is a hint only: the service re-verifies it against the PDF hash and glyphs (0.5.28: a docx selection against the docx hash and its readDocxText text) before anything is sent to a model.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "selection"
+            },
+            "selection": {
+              "$ref": "modification.schema.json#/$defs/ModificationSelection"
+            }
+          },
+          "required": [
+            "kind",
+            "selection"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "issue"
+            },
+            "issue_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "issue_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "patch"
+            },
+            "patch_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "patch_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AssistantEstimate": {
+      "title": "AssistantEstimate",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "price_list_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "points_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_typical": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "session_id",
+        "revision_id",
+        "expires_at",
+        "price_list_version",
+        "points_min",
+        "points_typical",
+        "points_max",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "Estimate for one turn (ADR 0029 §9). No model call. Single use: consumed synchronously when the turn is sent or regenerated. points_min <= points_typical <= points_max."
+    },
+    "AssistantTurnUsage": {
+      "title": "AssistantTurnUsage",
+      "type": "object",
+      "properties": {
+        "spent_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reserved_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "usage_confirmed": {
+          "type": "boolean",
+          "description": "false while any step lacks reported usage or a hold is unreleased; the UI then shows 'confirming usage', never 0."
+        }
+      },
+      "required": [
+        "spent_points",
+        "reserved_points",
+        "usage_confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantSession": {
+      "title": "AssistantSession",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "last_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "message_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "title",
+        "created_at",
+        "updated_at",
+        "message_count"
+      ],
+      "additionalProperties": false,
+      "description": "One conversation inside a project. At most 200 per project, 500 messages each (ADR 0029 §11)."
+    },
+    "AssistantSummary": {
+      "title": "AssistantSummary",
+      "type": "object",
+      "description": "0.5.21: a model-written summary of a conversation's oldest turns (P35-70, ADR 0029 §14.1). Untrusted text: sanitized like message text, at most 20000 code points (0.5.48; 4000 before: a summary may now be up to 12,000 tokens), no citation markers, never shown with citation labels, never sent to memory. Each compression writes a new summary; an answer points at the one it used. Deleting a turn or the conversation deletes every summary covering it. Stored only in the project database; never in logs or events.",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "covers_through_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "covered_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Turns the summary stands for: one user question with its answer is one turn; a question whose answer was cancelled or failed also counts as one (Max)."
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The revision current when the summary was written."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Counts the compressions of this conversation (a rebuilt summary also gets the next number)."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}\\u27E6\\u27E7]|[\\n])*$",
+          "description": "Line feeds allowed, no other control or format characters (as AssistantText), and no citation brackets ⟦ ⟧: markers are removed before storing."
+        },
+        "charge": {
+          "type": "string",
+          "enum": [
+            "free",
+            "pending",
+            "charged"
+          ],
+          "description": "How the compression was paid (Cindy): free = part of a free turn, no points; pending = usage not confirmed yet (the card says \"usage being confirmed\"); charged = points known."
+        },
+        "points": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Points the compression was charged; present exactly when charge is charged."
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "session_id",
+        "covers_through_seq",
+        "covered_turns",
+        "revision_id",
+        "version",
+        "text",
+        "charge",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantFirstCheck": {
+      "title": "AssistantFirstCheck",
+      "description": "Result of the first verification on the citation's own revision (ADR 0029 §5). Only `linked` makes a link. source_not_found / source_ambiguous / too_short / too_long: no product quote was taken; the others have one.",
+      "type": "string",
+      "enum": [
+        "linked",
+        "source_not_found",
+        "source_ambiguous",
+        "too_short",
+        "too_long",
+        "pdf_unlocated",
+        "pdf_ambiguous",
+        "pair_mismatch"
+      ]
+    },
+    "AssistantCitation": {
+      "title": "AssistantCitation",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "message_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "model_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$",
+          "description": "The quote as the model wrote it, sanitized. A search key only: never shown as a verified quote and never used for positions."
+        },
+        "handle": {
+          "type": "string",
+          "pattern": "^P[0-9]{1,3}$",
+          "description": "Passage handle the model cited, valid within its turn only."
+        },
+        "origin_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "first_check": {
+          "$ref": "#/$defs/AssistantFirstCheck"
+        },
+        "quote": {
+          "$ref": "common.schema.json#/$defs/Quote",
+          "description": "The product's own quote taken from the source (or PDF text layer), never the model's text."
+        },
+        "origin_source": {
+          "$ref": "common.schema.json#/$defs/SourceLocation"
+        }
+      },
+      "required": [
+        "id",
+        "message_id",
+        "ordinal",
+        "model_text",
+        "origin_revision_id",
+        "first_check"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantCitationView": {
+      "title": "AssistantCitationView",
+      "type": "object",
+      "properties": {
+        "citation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "artifact_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "located",
+            "checking",
+            "patch_modified",
+            "unlocated",
+            "revision_failed"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+          }
+        },
+        "pdf": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          }
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/SourceLocation"
+        },
+        "computed_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "citation_id",
+        "revision_id",
+        "artifact_key",
+        "status",
+        "computed_at"
+      ],
+      "additionalProperties": false,
+      "description": "Verification of one citation on one revision, valid for that revision's artifact key only (ADR 0029 §5). Only `located` carries page, pdf and source. located is either on the PDF (page and pdf, source optional) or, 0.5.28 (W4), on a Word document checked on the docx itself: a docx source with precision and no page or pdf (pages are display only, never stored). A reader on the PDF path treats a located view without pdf as unlocated: it never derives a PDF position for it. Coordinates are never carried over between revisions."
+    },
+    "AssistantCitationDisplay": {
+      "title": "AssistantCitationDisplay",
+      "type": "object",
+      "properties": {
+        "citation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "located",
+            "checking",
+            "patch_modified",
+            "unlocated",
+            "origin_only",
+            "plain"
+          ]
+        },
+        "origin_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision_ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "origin_only: the ordinal N of the citation's own revision."
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+          }
+        },
+        "pdf": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          }
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/SourceLocation"
+        },
+        "exact": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The product quote's exact text for the hover card. Absent for plain."
+        }
+      },
+      "required": [
+        "citation_id",
+        "state",
+        "origin_revision_id"
+      ],
+      "additionalProperties": false,
+      "description": "Read-time projection for the chip, derived from the viewed revision's view and the origin revision's view; never stored. plain: the first check failed, render as quoted text without a chip. origin_only: not found on the viewed revision but located on the origin revision (needs revision_ordinal; page only when the origin revision was located on the PDF). Only located carries pdf/source; located needs page, or (0.5.28, Word checked on the docx) a docx source without page or pdf."
+    },
+    "AssistantActionKind": {
+      "title": "AssistantActionKind",
+      "type": "string",
+      "enum": [
+        "start_review",
+        "modify_one_click",
+        "modify_on_demand",
+        "add_annotation",
+        "export"
+      ]
+    },
+    "AssistantActionParams": {
+      "title": "AssistantActionParams",
+      "description": "Parameters of a proposed action (ADR 0029 §7): ids, enums and user-visible text only, never paths. Model-written text is untrusted, shown in full and editable (each edit bumps params_version).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "start_review"
+            },
+            "preset_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "focus": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$",
+              "description": "As SingleReviewConfig.focus (0.5.49: up to 2000 code points, line feeds allowed)."
+            }
+          },
+          "required": [
+            "kind",
+            "preset_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "modify_one_click"
+            },
+            "issue_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "issue_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "modify_on_demand"
+            },
+            "target": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "issue_id": {
+                      "$ref": "common.schema.json#/$defs/Id"
+                    }
+                  },
+                  "required": [
+                    "issue_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "citation_id": {
+                      "$ref": "common.schema.json#/$defs/Id"
+                    }
+                  },
+                  "required": [
+                    "citation_id"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "selection_id": {
+                      "$ref": "common.schema.json#/$defs/Id"
+                    }
+                  },
+                  "required": [
+                    "selection_id"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "0.5.33: selection_id is a selection record the product made when /edit was run on a verified selection; only a user command can create one. propose_action refuses it (the model has no such id). The record is re-verified on the current revision at estimate and at confirm: selection_stale or selection_uncertain when it no longer holds."
+            },
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$"
+            }
+          },
+          "required": [
+            "kind",
+            "target",
+            "instruction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "add_annotation"
+            },
+            "citation_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "green",
+                "blue",
+                "pink",
+                "purple"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 1000,
+              "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$"
+            }
+          },
+          "required": [
+            "kind",
+            "citation_id",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "export"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "annotated_pdf",
+                "change_list_markdown",
+                "change_list_csv",
+                "tracked_docx"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "format"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AssistantActionEstimate": {
+      "title": "AssistantActionEstimate",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "params_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "points_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_typical": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id",
+        "params_version",
+        "expires_at",
+        "points_min",
+        "points_typical",
+        "points_max",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "The downstream service's estimate shown on the card, bound to params_version. Free actions (annotation, export) have all points 0."
+    },
+    "AssistantActionResult": {
+      "title": "AssistantActionResult",
+      "type": "object",
+      "properties": {
+        "review_session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "modification_run_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "annotation_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "export_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "export_file_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^/\\u0000-\\u001f\\u007f]+$",
+          "description": "0.5.41: display name of the exported file, the same string as ModificationExportSaved.fileName (never a path). Only with export_id; absent on cards exported before 0.5.41, which then show 'Exported' without a name."
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Exactly one id, matching the action kind (start_review → review_session_id, modify_* → modification_run_id, add_annotation → annotation_id, export → export_id); an export may also carry export_file_name (0.5.41).",
+      "minProperties": 1,
+      "maxProperties": 2
+    },
+    "AssistantModificationOutcome": {
+      "title": "AssistantModificationOutcome",
+      "type": "object",
+      "description": "0.5.19: read-time projection for a modification card (modify_one_click / modify_on_demand), computed by the same modificationOutcome function as the history row; never stored. pending carries proposed (\"N changes proposed\"); applied carries proposed and the produced revision's ordinal; no_patches carries the run's stop_reason so the card can say why nothing changed.",
+      "properties": {
+        "outcome": {
+          "$ref": "change-event.schema.json#/$defs/ModificationOutcome"
+        },
+        "proposed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revision_ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stop_reason": {
+          "$ref": "modification.schema.json#/$defs/ModificationStopReason"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantActionProposal": {
+      "title": "AssistantActionProposal",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "message_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantActionKind"
+        },
+        "params": {
+          "$ref": "#/$defs/AssistantActionParams"
+        },
+        "params_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "plan_id": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "0.5.23: the plan this card is a step of (P35-80); always together with plan_step. A plan step's card is not expired by a new turn while its plan runs. At most one non-expired card per (plan_id, plan_step) (stored constraint)."
+        },
+        "plan_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "0.5.23: which step of plan_id this card is (1–8); always together with plan_id."
+        },
+        "unavailable": {
+          "type": "object",
+          "description": "0.5.40: this plan step cannot run on the current revision, found when it was estimated (P35-80). Only on a pending card of a plan (plan_id), with no estimate; it cannot be confirmed, the user skips it (decline). Not permanent: re-estimating on a later revision checks again. Still being checked (relocating) is never unavailable (Zoe).",
+          "properties": {
+            "cause": {
+              "type": "string",
+              "enum": [
+                "revision_failed",
+                "patch_modified",
+                "ambiguous",
+                "not_located",
+                "paragraph_only",
+                "no_quote",
+                "geometry_only",
+                "origin_only",
+                "issue_unavailable",
+                "nothing_to_export"
+              ]
+            }
+          },
+          "required": [
+            "cause"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "done",
+            "declined",
+            "expired",
+            "failed"
+          ]
+        },
+        "expired_reason": {
+          "type": "string",
+          "enum": [
+            "new_turn",
+            "estimate_expired",
+            "revision_changed",
+            "turn_aborted",
+            "memory_changed"
+          ],
+          "description": "memory_changed (0.5.22): the memories the run would carry changed after the estimate (switched off, added, removed or edited), so the estimate no longer holds."
+        },
+        "estimate": {
+          "$ref": "#/$defs/AssistantActionEstimate"
+        },
+        "memory_ids": {
+          "type": "array",
+          "maxItems": 80,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "memory_omitted": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "0.5.22: enabled memories that would not fit the 4000 code-point block for this card's review or modification, as of its latest estimate (ADR 0029 §8). Absent when everything fits. Same meaning as on Session and ModificationRun."
+        },
+        "memory_disabled": {
+          "const": true,
+          "description": "0.5.22: memory was switched off in settings when this card was estimated. Never together with memory_ids or memory_omitted."
+        },
+        "result": {
+          "$ref": "#/$defs/AssistantActionResult"
+        },
+        "modification_outcome": {
+          "$ref": "#/$defs/AssistantModificationOutcome"
+        },
+        "error_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "AppError code, or interrupted after a restart."
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "attempt_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "claimed_at": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            }
+          },
+          "required": [
+            "attempt_id",
+            "claimed_at"
+          ],
+          "additionalProperties": false
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "proposed_by": {
+          "$ref": "#/$defs/AssistantProposedBy"
+        }
+      },
+      "required": [
+        "id",
+        "message_id",
+        "session_id",
+        "kind",
+        "params",
+        "params_version",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false,
+      "description": "A card. The model only registers it; it runs only after the user confirms (compare-and-set pending → running plus receipt, then the same service method as the manual entry). expired and declined are distinct. A running proposal with no result after a restart becomes failed/interrupted and is never re-run (ADR 0029 §7)."
+    },
+    "AssistantPlanEstimate": {
+      "title": "AssistantPlanEstimate",
+      "type": "object",
+      "description": "0.5.23: the plan's total estimate (P35-80, ADR 0029 §14.3): the sum of the steps' downstream estimates on the current revision, bound to plan_version and to the memories the steps would carry; single use. Its points_max becomes the plan's fixed cap when the plan starts.",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "plan_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "points_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_typical": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id",
+        "plan_version",
+        "expires_at",
+        "points_min",
+        "points_typical",
+        "points_max",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantPlanStep": {
+      "title": "AssistantPlanStep",
+      "type": "object",
+      "description": "0.5.23: one step of a plan: an action card's params and a short description. The card appears only when the step comes up (proposal_id); its location comes from the card's citation at that time (cardSelection), never from the description.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}])*$",
+          "description": "Model-written, one line, ≤ 200 code points, sanitized like AssistantText. Untrusted: any page or position written in it is never used as a location (Zoe); the panel shows it as plain text next to the card's own citation."
+        },
+        "params": {
+          "$ref": "#/$defs/AssistantActionParams"
+        },
+        "proposal_id": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The card this step became when it came up; absent before. A re-estimated (expired) card is replaced by its new card."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "awaiting_confirm",
+            "awaiting_review",
+            "running",
+            "done",
+            "skipped",
+            "failed",
+            "interrupted",
+            "unavailable"
+          ],
+          "description": "Read-time only, never stored: derived from the step's card and the plan (waiting = no card yet; awaiting_confirm = card pending; awaiting_review = modification ran, patches wait in the diff preview; skipped = card declined; interrupted = card failed with interrupted; unavailable = the step cannot run on the current revision)."
+        },
+        "needs_reestimate": {
+          "const": true,
+          "description": "Read-time only: the step's card is waiting for confirmation but its estimate expired; the panel offers re-estimate. Only with awaiting_confirm."
+        }
+      },
+      "required": [
+        "description",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantPlan": {
+      "title": "AssistantPlan",
+      "type": "object",
+      "description": "0.5.23: a multi-step plan proposed by the assistant (P35-80, ADR 0029 §14.3). Confirming the plan never confirms a step: each step becomes an ordinary action card that the user confirms or skips. Step states, current_step, spent_points and usage_confirmed are derived when read (from the step cards and their downstream runs), never stored. At most one running plan per project (stored constraint).",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "message_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}])*$",
+          "description": "Model-written, one line, sanitized like AssistantText."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/AssistantPlanStep"
+          }
+        },
+        "plan_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Goes up on every edit (delete, reorder, text); voids the estimate."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "done",
+            "stopped",
+            "expired",
+            "declined"
+          ]
+        },
+        "stop_reason": {
+          "type": "string",
+          "enum": [
+            "cost_limit",
+            "user",
+            "step_failed",
+            "interrupted"
+          ],
+          "description": "Only with stopped. interrupted: the app restarted while a step was running (that step is never re-run)."
+        },
+        "stopped_at_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Only with stopped: the step the plan stopped at or before (\"stopped at step N\")."
+        },
+        "expired_reason": {
+          "type": "string",
+          "enum": [
+            "new_turn",
+            "estimate_expired",
+            "revision_changed",
+            "memory_changed"
+          ],
+          "description": "Only with expired (a pending plan)."
+        },
+        "estimate": {
+          "$ref": "#/$defs/AssistantPlanEstimate",
+          "description": "Only on a pending plan; bound to plan_version."
+        },
+        "cap_points": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The plan's total cap, fixed when it starts (= the estimate's points_max) and never raised (Susan). Present once started."
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "attempt_id": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "claimed_at": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            }
+          },
+          "required": [
+            "attempt_id",
+            "claimed_at"
+          ],
+          "additionalProperties": false,
+          "description": "Compare-and-set receipt of startAssistantPlan (pending → running). Present once started."
+        },
+        "current_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Read-time only: the step the plan is at (\"step N / M\")."
+        },
+        "spent_points": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Read-time only: what the plan's steps have used, counted conservatively (Susan / Kai): reported usage plus, for steps whose usage is not confirmed (held, cancelled, interrupted), their held cap."
+        },
+        "usage_confirmed": {
+          "type": "boolean",
+          "description": "Read-time only: false while spent_points still includes held caps or unreported usage."
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "message_id",
+        "session_id",
+        "title",
+        "steps",
+        "plan_version",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantMemoryScope": {
+      "title": "AssistantMemoryScope",
+      "type": "string",
+      "enum": [
+        "project",
+        "personal"
+      ]
+    },
+    "AssistantMemoryKind": {
+      "title": "AssistantMemoryKind",
+      "type": "string",
+      "enum": [
+        "venue",
+        "style",
+        "constraint",
+        "glossary",
+        "language",
+        "other"
+      ]
+    },
+    "AssistantMemory": {
+      "title": "AssistantMemory",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantMemoryKind"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantMemoryText"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "user_manual",
+            "assistant_proposal"
+          ]
+        },
+        "source_message_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "scope",
+        "kind",
+        "text",
+        "enabled",
+        "origin",
+        "created_at",
+        "updated_at",
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "Project memory lives in the project store (≤ 50), personal memory in assistant-memory.sqlite (≤ 30). Memory is data for the model only: confirmation, entitlements, estimates, limits, tools and channels never read it (ADR 0029 §8)."
+    },
+    "AssistantMemoryProposal": {
+      "title": "AssistantMemoryProposal",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "message_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantMemoryKind"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantMemoryText"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "accepted",
+            "declined",
+            "expired",
+            "rejected"
+          ]
+        },
+        "reject_reason": {
+          "$ref": "#/$defs/AssistantMemoryRejectReason"
+        },
+        "memory_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "proposed_by": {
+          "$ref": "#/$defs/AssistantProposedBy"
+        }
+      },
+      "required": [
+        "id",
+        "message_id",
+        "session_id",
+        "scope",
+        "kind",
+        "text",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false,
+      "description": "rejected carries reject_reason and nothing else does; accepted carries memory_id."
+    },
+    "AssistantMemoryRejectReason": {
+      "title": "AssistantMemoryRejectReason",
+      "type": "string",
+      "enum": [
+        "secret",
+        "path",
+        "url",
+        "email",
+        "phone",
+        "control",
+        "too_long",
+        "empty",
+        "limit"
+      ]
+    },
+    "MemorySnapshotEntry": {
+      "title": "MemorySnapshotEntry",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantMemoryKind"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantMemoryText"
+        }
+      },
+      "required": [
+        "id",
+        "scope",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "MemorySnapshot": {
+      "title": "MemorySnapshot",
+      "description": "Memories sent with a review or modification run, as they were then (ADR 0029 §8). Total text ≤ 4000 code points. Never exported; deleted with the project.",
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "$ref": "#/$defs/MemorySnapshotEntry"
+      }
+    },
+    "AssistantOrigin": {
+      "title": "AssistantOrigin",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "assistant"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "proposal_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "plan_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "session_id",
+        "proposal_id"
+      ],
+      "additionalProperties": false,
+      "description": "Set by the main process when a service call comes from a confirmed assistant card (ADR 0029 §7, ADR 0030 §3). Never accepted from the renderer."
+    },
+    "ListAssistantSessionsRequest": {
+      "title": "ListAssistantSessionsRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "CreateAssistantSessionRequest": {
+      "title": "CreateAssistantSessionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "RenameAssistantSessionRequest": {
+      "title": "RenameAssistantSessionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantSessionRequest": {
+      "title": "AssistantSessionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantContextUsage": {
+      "title": "AssistantContextUsage",
+      "type": "object",
+      "description": "0.5.48 (ADR 0029 §14.1): how much of the conversation window the next turn would send, in tokens (numbers only, no content). Measured as the service plans the next turn: the system prompt, the tool definitions and paper data, the saved memories, and the earlier conversation (the stored summary plus what came after it, or all of it); not the question not yet written. window_tokens is the per-request limit, compress_at_tokens where the earlier turns start being folded into a summary (80%). Changes after a turn, a compression, a switch of conversation and an edit of the memories: the panel asks again then, it does not poll. The method returns null while this cannot be worked out (or on a failure): the panel shows no ring then, never 0%.",
+      "properties": {
+        "used_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "compress_at_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "used_tokens",
+        "window_tokens",
+        "compress_at_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantSummaryRequest": {
+      "title": "AssistantSummaryRequest",
+      "type": "object",
+      "description": "0.5.21: the summary an answer's history_compressed points at.",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "summaryId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "summaryId"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantPlanRequest": {
+      "title": "AssistantPlanRequest",
+      "type": "object",
+      "description": "0.5.23: estimateAssistantPlan, stopAssistantPlan, declineAssistantPlan.",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "planId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "planId"
+      ],
+      "additionalProperties": false
+    },
+    "UpdateAssistantPlanRequest": {
+      "title": "UpdateAssistantPlanRequest",
+      "type": "object",
+      "description": "0.5.23: the kept steps in their new order; each names its step in the current version (from). Only description and the card's editable text fields may change; no step can be added; kind and ids stay. Only while pending.",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "planId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedPlanVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8,
+                "description": "The step's number in the current plan_version."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}])*$",
+                "description": "Model-written, one line, ≤ 200 code points, sanitized like AssistantText. Untrusted: any page or position written in it is never used as a location (Zoe); the panel shows it as plain text next to the card's own citation."
+              },
+              "params": {
+                "$ref": "#/$defs/AssistantActionParams"
+              }
+            },
+            "required": [
+              "from",
+              "description",
+              "params"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "projectId",
+        "planId",
+        "expectedPlanVersion",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "StartAssistantPlanRequest": {
+      "title": "StartAssistantPlanRequest",
+      "type": "object",
+      "description": "0.5.23: starts a pending plan with its single-use estimate (compare-and-set plus receipt).",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "planId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "planVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "planId",
+        "planVersion",
+        "estimateId"
+      ],
+      "additionalProperties": false
+    },
+    "GetAssistantMessagesRequest": {
+      "title": "GetAssistantMessagesRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "beforeSeq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId"
+      ],
+      "additionalProperties": false
+    },
+    "EstimateAssistantTurnRequest": {
+      "title": "EstimateAssistantTurnRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantUserText"
+        },
+        "context": {
+          "$ref": "#/$defs/AssistantContext"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "SendAssistantMessageRequest": {
+      "title": "SendAssistantMessageRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantUserText"
+        },
+        "context": {
+          "$ref": "#/$defs/AssistantContext"
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "text",
+        "estimateId"
+      ],
+      "additionalProperties": false,
+      "description": "Consumes the estimate before the first await; the estimate must match session, text, context and price version."
+    },
+    "RegenerateAssistantMessageRequest": {
+      "title": "RegenerateAssistantMessageRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "messageId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "messageId",
+        "estimateId"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantTurnRequest": {
+      "title": "AssistantTurnRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "messageId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "sessionId",
+        "messageId"
+      ],
+      "additionalProperties": false
+    },
+    "GetAssistantCitationsRequest": {
+      "title": "GetAssistantCitationsRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "citationIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "citationIds"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantProposalRequest": {
+      "title": "AssistantProposalRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "proposalId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "proposalId"
+      ],
+      "additionalProperties": false
+    },
+    "ConfirmAssistantActionRequest": {
+      "title": "ConfirmAssistantActionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "proposalId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "paramsVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "proposalId",
+        "paramsVersion",
+        "estimateId"
+      ],
+      "additionalProperties": false,
+      "description": "Binds what the user saw: params_version and the card's estimate. Never carries parameters."
+    },
+    "UpdateAssistantActionParamsRequest": {
+      "title": "UpdateAssistantActionParamsRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "proposalId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedParamsVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "params": {
+          "$ref": "#/$defs/AssistantActionParams"
+        }
+      },
+      "required": [
+        "projectId",
+        "proposalId",
+        "expectedParamsVersion",
+        "params"
+      ],
+      "additionalProperties": false,
+      "description": "Edits the user-visible text fields only; kind and ids must stay the same. Invalidates the estimate."
+    },
+    "AcceptAssistantMemoryProposalRequest": {
+      "title": "AcceptAssistantMemoryProposalRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "proposalId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantMemoryText"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantMemoryKind"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        }
+      },
+      "required": [
+        "projectId",
+        "proposalId"
+      ],
+      "additionalProperties": false,
+      "description": "Optional edits before saving; the result is validated like a manual entry."
+    },
+    "ListAssistantMemoriesRequest": {
+      "title": "ListAssistantMemoriesRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Without projectId only personal memories are listed."
+    },
+    "CreateAssistantMemoryRequest": {
+      "title": "CreateAssistantMemoryRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssistantMemoryKind"
+        },
+        "text": {
+          "$ref": "#/$defs/AssistantMemoryText"
+        }
+      },
+      "required": [
+        "scope",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "projectId is required for project scope and ignored for personal scope."
+    },
+    "UpdateAssistantMemoryRequest": {
+      "title": "UpdateAssistantMemoryRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "memoryId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "update": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/AssistantMemoryText"
+            },
+            "kind": {
+              "$ref": "#/$defs/AssistantMemoryKind"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "scope",
+        "memoryId",
+        "expectedVersion",
+        "update"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteAssistantMemoryRequest": {
+      "title": "DeleteAssistantMemoryRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "scope": {
+          "$ref": "#/$defs/AssistantMemoryScope"
+        },
+        "memoryId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "scope",
+        "memoryId"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantSendResult": {
+      "title": "AssistantSendResult",
+      "type": "object",
+      "properties": {
+        "userMessageId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "assistantMessageId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "userMessageId",
+        "assistantMessageId",
+        "jobId"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantInvalidInputDetails": {
+      "title": "AssistantInvalidInputDetails",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "of": {
+              "type": "string",
+              "enum": [
+                "sessions",
+                "messages",
+                "project_memories",
+                "personal_memories",
+                "citations"
+              ]
+            }
+          },
+          "required": [
+            "limit",
+            "of"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "context_too_large"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "memory_rejected"
+            },
+            "cause": {
+              "$ref": "#/$defs/AssistantMemoryRejectReason"
+            }
+          },
+          "required": [
+            "reason",
+            "cause"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "selection_stale"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "0.5.19: the selection comes from another version's PDF. 0.5.28: or, for a docx selection, another version's docx, or its text no longer matches."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "selection_uncertain"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "0.5.28 (W4): a docx selection inside a moved paragraph (readDocxText moved): reselecting gives the same answer, so it is not stale."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "source_unavailable"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "0.5.19: a source project's sources could not be read; the turn never reads the compiled PDF instead."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "enum": [
+                "selection_required",
+                "command_rate_limit",
+                "command_total_limit",
+                "command_pending_limit"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "0.5.33 (P35-75), runAssistantCommand: selection_required = /edit without a selection or issue; command_rate_limit = more than 20 commands a minute in the session; command_total_limit = 500 command messages already; command_pending_limit = 20 pending cards."
+        }
+      ]
+    },
+    "AssistantEntitlementDetails": {
+      "title": "AssistantEntitlementDetails",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "assistant_turns_exhausted"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "entitlement_required details when the free turn quota (quota key assistant_turns) is used up."
+    },
+    "AssistantEvent": {
+      "title": "AssistantEvent",
+      "description": "onAssistantEvent payloads: hints only; the UI re-reads persisted state at turn end. text_delta is coalesced (≤ 20/s, ≤ 2 KB each) and sanitized; tool_status carries a language-pack key and numbers, plus at most a 60-code-point sanitized query.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "turn_started"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "messageId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "messageId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "text_delta"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "messageId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$"
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "messageId",
+            "seq",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "tool_status"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "messageId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "labelKey": {
+              "type": "string",
+              "pattern": "^assistant\\.tool\\.[a-z_]+$"
+            },
+            "numbers": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "messageId",
+            "labelKey"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "citation_update"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "citationId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "revisionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "located",
+                "checking",
+                "patch_modified",
+                "unlocated",
+                "revision_failed"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "citationId",
+            "revisionId",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "proposal_update"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "proposalId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "proposalKind": {
+              "type": "string",
+              "enum": [
+                "action",
+                "memory",
+                "plan"
+              ],
+              "description": "0.5.40: plan for an AssistantPlan (P35-80)."
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "proposalId",
+            "proposalKind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "turn_finished"
+            },
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "messageId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "stopReason": {
+              "$ref": "#/$defs/AssistantStopReason"
+            },
+            "usage": {
+              "$ref": "#/$defs/AssistantTurnUsage"
+            }
+          },
+          "required": [
+            "type",
+            "projectId",
+            "sessionId",
+            "messageId",
+            "stopReason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AssistantToolUse": {
+      "title": "AssistantToolUse",
+      "type": "object",
+      "description": "0.5.19: one read the answer made, for the panel's \"looked at\" line (Max). Tool name and the numbers of its arguments only: never paper text, queries or ids. Proposal tools and the compile check are not listed (they have their own cards and status). Distinct entries.",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "enum": [
+            "read_outline",
+            "read_section",
+            "read_passage",
+            "search_source",
+            "read_page",
+            "search_pdf",
+            "list_issues",
+            "read_issue"
+          ]
+        },
+        "section": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "file": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revision_ordinal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantCompileCheck": {
+      "title": "AssistantCompileCheck",
+      "type": "object",
+      "description": "0.5.19: one compile check of the turn (P35-85), as the panel shows it. failed carries 1–10 sanitized problems; skipped carries its reason; passed carries neither. Locations are the turn's revision (never the temporary copy); Word problems have no location. No paths, no log text.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "skipped"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "render_busy",
+            "policy_blocked",
+            "too_large",
+            "timeout",
+            "cancelled",
+            "turn_limit",
+            "plan_limit",
+            "error",
+            "sandbox_unavailable",
+            "tools_missing"
+          ]
+        },
+        "problems": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "in_change": {
+                "const": true
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]*$"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unreadable": {
+          "const": true,
+          "description": "0.5.21: the compile failed but no problem could be read (Max / Cindy). Exactly one of problems and unreadable goes with a failed check; other statuses carry neither. The panel shows its own localized sentence; no fixed text is stored."
+        },
+        "discarded": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many of the changes handed to this check were dropped before compiling: placement failed or the LaTeX policy blocked them (same reasons as a modification run). Absent or 0 when none was dropped or the check compiled the revision as is."
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "AssistantCommandId": {
+      "title": "AssistantCommandId",
+      "type": "string",
+      "enum": [
+        "review",
+        "edit",
+        "remember"
+      ],
+      "description": "0.5.33: the slash commands that make a card without calling the model (ADR 0029 §14.2). explain, compile and plan send an ordinary turn and are not command messages."
+    },
+    "AssistantProposedBy": {
+      "title": "AssistantProposedBy",
+      "type": "string",
+      "enum": [
+        "assistant",
+        "user_command"
+      ],
+      "description": "0.5.33: where a card came from. A provenance mark only: estimate, confirmation, entitlement checks, claim and execution never branch on it. Absent means assistant."
+    },
+    "RunAssistantCommandRequest": {
+      "title": "RunAssistantCommandRequest",
+      "description": "0.5.33 (P35-75): a slash command that makes a card without calling the model. Only the editing panel's IPC may call it. Arguments are validated before anything is written (a refused /remember leaves no message and no card). The card goes through the same estimate, confirm, entitlement and claim-then-do path as an assistant proposal; creating it checks assistant_chat, spends nothing and does not count a free turn. Limits (invalid_input, details.reason): command_rate_limit = more than 20 commands in a minute for the session (counted in the main process, cleared on restart); command_total_limit = the session already holds 500 command messages (storage bound only); command_pending_limit = 20 pending cards in the session (a backstop: a new command or turn expires every pending card).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "command": {
+              "const": "review"
+            },
+            "presetId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$",
+              "description": "The focus, as in start_review."
+            }
+          },
+          "required": [
+            "projectId",
+            "sessionId",
+            "command",
+            "presetId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "command": {
+              "const": "edit"
+            },
+            "text": {
+              "allOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "^(?:[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u{E0100}-\\u{E01EF}]|[\\n])*$"
+                }
+              ],
+              "description": "The instruction, as modify_on_demand."
+            },
+            "context": {
+              "$ref": "#/$defs/AssistantContext",
+              "description": "A selection or an issue; a patch context is refused. Without one: invalid_input {reason: 'selection_required'}. A selection is a hint: it is re-verified (PDF hash and glyphs, or docx hash and readDocxText text) and kept as a selection record; selection_stale or selection_uncertain when it does not hold."
+            }
+          },
+          "required": [
+            "projectId",
+            "sessionId",
+            "command",
+            "text",
+            "context"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "projectId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sessionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "command": {
+              "const": "remember"
+            },
+            "text": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/AssistantMemoryText"
+                }
+              ]
+            },
+            "scope": {
+              "$ref": "#/$defs/AssistantMemoryScope",
+              "description": "Default project."
+            },
+            "kind": {
+              "$ref": "#/$defs/AssistantMemoryKind",
+              "description": "Default other."
+            }
+          },
+          "required": [
+            "projectId",
+            "sessionId",
+            "command",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AssistantCommandResult": {
+      "title": "AssistantCommandResult",
+      "type": "object",
+      "properties": {
+        "message": {
+          "$ref": "assistant.schema.json"
+        },
+        "action": {
+          "$ref": "#/$defs/AssistantActionProposal"
+        },
+        "memory": {
+          "$ref": "#/$defs/AssistantMemoryProposal"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.33: the command message and exactly one card: action for review and edit, memory for remember.",
+      "anyOf": [
+        {
+          "required": [
+            "action"
+          ]
+        },
+        {
+          "required": [
+            "memory"
+          ]
+        }
+      ]
+    }
+  }
+}

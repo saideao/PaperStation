@@ -1,0 +1,163 @@
+/* The zoom bar (Max 40f14a23): a 28px pill 16px above the bottom of the pages, centred, opaque menu fill, 1px line,
+   12px type. */
+
+.bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-menu-surface-fill);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.icon,
+.percent,
+.fit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon {
+  width: 22px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.percent {
+  min-width: 44px;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fit {
+  padding: 0 8px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.fitOn {
+  color: var(--dsw-alias-label-primary);
+}
+
+.icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .icon:hover:not(:disabled),
+  .percent:hover,
+  .fit:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.divider {
+  width: var(--pp-line-width);
+  height: 14px;
+  margin: 0 2px;
+  background: var(--dsw-alias-border-l2);
+}
+
+/* In the reading toolbar: no pill of its own; the percent reads as a small dropdown. */
+.inline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+}
+
+.percentInline {
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--dsw-radius-sm);
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+}
+
+/* The percent's menu opens upwards, above the bar. */
+.menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 4px;
+  transform: translateX(-50%);
+}
+
+.menuDown {
+  top: calc(100% + 6px);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The current zoom: a ✓ in front (Max 9a26a6fa); the slot keeps the labels aligned. */
+.check {
+  display: inline-flex;
+  flex: none;
+  width: 12px;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.separator {
+  height: var(--pp-line-width);
+  margin: 4px 6px;
+  background: var(--dsw-alias-border-l2);
+}
+
+.fitIcon {
+  display: none;
+}
+
+/* Inside the reading toolbar's container (ReadingToolbar.module.css): under 560px 适合宽度 is an icon button. */
+@container (max-width: 560px) {
+  .inline .fitText { display: none; }
+  .inline .fitIcon { display: block; }
+  .inline .fit { padding: 0 6px; }
+}

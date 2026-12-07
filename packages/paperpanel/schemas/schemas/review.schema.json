@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/review.schema.json",
+  "title": "Review",
+  "description": "The output of one reviewer (or of the AC merging several reviewers) for one revision. Fixed output contract of every reviewer preset. Field notes — `language`: Language the review is written in (defaults to the paper's language; user can change).",
+  "type": "object",
+  "required": [
+    "id",
+    "session_id",
+    "revision_id",
+    "reviewer",
+    "language",
+    "status",
+    "summary",
+    "issues",
+    "claims",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "reviewer": {
+      "$ref": "#/$defs/ReviewerInfo"
+    },
+    "language": {
+      "$ref": "common.schema.json#/$defs/Language"
+    },
+    "venue": {
+      "description": "Target venue, e.g. 'ICLR 2027'.",
+      "type": "string"
+    },
+    "status": {
+      "description": "partial = stopped early (cancelled, budget hit) but what exists is valid.",
+      "type": "string",
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ]
+    },
+    "summary": {
+      "$ref": "#/$defs/ReviewSummary"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "issue.schema.json"
+      }
+    },
+    "claims": {
+      "description": "Claim–evidence table (声明—证据表).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      }
+    },
+    "removed_issues": {
+      "description": "Issues the review agent removed during its self-check, with why. Never shown after the review; kept for regression tests and troubleshooting.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unfounded",
+              "duplicate",
+              "not_worth"
+            ]
+          },
+          "merged_into": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "usage_record_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      }
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ReviewerInfo": {
+      "title": "ReviewerInfo",
+      "description": "Who produced the review. In cross review the AC only ever sees `alias`; provider and model are hidden from it.",
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "tier",
+        "preset_id",
+        "provider",
+        "model"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "alias": {
+          "description": "Anonymous name shown to the AC, e.g. 'Reviewer A'.",
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "reviewer",
+            "ac"
+          ]
+        },
+        "tier": {
+          "description": "standard = one model call; pro = review agent with tools.",
+          "type": "string",
+          "enum": [
+            "standard",
+            "pro"
+          ]
+        },
+        "preset_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "preset_version": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReviewSummary": {
+      "title": "ReviewSummary",
+      "type": "object",
+      "required": [
+        "verdict",
+        "scores",
+        "must_fix",
+        "passes"
+      ],
+      "properties": {
+        "verdict": {
+          "description": "Overall judgement in one or two sentences.",
+          "type": "string"
+        },
+        "overview": {
+          "description": "Overview shown above the issues: what the paper does, where the main problems are, what to fix first. A few sentences. Absent in older reviews (read as '').",
+          "type": "string"
+        },
+        "strengths": {
+          "description": "Strengths specific to this paper, one sentence each, text only. Absent in older reviews (read as []).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "weaknesses": {
+          "description": "Main weaknesses, most important first, each grouping one or more issues. Severity and location are not stored: they are derived from the referenced issues (highest severity, first issue's location). Absent in older reviews (read as []).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "point",
+              "issue_ids"
+            ],
+            "properties": {
+              "point": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Id"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "must_fix": {
+          "description": "What must change before submission (投稿前必须改的几件事), most urgent first: each item one action and the issues it settles (review agent 0.7.0). Reviews stored before 0.7.0 hold bare issue ids (every P0, filled by the program).",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "point",
+                  "issue_ids"
+                ],
+                "properties": {
+                  "point": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "issue_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/Id"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "dim",
+              "score",
+              "reason"
+            ],
+            "properties": {
+              "dim": {
+                "description": "Dimension name, e.g. originality.",
+                "type": "string"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "description": "Scale maximum; default 5.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "passes": {
+          "description": "Result line of each check the review ran. How many there are depends on the preset and on the kind of paper.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "result"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "One claim of the paper and whether its evidence supports it.",
+      "type": "object",
+      "required": [
+        "id",
+        "claim",
+        "evidence",
+        "verdict"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "$ref": "common.schema.json#/$defs/Quote"
+        },
+        "location_hint": {
+          "type": "string"
+        },
+        "page_hint": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "verdict": {
+          "description": "supported 撑得住 / overstated 说过头 / mismatched 对不上 / unsupported 无证据.",
+          "type": "string",
+          "enum": [
+            "supported",
+            "overstated",
+            "mismatched",
+            "unsupported"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "issue_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AnonymizedReview": {
+      "title": "AnonymizedReview",
+      "description": "What the AC sees of one reviewer's output in cross review. The reviewer is reduced to an alias: no provider, model, preset or usage information, and issue.reviewer_id is the alias. Always build it with anonymizeReview(); never hand the AC a full Review.",
+      "type": "object",
+      "required": [
+        "id",
+        "alias",
+        "language",
+        "summary",
+        "issues",
+        "claims"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/ReviewSummary"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "issue.schema.json"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Claim"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

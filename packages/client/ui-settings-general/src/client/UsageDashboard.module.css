@@ -1,0 +1,81 @@
+/* PaperStation preview: Settings → 用量 (Max brand/usage-v1). Cards as on the other settings pages. */
+.page { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 24px; }
+.head { display: flex; align-items: center; gap: 12px; }
+.title { margin: 0; font-size: 18px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.head > .segmented { margin-left: auto; }
+.muted { margin: 2px 0; font-size: 13px; color: var(--dsw-alias-label-secondary); }
+
+/* Segmented switch: the chosen part on the floating-layer colour with a little shadow (Max). */
+.segmented { display: inline-flex; flex: none; padding: 2px; border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-skeleton); }
+.segment {
+  height: 26px; padding: 0 12px; border: 0; border-radius: var(--dsw-radius-xs); background: transparent;
+  color: var(--dsw-alias-label-secondary); font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.segmentOn { background: var(--dsw-alias-bg-overlay); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-soft); }
+
+@media (hover: hover) {
+  .segment:not(.segmentOn):hover { color: var(--dsw-alias-label-primary); }
+}
+
+.figures { display: flex; gap: 12px; }
+.figure, .card {
+  background: var(--dsw-alias-bg-layer-1);
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  padding: 16px 18px;
+}
+.figure { flex: 1; min-width: 0; }
+.figureLabel { margin: 0; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.figureValue { margin: 4px 0 0; font-size: 26px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary); }
+.figureNote { margin: 2px 0 0; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.empty { margin: 8px 0; padding: 24px 0; text-align: center; font-size: 13px; color: var(--dsw-alias-label-tertiary); }
+
+.cardHead { display: flex; align-items: center; margin-bottom: 10px; }
+.cardHead > .segmented { margin-left: auto; }
+.cardTitle { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.cardHead > .cardTitle { margin: 0; }
+
+/* 按天: hand-drawn bars, main colour; a quiet day is a 2px grey line. */
+.chart { position: relative; }
+.chart svg { display: block; overflow: visible; }
+.axis { stroke: var(--dsw-alias-border-l3); stroke-width: 1; }
+.tick { fill: var(--dsw-alias-label-tertiary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hit { fill: transparent; }
+.fill { fill: var(--dsw-alias-brand-primary); }
+.fillSoft { fill: var(--dsw-alias-brand-primary); opacity: 0.4; }
+.quiet { fill: var(--dsw-alias-border-l3); }
+.barOn .fill, .barOn .fillSoft { filter: brightness(1.12); }
+.tip {
+  position: absolute; top: 0; z-index: 1; min-width: 160px; margin-left: 10px; padding: 8px 12px; pointer-events: none;
+  border: 0; border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-overlay); box-shadow: var(--dsw-elevation-panel);
+  font-size: 11.5px; line-height: 1.7; color: var(--dsw-alias-label-secondary); white-space: nowrap;
+}
+.tip p { margin: 0; }
+.tip .tipTitle { font-size: 12px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.legend { margin: 6px 0 0; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--dsw-alias-label-primary); }
+.table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--dsw-alias-label-secondary); padding: 6px 8px; border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l3); }
+.table td { padding: 7px 8px; border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l3); white-space: nowrap; }
+.table tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.totalRow td { font-weight: 600; }
+.more { display: block; margin: 10px auto 0; padding: 4px 10px; border: 0; background: transparent; color: var(--dsw-alias-brand-primary); font-size: 13px; cursor: pointer; }
+
+/* 本机 Agent (Max local-agent-v1 6): 「你的订阅」 after the name; 「未报告」 in grey where it gives no call count. */
+.subscription {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-xs);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+
+.unreported {
+  color: var(--dsw-alias-label-tertiary);
+}

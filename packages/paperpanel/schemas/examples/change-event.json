@@ -1,0 +1,11 @@
+{
+  "id": "patches_applied:run-7",
+  "kind": "patches_applied",
+  "actor": "user",
+  "occurred_at": "2026-11-15T18:31:00Z",
+  "revision_id": "rev-4",
+  "run_id": "run-7",
+  "issue_refs": [{ "id": "issue-12", "title": "Dataset split is not described" }],
+  "origin": { "kind": "assistant", "session_id": "chat-1", "proposal_id": "card-3" },
+  "details": { "base_revision_id": "rev-3", "accepted_patch_ids": ["patch-1", "patch-2"], "unchecked_patch_ids": ["patch-3"] }
+}

@@ -1,0 +1,16 @@
+export { PdfQuoteLocator, ALGORITHM } from "./anchor.ts";
+export { LatexSourceIndex, sourceSidePattern } from "./latex/source-locate.ts";
+export { loadLatexProject, toPlainText, loadAux } from "./latex/latex-source.ts";
+export { markFurniture } from "./pdf-text.ts";
+export { extractPdfText, configurePdfAssets } from "./pdf-text.ts";
+export { normalize, GAP } from "./normalize.ts";
+export { cleanQuote } from "./quote.ts";
+export { matchQuote, TextIndex, MATCH_DEFAULTS } from "./match.ts";
+export { boxesToAnchors } from "./quads.ts";
+export { synctexEdit, synctexView, synctexBoxesToRegions } from "./latex/synctex.ts";
+export type * from "./types.ts";
+export { PdfAnchorer, CONTEXT_CHARS } from "./pdf-anchorer.ts";
+export type { PdfAnchorerOptions, LocatedQuote } from "./pdf-anchorer.ts";
+export { buildReviewText, reviewTextIndex, pageAtReviewOffset, pageMarker, languageOf } from "./review-text.ts";
+export { getTextLayer, pdfDigest, clearTextLayerCache } from "./text-layer-cache.ts";
+export { PdfImportCandidateAnchorer, IMPORT_CANDIDATE_ALGORITHM } from './import-candidates.ts';

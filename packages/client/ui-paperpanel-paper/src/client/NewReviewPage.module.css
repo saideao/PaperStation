@@ -1,0 +1,180 @@
+/* 新审稿 (editors.html 0): a 620px column, the title (sans-serif since the community edition), the import box and the list of papers. */
+
+.page {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--dsw-alias-bg-base);
+}
+
+.column {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 620px;
+  margin: 48px auto 0;
+  padding: 0 24px 40px;
+}
+
+.title {
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-primary);
+  font: 600 26px / 1.3 var(--pp-font-serif);
+}
+
+.lede {
+  margin: 0 0 20px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.drop {
+  padding: 6px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 18px;
+  border: 1.5px dashed var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+}
+
+/* Files dragged over the window (Max cad1a385): accent 2px dashes on a 6% accent ground; icon unchanged. */
+.zone[data-dragging] {
+  padding: 25.5px 17.5px;
+  border: 2px dashed var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, transparent);
+}
+
+/* Under the import box: red for a drop nothing could be taken from (fades after 3 s), grey for 只导第一个. */
+.dropError,
+.dropNote {
+  margin: 8px 2px 0;
+  font-size: 12px;
+}
+
+.dropError {
+  color: var(--dsw-alias-state-error-primary);
+  animation: drop-error-fade 3s ease-in forwards;
+}
+
+.dropNote {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+@keyframes drop-error-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropError { animation: none; }
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-brand-primary);
+}
+
+.zoneText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+}
+
+.zoneText small {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.listHead {
+  margin: 22px 0 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  white-space: nowrap;
+}
+
+.row > .outline {
+  margin-left: auto;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+}
+
+.facts {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.primary,
+.outline {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.outline {
+  height: 26px;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+.outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

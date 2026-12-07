@@ -1,0 +1,1 @@
+var n=Object.defineProperty;var t=(e,r)=>n(e,"name",{value:r,configurable:!0});function c(e){return e==="patch"||e==="revert"||e==="user_edit"}t(c,"isPatchedOrigin");function a(e){return e==="patch"||e==="user_edit"}t(a,"isUndoableOrigin");export{c as isPatchedOrigin,a as isUndoableOrigin};

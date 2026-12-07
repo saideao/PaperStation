@@ -1,0 +1,219 @@
+/* A review's model drop-down (Max local-agent-v1 2, 3). */
+
+.anchor {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.defaultTrigger {
+  /* As wide as the chosen name, at most 280px; a longer one is cut, never the bar's other items (Max f435c5a5, 5ece784a). */
+  min-width: 0;
+  max-width: 280px;
+  height: 28px;
+  padding: 0 6px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.triggerText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 4px;
+}
+
+:global(body:not([data-ds-dark-theme])) .menu {
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.menuUp {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.menuRight {
+  right: 0;
+  left: auto;
+}
+
+/* Fixed placement lets the picker open outside a scrolling panel. */
+.menuFloating {
+  position: fixed;
+  box-sizing: border-box;
+  top: auto;
+  bottom: auto;
+  right: auto;
+  width: max-content;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupRule {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.groupTitle {
+  padding: 4px 10px 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.groupNote {
+  padding: 0 10px 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .item:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.item.itemOn {
+  background: var(--pp-selected-row);
+}
+
+.item:disabled {
+  color: var(--dsw-alias-label-tertiary);
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.itemLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.item.itemOpen {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* 「更多模型 ›」 (#UI-design:#24, Max f36a9b76): the chosen model's name in grey when it is in the second list. */
+.moreChosen {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moreChevron {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* The second list: placed by the script beside its row (fixed, so a dialog's edges cannot cut it). */
+.submenu {
+  position: fixed;
+  z-index: 61;
+  /* A menu's edge and shadow, as the chat menus' (Max eb0439c1 1): it floats over the page, not inside the dialog. */
+  box-shadow: var(--dsw-elevation-prominent);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.check {
+  flex: none;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.manage {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .manage:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}

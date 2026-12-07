@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/source-render.schema.json",
+  "title": "SourceRenderResult",
+  "$defs": {
+    "ToolStatus": {
+      "title": "ToolStatus",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "displayPath": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "version",
+            "displayPath"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "missing"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ToolchainStatus": {
+      "type": "object",
+      "properties": {
+        "checkedAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "latexmk": {
+          "$ref": "#/$defs/ToolStatus"
+        },
+        "xelatex": {
+          "$ref": "#/$defs/ToolStatus"
+        },
+        "synctex": {
+          "$ref": "#/$defs/ToolStatus"
+        }
+      },
+      "required": [
+        "checkedAt",
+        "latexmk",
+        "xelatex",
+        "synctex"
+      ],
+      "additionalProperties": false,
+      "title": "ToolchainStatus",
+      "description": "Startup detection cached until explicit refresh. Paths are display-only, never commands. No installation or network access."
+    },
+    "RenderProblem": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+          "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false,
+      "title": "RenderProblem"
+    },
+    "RenderArtifactSummary": {
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sourceManifestSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pdfSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "synctexSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "revisionId",
+        "attemptId",
+        "sourceManifestSha256",
+        "pdfSha256"
+      ],
+      "additionalProperties": false,
+      "title": "RenderArtifactSummary",
+      "description": "UI-safe artifact identity: no internal filesystem paths."
+    },
+    "SourceRenderPlan": {
+      "title": "SourceRenderPlan",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "latex"
+            },
+            "engine": {
+              "type": "string",
+              "enum": [
+                "latexmk-pdflatex",
+                "latexmk-xelatex",
+                "latexmk-lualatex"
+              ]
+            },
+            "revisionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "attemptId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "sourceManifestSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "mainFile": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+              "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 1800000,
+              "default": 300000
+            }
+          },
+          "required": [
+            "kind",
+            "engine",
+            "revisionId",
+            "attemptId",
+            "sourceManifestSha256",
+            "mainFile",
+            "timeoutMs"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Trusted internal structured plan. The application runner constructs fixed argv (shell-escape/rc disabled), drains logs, kills process trees on timeout/cancellation. No arbitrary command/options from a project or UI."
+    },
+    "SourceLocateResult": {
+      "title": "SourceLocateResult",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "located"
+            },
+            "location": {
+              "$ref": "common.schema.json#/$defs/SourceLocation"
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "synctex_alignment",
+                "source_alignment",
+                "docx_alignment"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "location",
+            "method"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unlocated"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "unrendered",
+                "unpaired",
+                "no_synctex",
+                "not_found",
+                "ambiguous",
+                "generated_content"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Independent from PDF anchor status. Source failure never removes a valid PDF region or blocks user highlighting."
+    },
+    "StartSourceRenderRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1800000,
+          "default": 300000
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId"
+      ],
+      "additionalProperties": false,
+      "title": "StartSourceRenderRequest"
+    },
+    "SelectSourceMainFileRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "candidateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "candidateId"
+      ],
+      "additionalProperties": false,
+      "title": "SelectSourceMainFileRequest"
+    },
+    "RenderWarning": {
+      "title": "RenderWarning",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "text_layer_suspect"
+            },
+            "details": {
+              "type": "object",
+              "properties": {
+                "matched": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "fonts": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "description": "Optional verified unavailable Chinese font names actually requested by this DOCX. Omit if availability cannot be determined; never infer missing fonts from low coverage alone."
+                }
+              },
+              "required": [
+                "matched",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "code",
+            "details"
+          ],
+          "additionalProperties": false,
+          "description": "Optional warning for DOCX coverage below 50% in the actual PDF text layer. total counts visible-text body paragraphs only, excluding empty/formula-only/field-code-only paragraphs and headers/footers; paragraph ordinals still count every w:p. matched uses normalized exact or contiguous fuzzy matching >=0.85, with one deterministic longest-segment probe (up to 160 Unicode code points) per paragraph; repeated PDF matches count as coverage, not unique location. Successful artifacts remain immutable; warning does not change billing or retry semantics."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "const": "synctex_unavailable"
+            },
+            "details": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "const": "non_ascii_main_windows"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "code",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "previousAttemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "logSummary": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderProblem"
+          },
+          "minItems": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running"
+          ]
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "jobId",
+        "attemptId",
+        "logSummary",
+        "problems",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "previousAttemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "logSummary": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderProblem"
+          },
+          "minItems": 0
+        },
+        "status": {
+          "const": "succeeded"
+        },
+        "artifact": {
+          "$ref": "#/$defs/RenderArtifactSummary"
+        },
+        "warnings": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/RenderWarning"
+          }
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "jobId",
+        "attemptId",
+        "logSummary",
+        "problems",
+        "status",
+        "artifact"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "previousAttemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "logSummary": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RenderProblem"
+          },
+          "minItems": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "failed",
+            "cancelled"
+          ]
+        },
+        "error": {
+          "$ref": "common.schema.json#/$defs/AppError"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "jobId",
+        "attemptId",
+        "logSummary",
+        "problems",
+        "status",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "description": "Render job (kind render), not a review session. No model or usage records. Job events and cancellation use existing job APIs. Failed/cancelled retries create a new attempt; success is reused, never overwritten."
+}

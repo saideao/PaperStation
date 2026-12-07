@@ -1,0 +1,18 @@
+/* A place on one line: the section ellipsised, the page always whole (Max). */
+.place {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.section {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  flex: none;
+  white-space: nowrap;
+}

@@ -1,0 +1,150 @@
+/* PaperStation native Agents: the composer — the Chat page's card (ui-primitives ComposerCard) and the row under it,
+   spaced like the Chat page's (ui-conversation InputBar.module.css `.heroUnder`; Max #底座:#52 1d1d3f0a). */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width, 712px);
+  margin-inline: auto;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 0 6px 6px;
+}
+
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 8px 3px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-chip-fill);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.attachmentIcon { flex: none; }
+
+.attachmentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removeImage {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .removeImage:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.imageNotice {
+  padding: 0 6px 6px;
+  max-height: 88px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+}
+
+.commands {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  /* The shared menu material (MenuSurface) paints the fill and the radius, like every other menu. */
+  box-shadow: var(--dsw-elevation-panel);
+}
+
+.command {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.command[aria-selected='true'] { background: var(--dsw-alias-interactive-bg-hover); }
+
+.commandName {
+  flex: none;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12.5px;
+}
+
+.commandDescription {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+  min-height: 28px;
+  margin-top: 6px;
+  padding: 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+/* The shared one-line control row (ui-primitives ComposerControlRow, #底座:#60) fills the line under the card; the
+   Project and the agent sit 6px apart, the controls on the right 2px. */
+.under > [data-composer-control-row] {
+  flex: 1 1 auto;
+  column-gap: 2px;
+}
+
+.under [data-composer-control-leading] { gap: 6px; }
+
+.under :is([data-composer-control-model], [data-composer-control-fixed]) { gap: 2px; }
+
+/* Greyed while the agent cannot run. Light fades the card; dark gives solid colours so the text stays crisp and the
+   send button reads as unpressable (Max d00505fc). */
+.card[data-disabled]:not([data-dark]) { opacity: 0.55; }
+.card[data-disabled][data-dark] textarea::placeholder { color: var(--dsw-alias-label-caption); }
+.card[data-disabled][data-dark] button[data-state]:disabled { background: var(--dsw-alias-button-primary-dimmed); color: var(--dsw-alias-label-caption); }
+
+/* The Chat page's AI line (ui-conversation InputBar.module.css `.aiNote`, Max brand/ai-label 1). */
+.aiNote {
+  max-width: 100%;
+  margin: 2px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  user-select: none;
+}

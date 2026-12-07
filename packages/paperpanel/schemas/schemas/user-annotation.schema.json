@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/user-annotation.schema.json",
+  "title": "UserAnnotation",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "quote": {
+      "$ref": "common.schema.json#/$defs/Quote"
+    },
+    "pdf": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "sha256",
+        "algorithm",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "title": "UserAnnotationPdfCache"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/SourceLocation"
+    },
+    "color": {
+      "type": "string",
+      "enum": [
+        "green",
+        "blue",
+        "pink",
+        "purple"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_method": {
+      "type": "string",
+      "enum": [
+        "synctex_alignment",
+        "source_alignment",
+        "docx_alignment",
+        "docx_selection"
+      ],
+      "description": "Method returned with this source location. Absent for legacy records; never inferred from render warnings. docx_selection (0.5.32): the user's own docx selection on a Word version in wordMode docx (no pdf); the PDF path reads such an annotation, and a view with it, as not located."
+    },
+    "view": {
+      "title": "UserAnnotationView",
+      "type": "object",
+      "description": "0.5.9, read-only and derived at read time; never sent in requests. Present only when the annotation is listed on a revision of the same document family other than the one it was drawn on (revision_id). located carries this revision's verified PDF regions (and source when known); checking: this revision's verification has not finished; patch_modified: only on descendants of the drawing revision, a patch on the way changed the quoted text and it is not found here; unlocated: not found on this revision (ancestors and siblings are never patch_modified); revision_failed: this revision did not compile. Only located may carry pdf/source. 0.5.32: located on the docx carries source and source_method docx_selection and no pdf; shown only in wordMode docx.",
+      "properties": {
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "located",
+            "checking",
+            "patch_modified",
+            "unlocated",
+            "revision_failed"
+          ]
+        },
+        "pdf": {
+          "$ref": "#/properties/pdf"
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/SourceLocation"
+        },
+        "source_method": {
+          "$ref": "#/properties/source_method"
+        }
+      },
+      "required": [
+        "revision_id",
+        "status"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "status": {
+            "const": "located"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "pdf"
+            ]
+          },
+          {
+            "required": [
+              "source",
+              "source_method"
+            ]
+          }
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "pdf"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "source_method"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "revision_id",
+    "quote",
+    "color",
+    "note",
+    "created_at",
+    "updated_at",
+    "version"
+  ],
+  "additionalProperties": false,
+  "description": "Personal highlight/comment, separate from Anchor and issue board. Quote is authoritative; PDF regions are a verified cache. Owned by the revision it was drawn on; since 0.5.9 listed on every revision of the same document family with a derived `view`. Source absence does not block creation. 0.5.32 (Word on the docx): an annotation drawn on a Word version in wordMode docx has no pdf; it carries a docx source (precision char) with source_method docx_selection, taken from a verified docx selection. Every other annotation still carries pdf.",
+  "$defs": {
+    "CreateUserAnnotationRequest": {
+      "title": "CreateUserAnnotationRequest",
+      "description": "Create a personal annotation: from a PDF selection, or (0.5.32) from a docx selection on a Word version in wordMode docx.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CreateUserAnnotationPdfRequest"
+        },
+        {
+          "$ref": "#/$defs/CreateUserAnnotationDocxRequest"
+        }
+      ]
+    },
+    "CreateUserAnnotationPdfRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "pdfSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "quote": {
+          "$ref": "common.schema.json#/$defs/Quote"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          },
+          "minItems": 1
+        },
+        "color": {
+          "type": "string",
+          "enum": [
+            "green",
+            "blue",
+            "pink",
+            "purple"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "pdfSha256",
+        "quote",
+        "regions",
+        "color",
+        "note"
+      ],
+      "additionalProperties": false,
+      "title": "CreateUserAnnotationPdfRequest",
+      "description": "Paid pdf_annotate. Treat quote/regions as selection hints only; backend validates same PDF hash and exact glyph coverage, reconstructs canonical quote/context/quads, computes optional source. Never accept client source or DOM offsets."
+    },
+    "CreateUserAnnotationDocxRequest": {
+      "title": "CreateUserAnnotationDocxRequest",
+      "description": "0.5.32 (Word in wordMode docx): an annotation from a docx selection (#329). The service verifies the selection against this version's own .docx (verifyDocxSelection: version, hash, moved paragraph, verbatim text) and stores its {paragraph, start, end} as a char-precision docx source with source_method docx_selection; the quote and its context are taken by the service from the paragraph text, never from the client. Uniqueness is not required: the user chose the place. Same entitlement as the PDF form.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "selection": {
+          "$ref": "modification.schema.json#/$defs/ModificationDocxSelection"
+        },
+        "color": {
+          "type": "string",
+          "enum": [
+            "green",
+            "blue",
+            "pink",
+            "purple"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "selection",
+        "color",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "UpdateUserAnnotationRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "annotationId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "update": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "type": "string",
+              "enum": [
+                "green",
+                "blue",
+                "pink",
+                "purple"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "annotationId",
+        "expectedVersion",
+        "update"
+      ],
+      "additionalProperties": false,
+      "title": "UpdateUserAnnotationRequest",
+      "description": "Paid pdf_annotate. Only color/note can change. Version compare-and-swap; no position changes."
+    },
+    "DeleteUserAnnotationRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "annotationId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "annotationId",
+        "expectedVersion"
+      ],
+      "additionalProperties": false,
+      "title": "DeleteUserAnnotationRequest",
+      "description": "Free, including after downgrade. Validate project/revision ownership and expectedVersion before deletion."
+    }
+  }
+}

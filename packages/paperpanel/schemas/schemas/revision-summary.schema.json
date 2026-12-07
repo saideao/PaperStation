@@ -1,0 +1,386 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "parent_id": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "import",
+        "reconverted",
+        "other",
+        "patch",
+        "revert",
+        "user_edit"
+      ]
+    },
+    "reconverted_from": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "render_status": {
+      "enum": [
+        "unrendered",
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "not_needed"
+      ],
+      "description": "0.5.31: not_needed = a Word revision while Word works on the .docx itself (wordMode docx): nothing is rendered and the UI shows no render state. A client that does not know a value shows nothing (Max)."
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "$ref": "source-render.schema.json#/$defs/RenderWarning"
+      },
+      "description": "Only this revision latest successful attempt. Never copy warnings from its parent."
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "review_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "imported_review_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "annotation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "review_count",
+        "imported_review_count",
+        "annotation_count"
+      ],
+      "additionalProperties": false
+    },
+    "reverts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Original patch IDs reversed by this revert revision. One-to-one with its new reverse patch records."
+    },
+    "pdf_inherited_from": {
+      "$ref": "common.schema.json#/$defs/Id",
+      "description": "PDF-only patch/revert: no source tree; use parent PDF artifact. Must equal parent_id."
+    },
+    "on_current_chain": {
+      "type": "boolean"
+    },
+    "undone": {
+      "type": "boolean"
+    },
+    "base_docx_has_tracked_changes": {
+      "type": "boolean",
+      "description": "Service derives on successful import/reconversion from the base DOCX; inherited unchanged along patch/revert chain. Missing on old records means unknown, not false. Blocks tracked DOCX export only; ordinary patches still validate structural boundaries."
+    },
+    "issue_title": {
+      "description": "Derived at read time (0.5.2), never stored: for a patch revision, the title of the comment its patches address; for a revert, the title of the reverted patch's comment. Absent for selection-started edits and for other origins. The title may come from a model or an imported file, so it follows ModelText (sanitizeModelText on derivation) and is capped at 120 code points.",
+      "$ref": "common.schema.json#/$defs/ModelText",
+      "maxLength": 120,
+      "type": "string"
+    },
+    "word_structure": {
+      "const": true,
+      "description": "0.5.44 (ADR 0033 §9): this Word version's edit changed paragraphs (its revision has word_map). Its changes are undone together (top-bar undo); the change list offers no single undo for them."
+    }
+  },
+  "required": [
+    "id",
+    "parent_id",
+    "branch",
+    "created_at",
+    "ordinal",
+    "origin",
+    "render_status",
+    "content"
+  ],
+  "additionalProperties": false,
+  "title": "RevisionSummary",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/revision-summary.schema.json",
+  "description": "Read-only project revision metadata in stable creation order. No PDF reads or artifact paths. Counts cover confirmed reviews/imports and stored personal annotations, not draft imports.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "warnings"
+        ]
+      },
+      "then": {
+        "properties": {
+          "render_status": {
+            "const": "succeeded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "reconverted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reconverted_from"
+        ],
+        "properties": {
+          "parent_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reconverted_from"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "reconverted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "import"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "enum": [
+              "patch",
+              "revert",
+              "user_edit"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "revert"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reverts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reverts"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "revert"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "undone"
+        ],
+        "properties": {
+          "undone": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "origin": {
+            "enum": [
+              "patch",
+              "user_edit"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ListRevisionsRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "title": "ListRevisionsRequest"
+    },
+    "SelectRevisionRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "expectedCurrentRevisionId"
+      ],
+      "additionalProperties": false,
+      "title": "SelectRevisionRequest"
+    },
+    "ReconvertSourceDocumentRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId"
+      ],
+      "additionalProperties": false,
+      "title": "ReconvertSourceDocumentRequest"
+    },
+    "SelectRevisionResult": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "$ref": "project.schema.json"
+        },
+        "revision": {
+          "$ref": "revision-summary.schema.json"
+        }
+      },
+      "required": [
+        "project",
+        "revision"
+      ],
+      "additionalProperties": false,
+      "title": "SelectRevisionResult"
+    },
+    "ReconvertSourceDocumentResult": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "$ref": "project.schema.json"
+        },
+        "revision": {
+          "$ref": "revision-summary.schema.json"
+        },
+        "document": {
+          "$ref": "source-document.schema.json"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "project",
+        "revision",
+        "document",
+        "jobId"
+      ],
+      "additionalProperties": false,
+      "title": "ReconvertSourceDocumentResult"
+    }
+  }
+}

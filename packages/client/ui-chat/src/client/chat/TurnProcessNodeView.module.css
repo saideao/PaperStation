@@ -1,0 +1,130 @@
+.root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: calc(33px + var(--dsh-content-font-delta, 0px));
+  padding: 0 0 8px;
+  border: none;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: none;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: var(--dsh-content-font-size, 14px);
+  cursor: pointer;
+  text-align: left;
+  transition: color 100ms ease;
+}
+
+.root:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .root:hover:not(:disabled) {
+    color: var(--dsw-alias-label-secondary);
+  }
+}
+
+.chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  color: inherit;
+  transition: transform 100ms ease;
+}
+
+.root[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: inherit;
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root[data-catalog-refusal] .label {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.durationNumber {
+  font-family: var(--ds-font-family-code);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .chevron {
+    transition: none;
+  }
+}
+
+/* ---- PaperStation preview: speaker line above the answer (Pal 32px so the six faces read apart, 「PaperStation」
+   13px secondary centred on it, 4px to the summary row; Max 41792969), and a quiet 12px summary row with no rule. ---- */
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pal {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  user-select: none;
+}
+
+.root {
+  height: auto;
+  padding: 0 0 8px;
+  border-bottom: none;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The retired-chat status has a 4px gap before its separate continuation text. */
+.root[data-retired-cli-chat] {
+  padding-bottom: 4px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.root[data-retired-cli-chat] .label {
+  line-height: 18px;
+}
+
+/* A space between each number and its unit: 「6 秒」, 「1 分 5 秒」 (Max). */
+.label > span + span {
+  margin-left: 0.25em;
+}
+
+/* PaperStation (Max brand/ai-label 1): 「AI 生成」 after the name: 11px, 18px high, 6px sides, 4px corners. */
+.aiTag {
+  display: inline-block;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--pp-chip-fill);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* PaperStation (Max 4e3047c1): the running Pal and the answer's Pal are never on screen together: while the request
+   is still being analysed, the live answer's speaker line waits. */
+:global([data-chat-flow]:has([data-pp-pal-running])) .speaker[data-pal-live] {
+  display: none;
+}

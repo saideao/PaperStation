@@ -1,0 +1,38 @@
+{
+  "id": "R01",
+  "review_id": "rev_7f3a",
+  "reviewer_id": "reviewer_a",
+  "severity": "P0",
+  "category": "claims_evidence",
+  "effort": "small",
+  "title": "摘要说“全面领先”，表 2 只测了两个数据集",
+  "attack": "作者声称在所有长上下文基准上都领先，但表 2 只有 LRA 和 SCROLLS。",
+  "why": "“all prior methods”和“across long-context benchmarks”都比证据宽。",
+  "suggestion": "收窄声明，不补实验：把范围写成实测的两个基准和表 2 里的五个基线。",
+  "location_hint": "摘要第 4 句；第 1 节贡献第 3 条",
+  "page_hint": 1,
+  "quote": {
+    "exact": "SMR consistently outperforms all prior methods across long-context benchmarks",
+    "prefix": "efficient routing. ",
+    "suffix": ", while using"
+  },
+  "proposed_edits": [
+    {
+      "id": "R01-e1",
+      "before": "consistently outperforms all prior methods across long-context benchmarks",
+      "after": "outperforms the five baselines in Table 2 on both LRA and SCROLLS",
+      "where_hint": "摘要第 4 句"
+    },
+    {
+      "id": "R01-e2",
+      "before": "state-of-the-art on every benchmark",
+      "after": "the best results on LRA and SCROLLS among the baselines we compare",
+      "quote": { "exact": "state-of-the-art on every benchmark", "prefix": "(3) ", "suffix": "." },
+      "where_hint": "第 1 节贡献第 3 条"
+    }
+  ],
+  "anchor_status": "exact",
+  "status": "open",
+  "language": "zh",
+  "created_at": "2026-11-13T20:30:00Z"
+}

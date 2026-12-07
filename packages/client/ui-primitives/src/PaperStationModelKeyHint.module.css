@@ -1,0 +1,31 @@
+.keyHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 7px 5px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.keyHint:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+@media (hover: hover) {
+  .keyHint:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.keyHint svg {
+  flex: 0 0 auto;
+}

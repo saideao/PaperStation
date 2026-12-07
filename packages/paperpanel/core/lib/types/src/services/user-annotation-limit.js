@@ -1,0 +1,1 @@
+var n=Object.defineProperty;var o=(t,r)=>n(t,"name",{value:r,configurable:!0});const s=2e3;class i extends Error{static{o(this,"AnnotationLimitError")}constructor(){super("This document has reached the annotation limit")}}export{s as ANNOTATION_LIMIT,i as AnnotationLimitError};

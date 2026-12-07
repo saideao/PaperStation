@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/render-artifact.schema.json",
+  "title": "RevisionRenderArtifact",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "latex"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sourceManifestSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pdf": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+              "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "synctex": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+              "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "revisionId",
+        "attemptId",
+        "sourceManifestSha256",
+        "pdf",
+        "synctex"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "docx"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sourceManifestSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pdf": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+              "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "revisionId",
+        "attemptId",
+        "sourceManifestSha256",
+        "pdf"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "description": "Internal immutable manifest; PDF and LaTeX SyncTeX come from this exact attempt. Publish atomically only after every file/hash is complete. These internal paths never cross the UI API."
+}

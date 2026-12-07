@@ -1,0 +1,18 @@
+/* The native agents' risk tags after the shared approval card's title (Max v1.1 section 3). */
+.risk {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 14%, transparent);
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.directory,
+.description {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}

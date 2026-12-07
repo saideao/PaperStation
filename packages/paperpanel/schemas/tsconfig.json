@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // The source is ported unchanged from the PaperPanel repository, which builds without these three checks.
+    "exactOptionalPropertyTypes": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "resolveJsonModule": true,
+    "rootDir": ".",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "references": [{ "path": "../../interaction/user-approval" }],
+  "include": ["index.ts", "src/**/*.ts", "schemas/*.json"],
+  "exclude": ["src/**/*.test.ts", "lib"]
+}

@@ -1,0 +1,27 @@
+{
+  "importId": "advisor-1",
+  "origin": {
+    "kind": "advisor_docx",
+    "fileSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "extractor": {
+    "name": "advisor-docx",
+    "version": "0.1.0"
+  },
+  "sourceText": "Check the conclusion.",
+  "sourceTextSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "items": [
+    {
+      "source": {
+        "kind": "docx",
+        "part": "word/comments.xml",
+        "id": "1",
+        "tag": "comment"
+      },
+      "author": "Advisor",
+      "contents": "Check the conclusion.",
+      "subtype": "comment",
+      "originalTextKind": "verbatim"
+    }
+  ]
+}

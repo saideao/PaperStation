@@ -1,0 +1,1808 @@
+{
+  "title": "ModificationRun",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "base_revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "action": {
+      "enum": [
+        "one_click",
+        "on_demand"
+      ]
+    },
+    "target": {
+      "$ref": "modification.schema.json#/$defs/ModificationTarget"
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "job_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "running",
+        "finished"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "stop_reason": {
+      "$ref": "#/$defs/ModificationStopReason"
+    },
+    "price_list_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limits": {
+      "$ref": "modification.schema.json#/$defs/ModificationLimits"
+    },
+    "usage": {
+      "type": "array",
+      "items": {
+        "$ref": "usage-record.schema.json"
+      }
+    },
+    "reservations": {
+      "type": "array",
+      "items": {
+        "$ref": "modification.schema.json#/$defs/UsageReservation"
+      }
+    },
+    "spent_points": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reserved_points": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tool_calls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "patch_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
+      "uniqueItems": true
+    },
+    "discarded": {
+      "$ref": "modification.schema.json#/$defs/ModificationDiscarded"
+    },
+    "discard_reasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "invalid",
+          "over_limit",
+          "not_unique",
+          "not_found",
+          "unsupported_target",
+          "overlap",
+          "policy_blocked"
+        ]
+      }
+    },
+    "issue_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "no_change_reason": {
+      "description": "The agent's own short reason for finishing without edits. Present only when stop_reason is no_change. Untrusted model text (ModelText).",
+      "$ref": "common.schema.json#/$defs/ModelText"
+    },
+    "discard_counts": {
+      "description": "Per-reason discard counts (0.5.3), for evaluation and quality statistics. Only reasons that occurred (count >= 1); the sum equals discarded.invalid + over_limit + unplaceable and the keys equal discard_reasons.",
+      "type": "object",
+      "properties": {
+        "invalid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "over_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "not_unique": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "not_found": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unsupported_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "overlap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policy_blocked": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "memory_snapshot": {
+      "$ref": "assistant.schema.json#/$defs/MemorySnapshot",
+      "description": "0.5.14: memories sent with this run as user_preferences (ADR 0029 §8). Absent on older runs and when memory is off or empty."
+    },
+    "memory_omitted": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "0.5.17: enabled memories that did not fit the 4000 code-point block for this run (ADR 0029 §8). Absent when everything fit."
+    },
+    "memory_disabled": {
+      "const": true,
+      "description": "0.5.17: memory was switched off in settings (assistant.memory_in_review_and_modify) when this run started. Never together with memory_snapshot or memory_omitted."
+    },
+    "origin": {
+      "$ref": "assistant.schema.json#/$defs/AssistantOrigin",
+      "description": "0.5.19: set by the main process, in the same transaction that creates this record, when it was started from a confirmed assistant card (ADR 0029 §7, ADR 0030 §3); absent for the manual entries. The change log reads it from here."
+    }
+  },
+  "required": [
+    "id",
+    "project_id",
+    "base_revision_id",
+    "action",
+    "target",
+    "job_id",
+    "state",
+    "created_at",
+    "price_list_version",
+    "limits",
+    "usage",
+    "reservations",
+    "spent_points",
+    "reserved_points",
+    "tool_calls",
+    "patch_ids",
+    "discarded",
+    "discard_reasons"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "finished"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "finished_at",
+          "stop_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "finished_at"
+              ]
+            },
+            {
+              "required": [
+                "stop_reason"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "on_demand"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "instruction"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "instruction"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "selection"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "const": "on_demand"
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/modification.schema.json",
+  "$defs": {
+    "ModificationLimits": {
+      "title": "ModificationLimits",
+      "type": "object",
+      "properties": {
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_input_tokens_per_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_output_tokens_per_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_points_per_step": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "max_steps",
+        "max_input_tokens_per_step",
+        "max_output_tokens_per_step",
+        "max_tool_calls",
+        "max_points",
+        "max_points_per_step"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationDiscarded": {
+      "title": "ModificationDiscarded",
+      "type": "object",
+      "properties": {
+        "invalid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "over_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unplaceable": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "invalid",
+        "over_limit",
+        "unplaceable"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationSelection": {
+      "title": "ModificationSelection",
+      "description": "A user selection: on the PDF, or (0.5.28) on the docx of a Word version.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ModificationPdfSelection"
+        },
+        {
+          "$ref": "#/$defs/ModificationDocxSelection"
+        }
+      ]
+    },
+    "ModificationPdfSelection": {
+      "title": "ModificationPdfSelection",
+      "type": "object",
+      "properties": {
+        "pdfSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "quote": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/Quote"
+            },
+            {
+              "properties": {
+                "exact": {
+                  "maxLength": 100000,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          ]
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "pdfSha256",
+        "quote",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "description": "A selection on a version's PDF (hash, product quote, regions). A hint only: the service re-verifies it against the PDF."
+    },
+    "ModificationDocxSelection": {
+      "title": "ModificationDocxSelection",
+      "description": "0.5.28 (W4): a selection inside one paragraph of a Word version shown on the docx itself (wordMode docx). readDocxText coordinates: UTF-16 half-open [start, end) in paragraph text, the same as Word patches and DocxSourceLocation. Numbers and text only, no path. A hint only: the service checks that revisionId is the request's revision, sha256 is that version's source docx (the value after `docx:` in its artifact key), and that readDocxText's text at [start, end) equals quote.exact verbatim (no normalisation, uniqueness not required: the user chose the place). Otherwise selection_stale; a selection in a moved paragraph is selection_uncertain. A selection across paragraphs is refused. Longer than 4,000 code points is context_too_large.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "docx"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "paragraph": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based readDocxText paragraph ordinal (DocxSourceLocation.paragraph)."
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "exact": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100000
+            }
+          },
+          "required": [
+            "exact"
+          ],
+          "additionalProperties": false,
+          "description": "The selected text exactly as in readDocxText at [start, end): its length is end - start."
+        }
+      },
+      "required": [
+        "kind",
+        "revisionId",
+        "sha256",
+        "paragraph",
+        "start",
+        "end",
+        "quote"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationTarget": {
+      "title": "ModificationTarget",
+      "oneOf": [
+        {
+          "title": "ModificationIssueTarget",
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "issueId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "ModificationSelectionTarget",
+          "type": "object",
+          "properties": {
+            "selection": {
+              "$ref": "modification.schema.json#/$defs/ModificationSelection"
+            }
+          },
+          "required": [
+            "selection"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ModificationRequest": {
+      "title": "ModificationRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "action": {
+          "enum": [
+            "one_click",
+            "on_demand"
+          ]
+        },
+        "target": {
+          "$ref": "modification.schema.json#/$defs/ModificationTarget"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "action",
+        "target"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "on_demand"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "instruction"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "instruction"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "type": "object",
+                "required": [
+                  "selection"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "const": "on_demand"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ModificationEstimate": {
+      "title": "ModificationEstimate",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "base_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "price_list_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limits": {
+          "$ref": "modification.schema.json#/$defs/ModificationLimits"
+        },
+        "points_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_typical": {
+          "type": "number",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "base_revision_id",
+        "expires_at",
+        "price_list_version",
+        "limits",
+        "points_max",
+        "points_min",
+        "points_typical",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "StartModificationRequest": {
+      "title": "StartModificationRequest",
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "modification.schema.json#/$defs/ModificationRequest"
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "request",
+        "estimateId"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationRunRequest": {
+      "title": "ModificationRunRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "runId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "RetryModificationRequest": {
+      "title": "RetryModificationRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "runId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "estimateId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "runId",
+        "revisionId",
+        "estimateId"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationRevisionRequest": {
+      "title": "ModificationRevisionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationPatchRequest": {
+      "title": "ModificationPatchRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patchIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "projectId",
+        "expectedCurrentRevisionId",
+        "patchIds"
+      ],
+      "additionalProperties": false
+    },
+    "UndoLastPatchRequest": {
+      "title": "UndoLastPatchRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "expectedCurrentRevisionId"
+      ],
+      "additionalProperties": false
+    },
+    "RevertPatchRequest": {
+      "title": "RevertPatchRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "reverts": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "expectedCurrentRevisionId",
+        "reverts"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationStartResult": {
+      "title": "ModificationStartResult",
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "runId",
+        "jobId"
+      ],
+      "additionalProperties": false
+    },
+    "ApplyPatchesResult": {
+      "title": "ApplyPatchesResult",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision": {
+          "$ref": "revision-summary.schema.json"
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The render of the new revision. 0.5.31: absent exactly when revision.render_status is not_needed (a Word revision while Word works on the .docx itself, wordMode docx: there is no PDF to render); present otherwise."
+        }
+      },
+      "required": [
+        "projectId",
+        "revision"
+      ],
+      "additionalProperties": false,
+      "description": "Commit-time snapshot. Returned unchanged on an identical retry. Does not instruct the UI to select this revision: refresh project selection after receipt; never steal a later user selection. 0.5.31: jobId is absent exactly when revision.render_status is not_needed."
+    },
+    "ExportChangeListRequest": {
+      "title": "ExportChangeListRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "format": {
+          "enum": [
+            "markdown",
+            "csv"
+          ]
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationExportResult": {
+      "title": "ModificationExportResult",
+      "oneOf": [
+        {
+          "title": "ModificationExportCancelled",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "cancelled"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "ModificationExportSaved",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "saved"
+            },
+            "exportId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "fileName": {
+              "description": "Display name of the saved file, never a path (0.5.6). Derived from the name the user chose in the native dialog before anything is written: line breaks and tabs become spaces; control, bidi, zero-width and line-separator characters are removed (same rules as ModelText); cut to 255 Unicode code points with a trailing ellipsis when longer. The real file keeps the name the user chose; this is only what the UI shows. Backslash is allowed; '/' and control characters are not.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^/\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "required": [
+            "status",
+            "exportId",
+            "fileName"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ProductConfiguration": {
+      "title": "ProductConfiguration",
+      "type": "object",
+      "properties": {
+        "product_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "product_name"
+      ],
+      "additionalProperties": false
+    },
+    "UsageReservation": {
+      "title": "UsageReservation",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "step_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reserved_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "step_cap_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "release_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "state": {
+          "enum": [
+            "held",
+            "released",
+            "reconciled"
+          ]
+        },
+        "released_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "usage_record_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "id",
+        "run_id",
+        "step_index",
+        "reserved_points",
+        "step_cap_points",
+        "created_at",
+        "release_at",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "Separate non-charge ledger row, one per run/step. Persist before returning; real usage atomically replaces/releases it, otherwise lazy release exactly once at the next gate after release_at (run end + 24h). Never add reserved_points to billed UsageRecord.points.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "held"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "released_at"
+                  ]
+                },
+                {
+                  "required": [
+                    "usage_record_id"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "released_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "reconciled"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "usage_record_id"
+            ]
+          }
+        }
+      ]
+    },
+    "ReservationBalance": {
+      "title": "ReservationBalance",
+      "type": "object",
+      "properties": {
+        "reserved_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reservations": {
+          "type": "array",
+          "items": {
+            "title": "ReservationBalanceEntry",
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "run_id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "reserved_points": {
+                "type": "number",
+                "minimum": 0
+              },
+              "release_at": {
+                "$ref": "common.schema.json#/$defs/Timestamp"
+              }
+            },
+            "required": [
+              "id",
+              "run_id",
+              "reserved_points",
+              "release_at"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "reserved_points",
+        "reservations"
+      ],
+      "additionalProperties": false
+    },
+    "PatchBatch": {
+      "title": "PatchBatch",
+      "type": "object",
+      "properties": {
+        "base_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "patch.schema.json"
+          }
+        }
+      },
+      "required": [
+        "base_revision_id",
+        "patches"
+      ],
+      "additionalProperties": false
+    },
+    "PatchStorageBudget": {
+      "title": "PatchStorageBudget",
+      "type": "object",
+      "properties": {
+        "patch_revision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "source_total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "copy_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "patch_revision_count",
+        "source_total_bytes",
+        "copy_bytes",
+        "free_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "PatchInvalidInputDetails": {
+      "title": "PatchInvalidInputDetails",
+      "oneOf": [
+        {
+          "title": "PatchRevisionLimit",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "const": 100
+            }
+          },
+          "required": [
+            "limit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "PatchSourceBudget",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "source_budget"
+            },
+            "limit_bytes": {
+              "const": 2147483648
+            }
+          },
+          "required": [
+            "reason",
+            "limit_bytes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "PatchDiskSpace",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "insufficient_disk"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "PatchWordRejection",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "enum": [
+                "invalid_xml_character",
+                "word_control_character",
+                "patch_length",
+                "batch_length",
+                "document_xml_size",
+                "unsupported_word_target",
+                "existing_tracked_changes",
+                "word_structure_boundary",
+                "invalid_product_name"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "TrackedExportUnsupported",
+          "description": "0.5.11, with code invalid_input: a tracked Word export refused because some changes touch content tracked changes cannot be written into. paragraphs: starting-document paragraph ordinals (0-based) of the first places, ascending; patch_ids: the first patches still in effect behind them; count: how many such patches in total. Numbers and ids only, never document text.",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "const": "tracked_export_unsupported"
+            },
+            "paragraphs": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxItems": 5
+            },
+            "patch_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "maxItems": 5,
+              "uniqueItems": true
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ModificationProposal": {
+      "title": "ModificationProposal",
+      "type": "object",
+      "required": [
+        "file",
+        "hint",
+        "after",
+        "reason"
+      ],
+      "properties": {
+        "file": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "hint": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "line": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "paragraph": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "after": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false,
+      "description": "Untrusted runtime proposal, not a Patch or public mutation request. file is a source-view ordinal, never a path. Service locates exact text and derives before/target/context. Runtime counts invalid or over-limit proposals as discarded."
+    },
+    "ModificationError": {
+      "title": "ModificationError",
+      "type": "object",
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "entitlement_required",
+            "conflict",
+            "not_found",
+            "usage_needs_attention",
+            "word_tracked_changes_present",
+            "internal",
+            "quota_exceeded"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PatchInvalidInputDetails"
+            },
+            {
+              "$ref": "#/$defs/ModificationContextTooLarge"
+            },
+            {
+              "$ref": "#/$defs/ModificationBalanceShort"
+            },
+            {
+              "$ref": "#/$defs/ModificationTargetUnavailable"
+            },
+            {
+              "$ref": "#/$defs/ModificationPatchStale"
+            },
+            {
+              "$ref": "#/$defs/ModificationMemoryChanged"
+            },
+            {
+              "$ref": "#/$defs/ModificationUserEditRefused"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApplyPatchesRequest": {
+      "title": "ApplyPatchesRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patchIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "runId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "expectedCurrentRevisionId",
+        "patchIds",
+        "runId",
+        "baseRevisionId"
+      ],
+      "additionalProperties": false
+    },
+    "PatchApplicationReceipt": {
+      "title": "PatchApplicationReceipt",
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "base_revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patch_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "maxItems": 20
+        },
+        "result": {
+          "$ref": "#/$defs/ApplyPatchesResult"
+        },
+        "committed_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "project_id",
+        "run_id",
+        "base_revision_id",
+        "patch_ids",
+        "result",
+        "committed_at"
+      ],
+      "additionalProperties": false,
+      "description": "Only successful confirmations, stored atomically with the revision. Unique key project_id+run_id. Canonical patch_ids set; failures do not consume the key."
+    },
+    "ModificationContextTooLarge": {
+      "title": "ModificationContextTooLarge",
+      "description": "invalid_input from estimate/start: the target passage, selection or request does not fit one modification's context (0.5.2). Not retryable; the UI asks for a shorter part.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "context_too_large"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationBalanceShort": {
+      "title": "ModificationBalanceShort",
+      "description": "quota_exceeded from startModification: available points (balance minus held reservations) are below the estimate's hard cap (0.5.2).",
+      "type": "object",
+      "properties": {
+        "points_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "available_points": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "points_max",
+        "available_points"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationPatchLocationRequest": {
+      "title": "ModificationPatchLocationRequest",
+      "description": "Read-only page lookup for placed patches on one revision (0.5.2). Computed on demand from that revision's own render (LaTeX: SyncTeX; Word: docx alignment); never stored, never guessed.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "patchIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "patchIds"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationPatchLocation": {
+      "title": "ModificationPatchLocation",
+      "oneOf": [
+        {
+          "title": "ModificationPatchLocated",
+          "type": "object",
+          "properties": {
+            "patchId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "status": {
+              "const": "located"
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "regions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "$ref": "common.schema.json#/$defs/PdfRegion"
+              }
+            }
+          },
+          "required": [
+            "patchId",
+            "status",
+            "page",
+            "regions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "ModificationPatchUnlocated",
+          "description": "pending: the revision has no successful render yet (relocating); not_found: rendered but the position cannot be mapped.",
+          "type": "object",
+          "properties": {
+            "patchId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "status": {
+              "const": "unlocated"
+            },
+            "reason": {
+              "enum": [
+                "pending",
+                "not_found"
+              ]
+            }
+          },
+          "required": [
+            "patchId",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ModificationTargetUnavailable": {
+      "title": "ModificationTargetUnavailable",
+      "description": "invalid_input from estimate/start whose target cannot be edited (0.5.3; revision_failed 0.5.4). One cause, priority revision_failed > patch_modified > relocating > ambiguous > the rest. revision_failed blocks every action on a revision that did not compile; the other causes block one-click only.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "target_unavailable"
+        },
+        "cause": {
+          "enum": [
+            "revision_failed",
+            "patch_modified",
+            "relocating",
+            "ambiguous",
+            "not_located",
+            "paragraph_only",
+            "no_quote",
+            "geometry_only"
+          ]
+        }
+      },
+      "required": [
+        "reason",
+        "cause"
+      ],
+      "additionalProperties": false
+    },
+    "RevealExportRequest": {
+      "title": "RevealExportRequest",
+      "description": "Show a file this app exported in Finder / Explorer (0.5.6). The main process looks the path up from its own in-memory record of exports made since launch; no path is accepted or returned. After a restart, or if the file is gone, the call returns not_found.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "exportId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "exportId"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationNothingToExport": {
+      "title": "ModificationNothingToExport",
+      "description": "invalid_input from an export when the revision has no effective patches (0.5.6). Checked before the save dialog opens; nothing is written.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "nothing_to_export"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationPatchStale": {
+      "title": "ModificationPatchStale",
+      "description": "0.5.10, with code conflict and retryable false: a patch being applied or reverted no longer matches the current source. stale_reason is the Patch enum; no patch text or path is carried.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "patch_stale"
+        },
+        "stale_reason": {
+          "$ref": "patch.schema.json#/properties/stale_reason"
+        }
+      },
+      "required": [
+        "reason",
+        "stale_reason"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationStopReason": {
+      "title": "ModificationStopReason",
+      "description": "0.5.19 (named; values unchanged): why a modification run stopped.",
+      "enum": [
+        "submitted",
+        "no_change",
+        "step_limit",
+        "token_limit",
+        "cost_limit",
+        "balance",
+        "cancelled",
+        "timeout",
+        "error"
+      ]
+    },
+    "ModificationMemoryChanged": {
+      "title": "ModificationMemoryChanged",
+      "description": "0.5.20, with code conflict and retryable false: startModification chose the memories again and they differ from the estimate's (added, removed, edited, or the setting switched). Nothing was started or held; the estimate is used up and the UI asks to estimate again. No memory text is carried.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "memory_changed"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "SaveUserEditFile": {
+      "title": "SaveUserEditFile",
+      "description": "One edited file: the whole text of a text source, or a Word source as paragraph texts (0.5.36, first version) or as a WordEdit (0.5.44, ADR 0033).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SaveUserEditTextFile"
+        },
+        {
+          "$ref": "#/$defs/SaveUserEditWordFile"
+        },
+        {
+          "$ref": "#/$defs/SaveUserEditWordEditFile"
+        }
+      ]
+    },
+    "SaveUserEditTextFile": {
+      "title": "SaveUserEditTextFile",
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000000,
+          "description": "The edited file, whole (text sources: LaTeX)."
+        }
+      },
+      "required": [
+        "file",
+        "baseSha256",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "SaveUserEditWordFile": {
+      "title": "SaveUserEditWordFile",
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "paragraphs": {
+          "type": "array",
+          "maxItems": 200000,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "W3 Word half (0.5.36): the edited text of every readDocxText paragraph of the base .docx, in order, empty paragraphs included, read back from the editor paragraph by paragraph (Kai's viewParagraphTexts). null = not read back (a moved paragraph left as it was); never a paragraph the user changed. The first version locks the paragraph structure: the count must equal the base's, otherwise paragraph_count_changed. The service never takes .docx bytes from the editor: the new version's bytes are written by the patch worker on the parent revision's own bytes."
+        }
+      },
+      "required": [
+        "file",
+        "baseSha256",
+        "paragraphs"
+      ],
+      "additionalProperties": false
+    },
+    "SaveUserEditWordEditFile": {
+      "title": "SaveUserEditWordEditFile",
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "edit": {
+          "$ref": "common.schema.json#/$defs/WordEdit"
+        }
+      },
+      "required": [
+        "file",
+        "baseSha256",
+        "edit"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.44 (ADR 0033): a Word file edited with paragraph structure, formatting and styles: the edited document as pieces of the base. Checked against the base's own read before anything is written and against a fresh read of the written bytes after (map_mismatch otherwise); the editor's bytes are never used. 0.5.46: saved only while the base is the current version (otherwise base_changed, the draft kept); the version carries one first-version text patch per changed old paragraph (patchIds may be empty), the checked map as word_map when paragraphs were split, merged, added or deleted, and the counts in the change log's details.word."
+    },
+    "SaveUserEditRequest": {
+      "title": "SaveUserEditRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The revision the edit started from."
+        },
+        "expectedCurrentRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The selected revision the user saw when saving. When it is not baseRevisionId, the edit's patches are moved onto it by the usual interval rules; an overlap refuses."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SaveUserEditFile"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "projectId",
+        "baseRevisionId",
+        "expectedCurrentRevisionId",
+        "files"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.24 (W3, ADR 0032): the user's own edit saved as one new revision. Only the editor's IPC may call it; the main process sets origin user_edit and the user as author. The service diffs each file against the base into minimal patches (one per change, unchanged text in no patch), checks paths, hashes, UTF-8 and size limits (total, not a patch count), and writes the revision, its patches (action user.manual, no run) and a user_edited change event in one transaction."
+    },
+    "SaveUserEditResult": {
+      "title": "SaveUserEditResult",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision": {
+          "$ref": "revision-summary.schema.json"
+        },
+        "patchIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "The new revision's patches. 0.5.44: empty only for a Word edit that changed nothing but paragraph structure, formatting or styles (ADR 0033 §9)."
+        },
+        "jobId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The render of the new revision. 0.5.31: absent exactly when revision.render_status is not_needed (a Word revision while Word works on the .docx itself, wordMode docx: there is no PDF to render); present otherwise."
+        }
+      },
+      "required": [
+        "projectId",
+        "revision",
+        "patchIds"
+      ],
+      "additionalProperties": false
+    },
+    "ModificationUserEditRefused": {
+      "title": "ModificationUserEditRefused",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "user_edit_refused"
+        },
+        "cause": {
+          "enum": [
+            "base_changed",
+            "overlap",
+            "unknown_file",
+            "no_change",
+            "too_large",
+            "invalid_text",
+            "paragraph_count_changed",
+            "moved_paragraph",
+            "in_tracked_change",
+            "unsupported_content",
+            "map_mismatch",
+            "unsupported_structure"
+          ]
+        },
+        "file_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199,
+          "description": "Which entry of the request's files was refused (unknown_file, too_large, invalid_text and the Word causes paragraph_count_changed, moved_paragraph, in_tracked_change, unsupported_content), so the editor can name it; never a path. 0.5.44: also map_mismatch and unsupported_structure."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "overlap on a text file: the line, 1-based, of the first conflict in that file's edited text as the request sent it (the user's draft, not the base or current revision)."
+        },
+        "paragraph": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Word file: readDocxText paragraph index in the user's draft (the first version locks the paragraph count, so it equals the base revision's index); the UI shows section and paragraph. overlap: the first conflict. moved_paragraph: the first changed paragraph holding tracked-move text. in_tracked_change: the first paragraph where an edit touches an advisor's tracked change (inside an insertion, at or across a deletion point, or anywhere in a paragraph whose changes could not be placed). unsupported_content: present only when the service knows the paragraph (new text with a tab, line break or other control character); absent when the patch worker refused the batch. 0.5.44, a WordEdit file: the paragraph in the edited document (the index in edit.paragraphs; for an old paragraph that was removed, the edited paragraph after where it was), for every Word cause including map_mismatch and unsupported_structure."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "overlap: how many edits overlap the first revision they conflict with; edits that would only conflict with a later revision are not counted, so treat it as a lower bound. in_tracked_change: how many of the file's edits touch an advisor's tracked change."
+        },
+        "blocked_by": {
+          "enum": [
+            "table",
+            "list",
+            "object",
+            "section_break",
+            "comment"
+          ],
+          "description": "0.5.44, unsupported_structure only (required there): why that paragraph cannot change this way in v2 (ADR 0033 §5). table: table text (v3); list: splitting, merging or deleting list paragraphs (v3); object: display formulas, pictures, shapes, text boxes and embedded objects (read-only, never deleted); section_break: merging or deleting the paragraph that ends a section. 0.5.46: comment: deleting text, or deleting or merging away a paragraph, that holds an advisor comment's start, end or reference marker (the comment would land on other text)."
+        }
+      },
+      "required": [
+        "reason",
+        "cause"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.24, retryable false. base_changed and overlap come with code conflict (the base file changed under the edit, or the edit overlaps a later revision's patches); the others with invalid_input. No file text or path is carried. file_index points into the request's files for the per-file causes. 0.5.26: overlap may also carry file_index plus line (text) or paragraph (Word) of the first conflict and count; numbers only. 0.5.36 (W3 Word half), all invalid_input with file_index: paragraph_count_changed (the draft's paragraph count differs from the base; no location), moved_paragraph (paragraph), in_tracked_change (paragraph + count), unsupported_content (paragraph when known: special Word content such as fields, equations or tabs cannot be edited here yet). 0.5.44 (ADR 0033), invalid_input with file_index and paragraph: map_mismatch (the WordEdit does not check out against the base, or the written bytes do not read back as it says; nothing is written) and unsupported_structure (with blocked_by). For a WordEdit file every paragraph is the edited document's."
+    }
+  }
+}

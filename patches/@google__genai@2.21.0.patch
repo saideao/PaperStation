@@ -1,0 +1,74 @@
+diff --git a/dist/node/index.mjs b/dist/node/index.mjs
+--- a/dist/node/index.mjs
++++ b/dist/node/index.mjs
+@@ -13551,7 +13551,7 @@
+         }
+         else {
+             // Gemini API
+-            if (!this.clientOptions.apiKey) {
++            if (this.clientOptions.apiKey === undefined) {
+                 console.warn('API key should be set when using the Gemini API.');
+             }
+             initHttpOptions.apiVersion =
+@@ -23777,6 +23777,8 @@
+         this.googleAuth = new GoogleAuth(vertexAuthOptions);
+     }
+     async addAuthHeaders(headers, url) {
++        // Explicitly empty is a request to use the configured gateway without generated authentication.
++        if (this.apiKey === '') return;
+         if (this.apiKey !== undefined) {
+             if (this.apiKey.startsWith('auth_tokens/')) {
+                 throw new Error('Ephemeral tokens are only supported by the live API.');
+@@ -26226,13 +26228,13 @@
+         if ((options.project || options.location) && !this.vertexai) {
+             throw new Error('Project and location are not supported for Gemini API backend.');
+         }
+-        const envApiKey = getApiKeyFromEnv();
++        const envApiKey = options.apiKey === '' ? undefined : getApiKeyFromEnv();
+         const envProject = getEnv('GOOGLE_CLOUD_PROJECT');
+         const envLocation = getEnv('GOOGLE_CLOUD_LOCATION');
+         this.apiKey = (_a = options.apiKey) !== null && _a !== void 0 ? _a : envApiKey;
+         this.project = (_b = options.project) !== null && _b !== void 0 ? _b : envProject;
+         this.location = (_c = options.location) !== null && _c !== void 0 ? _c : envLocation;
+-        if (!this.vertexai && !this.apiKey) {
++        if (!this.vertexai && this.apiKey === undefined) {
+             console.warn('API key should be set when using the Gemini API.');
+         }
+         // Handle when to use Vertex AI in express mode (api key)
+diff --git a/dist/node/index.cjs b/dist/node/index.cjs
+--- a/dist/node/index.cjs
++++ b/dist/node/index.cjs
+@@ -13573,7 +13573,7 @@
+         }
+         else {
+             // Gemini API
+-            if (!this.clientOptions.apiKey) {
++            if (this.clientOptions.apiKey === undefined) {
+                 console.warn('API key should be set when using the Gemini API.');
+             }
+             initHttpOptions.apiVersion =
+@@ -23799,6 +23799,8 @@
+         this.googleAuth = new googleAuthLibrary.GoogleAuth(vertexAuthOptions);
+     }
+     async addAuthHeaders(headers, url) {
++        // Explicitly empty is a request to use the configured gateway without generated authentication.
++        if (this.apiKey === '') return;
+         if (this.apiKey !== undefined) {
+             if (this.apiKey.startsWith('auth_tokens/')) {
+                 throw new Error('Ephemeral tokens are only supported by the live API.');
+@@ -26248,13 +26250,13 @@
+         if ((options.project || options.location) && !this.vertexai) {
+             throw new Error('Project and location are not supported for Gemini API backend.');
+         }
+-        const envApiKey = getApiKeyFromEnv();
++        const envApiKey = options.apiKey === '' ? undefined : getApiKeyFromEnv();
+         const envProject = getEnv('GOOGLE_CLOUD_PROJECT');
+         const envLocation = getEnv('GOOGLE_CLOUD_LOCATION');
+         this.apiKey = (_a = options.apiKey) !== null && _a !== void 0 ? _a : envApiKey;
+         this.project = (_b = options.project) !== null && _b !== void 0 ? _b : envProject;
+         this.location = (_c = options.location) !== null && _c !== void 0 ? _c : envLocation;
+-        if (!this.vertexai && !this.apiKey) {
++        if (!this.vertexai && this.apiKey === undefined) {
+             console.warn('API key should be set when using the Gemini API.');
+         }
+         // Handle when to use Vertex AI in express mode (api key)

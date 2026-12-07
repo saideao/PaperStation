@@ -1,0 +1,240 @@
+/* 「开始审稿」 dialog (layout-plan.html 4): a 440px card, pills for the kind of paper, a note, model and scope. */
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 48px);
+  padding: 20px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+  transition: width 150ms ease;
+}
+
+/* Cross review: the team needs the room (Max cross-review-v2 1). */
+.dialog.dialogWide {
+  width: 640px;
+}
+
+/* 「单人审稿 | 交叉审稿」: a segmented switch above the title. */
+.modes {
+  display: inline-flex;
+  margin-bottom: 14px;
+  padding: 2px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.mode {
+  height: 26px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.mode.modeOn {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.label {
+  margin: 16px 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.optional {
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  height: 28px;
+  padding: 0 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pill.pillOn {
+  border-color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-bg-base);
+}
+
+.notes {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 19px;
+  resize: vertical;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* 「· 范围：全文」 after the paper and its version, in the subtitle's own grey. */
+.scope {
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.outline,
+.primary {
+  flex: none;
+  white-space: nowrap;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.outline {
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+.primary {
+  border: 0;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A chosen model outside the tested ones: one amber line above the start button (Max 3b35f3da). */
+
+/* Community edition (Max 6faf4db5): the model notice just above the footer. */
+.notice { margin: 12px 0; }
+
+/* 审稿方式 (Max abb300b7): three cards side by side, one chosen — the accent border and a faint accent ground, no tick;
+   stacked when narrow. */
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (width < 520px) {
+  .tiers { grid-template-columns: minmax(0, 1fr); }
+}
+.tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tier.tierOn {
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, transparent);
+}
+.tierName { color: var(--dsw-alias-label-primary); font-size: 14px; font-weight: 600; }
+.tierDesc { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.5; }
+
+/* 思考强度 (Max 89c60c52): under the tier cards, the label and a compact segmented switch on one line, a grey line below.
+   Only for a model that offers efforts. */
+.effortRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.effortLabel { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 11.5px; font-weight: 600; }
+.efforts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.effort {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.effort.effortOn {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+.effortNote { margin: 6px 0 0; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+/* 「（极速审默认）」: the level is the tier's own, not one the author chose (Max 153d5e56). */
+.effortTier { color: var(--dsw-alias-label-tertiary); font-size: 12px; }

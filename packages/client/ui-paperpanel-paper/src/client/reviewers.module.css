@@ -1,0 +1,58 @@
+/* Reviewer avatars (Max ab9c7ba2): 22px round, the number 11px 600 on the reviewer's colour; AC in ink. */
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--pp-avatar-fill);
+  color: var(--pp-reviewer-text);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.avatar.ac {
+  background: var(--pp-reviewer-ac);
+  color: var(--pp-reviewer-ac-text);
+  font-size: 9.5px;
+  letter-spacing: .02em;
+}
+
+.avatar.small {
+  width: 16px;
+  height: 16px;
+  font-size: 9.5px;
+}
+
+.avatar.hollow {
+  border: 1.5px solid var(--pp-avatar-fill);
+  background: transparent;
+  color: var(--pp-avatar-fill);
+}
+
+.avatar.ac.small {
+  font-size: 7.5px;
+}
+
+.stack {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+.more {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.more.moreSmall {
+  font-size: 10.5px;
+}

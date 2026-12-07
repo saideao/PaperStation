@@ -1,0 +1,82 @@
+{
+  "id": "import-1",
+  "project_id": "project-1",
+  "config": {
+    "source": "paste",
+    "revision_id": "r0",
+    "parser": {
+      "preset_id": "builtin.import.parse",
+      "model": "codex-cli/gpt-6.1"
+    },
+    "analyzer": {
+      "preset_id": "builtin.import.analyze",
+      "model": "codex-cli/gpt-6.1"
+    },
+    "language": "en",
+    "venue": "Example conference",
+    "decision": "major_revision"
+  },
+  "provenance": {
+    "import_id": "import-1",
+    "source_sha256": "6e97895fea38a84e35ec31fd9cb138aeb6092312a21261b13887b5c160d91547",
+    "imported_at": "2026-11-14T00:30:00Z",
+    "parser": {
+      "preset_id": "builtin.import.parse",
+      "model": "codex-cli/gpt-6.1"
+    }
+  },
+  "status": "editable",
+  "created_at": "2026-11-14T00:30:00Z",
+  "updated_at": "2026-11-14T00:30:00Z",
+  "source_text": "Please compare Table 2 with Section 3.\n\n创新性不足。",
+  "reviewers": [
+    {
+      "external_reviewer": {
+        "id": "reviewer-2",
+        "alias": "Reviewer 2",
+        "role": "reviewer",
+        "score": "6: Weak Accept",
+        "confidence": "3 / 5"
+      },
+      "issues": [
+        {
+          "id": "import-issue-1",
+          "severity": "P0",
+          "category": "claims_evidence",
+          "title": "摘要说“全面领先”，表 2 只测了两个数据集",
+          "original_text": "Please compare Table 2 with Section 3.",
+          "original_range": {
+            "start": 0,
+            "end": 38
+          },
+          "split_status": "verbatim",
+          "refs": [
+            {
+              "kind": "table",
+              "label": "2"
+            },
+            {
+              "kind": "section",
+              "label": "3"
+            }
+          ],
+          "scope": "local"
+        },
+        {
+          "id": "import-issue-2",
+          "severity": "P0",
+          "category": "claims_evidence",
+          "title": "创新性不足",
+          "original_text": "创新性不足。",
+          "original_range": {
+            "start": 40,
+            "end": 46
+          },
+          "split_status": "verbatim",
+          "refs": [],
+          "scope": "global"
+        }
+      ]
+    }
+  ]
+}

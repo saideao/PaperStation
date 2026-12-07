@@ -1,0 +1,26 @@
+.anchor {
+  max-width: 100%;
+}
+
+.dropdown[data-anchor-side] {
+  --dsh-menu-anchor-gap: 6px;
+  --pp-agent-menu-cap: 420px;
+  width: min(280px, calc(100vw - 24px));
+  max-height: min(var(--pp-agent-menu-cap), calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px))));
+}
+
+/* Stretch is the space between the viewport inset and the anchored edge. */
+@supports (height: calc-size(max-content, min(size, 1px))) and (max-height: stretch) {
+  .dropdown[data-anchor-side] {
+    height: calc-size(max-content, min(size, var(--pp-agent-menu-cap)));
+    max-height: stretch;
+  }
+}
+
+.dropdown.wide[data-anchor-side] {
+  width: min(320px, calc(100vw - 24px));
+}
+
+.dropdown[data-anchor-side] > div[role='presentation'] {
+  overscroll-behavior-y: contain;
+}

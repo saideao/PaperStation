@@ -1,0 +1,88 @@
+/* PaperStation native Agents: Claude's plan confirmation (Max v1.1 4b), the question card's blue look. */
+.root { outline: none; }
+
+.card {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-specific-input-major);
+  /* A scrolling child on this raised surface uses the raised scrollbar pair. */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  box-shadow: var(--dsw-shadow-lv2);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.stripText { flex: 1; }
+
+.stop {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .stop:hover:not(:disabled) { text-decoration: underline; }
+}
+
+.body {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 14px 16px 0;
+}
+
+.plan {
+  padding: 4px 14px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+}
+
+/* Max 201e77a7: the plan is the card's content — primary ink throughout, its title bold. */
+.plan :global(*) { color: var(--dsw-alias-label-primary); }
+.plan :global(h1),
+.plan :global(h2),
+.plan :global(h3),
+.plan :global(h4) { font-weight: 600; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+/* Max 201e77a7: the strip's dot in the strip's blue (the approval strip's is yellow). */
+.dot0 {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-brand-primary);
+}
+
+.dot0[data-answered] { opacity: 0.5; }
+
+/* The dsh secondary button: grey, regular weight. */
+.secondary {
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}

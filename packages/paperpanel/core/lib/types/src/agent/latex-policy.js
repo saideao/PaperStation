@@ -1,0 +1,1 @@
+var f=Object.defineProperty;var a=(t,e)=>f(t,"name",{value:e,configurable:!0});function s(t,e){if(e.engine!=="latexmk-pdflatex")return[];const r=new Set;for(const n of t)if(n.codePointAt(0)>127&&!e.sourceCharacters.has(n)&&r.add(n),r.size===10)break;return[...r]}a(s,"latexRiskCharacters");export{s as latexRiskCharacters};

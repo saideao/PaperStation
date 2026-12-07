@@ -1,0 +1,1 @@
+var l=Object.defineProperty;var o=(n,r)=>l(n,"name",{value:r,configurable:!0});function a(n,r){const i=n.split(/\r\n|\r|\n/u).map(e=>e.trim()).find(Boolean);if(!i)return r;const t=Array.from(i);return t.length>80?t.slice(0,80).join("")+"\u2026":i}o(a,"advisorTitle");export{a as advisorTitle};

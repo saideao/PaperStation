@@ -1,0 +1,16 @@
+{
+  "projectId": "p1",
+  "revisionId": "r0",
+  "jobId": "job1",
+  "attemptId": "render1",
+  "logSummary": "",
+  "problems": [],
+  "status": "succeeded",
+  "artifact": {
+    "revisionId": "r0",
+    "attemptId": "render1",
+    "sourceManifestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pdfSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "synctexSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

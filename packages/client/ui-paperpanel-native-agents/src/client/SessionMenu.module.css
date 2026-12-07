@@ -1,0 +1,70 @@
+/* PaperStation native Agents: the agent's name under the composer and its menu (Max v1.1 section 6b). */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  /* Ink and medium, like the Project beside it and the new-session page's agent (Max 0a63f638 5). */
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  /* The agent's name is never cut or wrapped (Max #底座:#60 e8e03d2e 3). */
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .name:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.chevron { color: var(--dsw-alias-label-tertiary); transition: transform 100ms ease; }
+.up { transform: rotate(180deg); }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .item:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.key {
+  color: var(--dsw-alias-label-tertiary);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.separator {
+  height: 0.5px;
+  margin: 4px 6px;
+  background: var(--dsw-alias-border-l2);
+}
+
+.hint {
+  padding: 6px 10px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+}

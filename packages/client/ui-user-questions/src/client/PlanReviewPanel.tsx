@@ -1,0 +1,83 @@
+import { useMemo, useState } from 'react'
+import {
+  Button, extractMarkdownPlainText, IconEditOutlineRegular, StateDot, Tooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives'
+import type { PendingQuestion, PlanReview, QuestionComposerProps } from './contract/slots.ts'
+import css from './PlanReviewPanel.module.css'
+
+/** The panel's own props: the question domain face, the narrowed review, and the locale seat. */
+export type PlanReviewPanelProps =
+  { pending: PendingQuestion; review: PlanReview } & Pick<QuestionComposerProps, 't' | 'renderSlot'>
+
+/**
+ * Render plan review controls; the submitted document opens in the sidebar.
+ *
+ * @param props - the question domain face, the narrowed plan review, and `t`.
+ * @returns The plan-review takeover for this request.
+ */
+export function PlanReviewPanel({ pending, review, t, renderSlot }: PlanReviewPanelProps) {
+  // Foreground decisions wait for the resolved frame; accepted Remote decisions
+  // hide the panel. A failed send re-enables the buttons and shows the error.
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const settle = (send: () => Promise<void>, remote = false): void => {
+    setBusy(true)
+    setError(null)
+    void send()
+      .then(() => {
+        if (!remote) return
+        setBusy(false)
+        void pending.dismiss().catch(() => { setError(t('status.sent')) })
+      })
+      .catch((cause: unknown) => {
+        setBusy(false)
+        setError(cause instanceof Error ? cause.message : String(cause))
+      })
+  }
+  const decide = (label: string): void => {
+    settle(() => pending.answer({ answers: [{ id: review.id, selected: [label] }] }), pending.snapshot().channel === 'rpc')
+  }
+  const summary = useMemo(() => {
+    const title = extractMarkdownPlainText(review.plan, { mode: 'first-line' })
+    const description = extractMarkdownPlainText(review.plan, { mode: 'first-paragraph' })
+    return { title, description: description === title ? '' : description }
+  }, [review.plan])
+
+  return (
+    <div className={css.frame} data-plan-review-key={pending.key}>
+      <section className={css.card} aria-label={review.question} aria-busy={busy}>
+        <div className={css.strip}>
+          <StateDot state={busy ? 'ongoing' : 'warning'} />
+          {t('plan.header')}
+          <div className={css.previewActions}>
+            {renderSlot('conversation.plan-review.actions', { review, requestKey: pending.key })}
+          </div>
+        </div>
+        <div className={css.summary}>
+          <h3 className={css.title}>{summary.title}</h3>
+          {summary.description !== '' && <p className={css.description}>{summary.description}</p>}
+        </div>
+        <div className={css.footer}>
+          <div className={css.feedback} role="status">{error}</div>
+          <div className={css.actions}>
+            <Button
+              variant="outline" className={css.discuss} icon={<IconEditOutlineRegular size={14} />}
+              disabled={busy} onClick={() => { settle(() => pending.dismiss()) }}
+            >
+              {t('plan.discuss')}
+            </Button>
+            {/* The asker's option description explains what approving does. */}
+            <Tooltip
+              label={review.approve.description ?? ''} side="top"
+              disabled={review.approve.description === undefined || review.approve.description === ''}
+            >
+              <Button variant="primary" disabled={busy} onClick={() => { decide(review.approve.label) }}>
+                {t('plan.approve')}
+              </Button>
+            </Tooltip>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}

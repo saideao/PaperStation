@@ -1,0 +1,8 @@
+{
+  "productName": "PaperStation",
+  "artifactNamePrefix": "paperpanel",
+  "bundleId": "app.paperpanel.preview",
+  "dataDirName": "PaperPanel Preview",
+  "workspaceFolder": "PaperStation",
+  "version": "0.1.0"
+}

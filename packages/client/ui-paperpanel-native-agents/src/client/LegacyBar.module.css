@@ -1,0 +1,161 @@
+/* Section 8's error block with a grey bar, in the composer's place and width (Max 69b35d83). */
+.seat {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--dsh-composer-side-clearance, 24px) 20px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width, 760px);
+  box-sizing: border-box;
+  padding: 12px 14px 12px 16px;
+  border-left: 3px solid var(--dsw-alias-label-quaternary, var(--dsw-alias-border-l4));
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-specific-input-major);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2);
+}
+
+.text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.body {
+  margin-top: 2px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.model {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  min-width: 0;
+  padding-inline: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.model:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+.lock {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.lock::before, .lock::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+}
+
+.lock::before {
+  inset: 1px 3px auto;
+  height: 5px;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.lock::after {
+  inset: 5px 1px 1px;
+  border-radius: 2px;
+}
+
+.action {
+  flex: none;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+@container (max-width: 510px) {
+  .text { flex-basis: 100%; }
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 1.6px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
+.historyScroll {
+  overflow-anchor: none;
+}
+
+.historyScroll[data-empty-history] {
+  display: grid;
+  align-items: center;
+}
+
+.historyScroll .historyTranscript {
+  gap: var(--pp-chat-message-gap, 18px);
+}
+
+.historyPager {
+  align-self: center;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.historyScroll[data-empty-history] .historyTranscript {
+  padding-block: 0;
+}
+
+.historyTranscript > .historyReply {
+  gap: var(--pp-chat-turn-header-gap, 16px);
+}
+
+.historyUser + .historyReply {
+  margin-block-start: var(--pp-chat-turn-header-gap, 16px);
+}
+
+.historyReply + .historyUser {
+  margin-block-start: var(--pp-chat-turn-tail-gap, 44px);
+}
+
+.historyStatus {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  text-align: center;
+}

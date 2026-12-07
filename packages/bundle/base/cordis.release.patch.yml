@@ -1,0 +1,19 @@
+# PaperStation release layer: applied only by the release build (PAPERPANEL_RELEASE=1), after every bundle layer; the
+# user's own layer still comes after it. Community edition (11-19): models are the ones the user configures on dsh's
+# 「模型」 page (keys in credentials-local); this layer only hides surfaces the product does not offer.
+
+# deepseek-account stays mounted: the desktop shell reads its `account/*` RPC at every start (desktopAccountBackend),
+# and a Host without it fails to boot. Its sign-in surfaces are unreachable in the release build anyway: the
+# account menu is PaperStation's, the welcome window never opens, and there are no developer tools.
+
+# DeepSeek's search tool: not offered (not part of this batch). Opening web pages (web-fetch-http, tool-web fetch)
+# stays (owner: keep network).
+- id: web-search-deepseek
+  disabled: true
+
+# Plugin management and the 「创建插件」 helper: an installed plugin may register any model provider.
+- id: ui-plugin-manager
+  disabled: true
+
+- id: entry-customization
+  disabled: true

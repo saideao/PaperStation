@@ -1,0 +1,42 @@
+{
+  "name": "@paperpanel/core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "lib/types/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/types/index.js"
+    },
+    "./docx-view-map": {
+      "types": "./lib/types/src/document/docx-view-map.d.ts",
+      "default": "./lib/types/src/document/docx-view-map.js"
+    },
+    "./word-edit-check": {
+      "types": "./lib/types/src/document/word-edit-check.d.ts",
+      "default": "./lib/types/src/document/word-edit-check.js"
+    },
+    "./gap-marker": {
+      "types": "./lib/types/src/document/docx-gap-marker.d.ts",
+      "default": "./lib/types/src/document/docx-gap-marker.js"
+    },
+    "./word-place": {
+      "types": "./lib/types/src/document/word-place.d.ts",
+      "default": "./lib/types/src/document/word-place.js"
+    },
+    "./src/*.ts": {
+      "types": "./lib/types/src/*.d.ts",
+      "default": "./lib/types/src/*.js"
+    },
+    "./lib/*": "./lib/*"
+  },
+  "dependencies": {
+    "@paperpanel/schemas": "workspace:*",
+    "pdfjs-dist": "6.5.438",
+    "saxes": "^6.0.0",
+    "yauzl": "3.4.0"
+  }
+}

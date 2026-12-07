@@ -1,0 +1,71 @@
+/** Window-chrome controls for the fully hidden sidebar (frame shell.leading seat). */
+import {
+  IconNewChatOutlineRegular, IconPanelLeftOutlineRegular, Tooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+// Type-only: pulls the frame's shell.leading slot declaration.
+import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { SidebarRootInjected } from './contract/slots.ts'
+import css from './HeaderLeadingControls.module.css'
+import { PageSwitch, useSidebarPage } from './PageSwitch.tsx'
+
+/** PaperPanel preview: with the sidebar hidden, only the sidebar opener stays; 「新任务」 lives in the sidebar. */
+const SHOW_NEW_TASK: boolean = false
+
+/** Full props of the shell.leading occupant. */
+export type HeaderLeadingControlsProps =
+  PropsRuntime<'shell.leading'>
+  & InjectFace<SidebarRootInjected>
+  & PropsLocale<'sidebar'>
+
+/**
+ * Sidebar-open and New Session controls in the frame's window-chrome seat.
+ * The frame mounts this seat for hidden sidebars and owns its placement.
+ * Web shows only the sidebar opener; Desktop also retains New Session.
+ * @param props - Injected sidebar actions, the global access Hook, and the sidebar locale seat.
+ * @returns the sidebar toggle, plus New Session on Desktop while access allows `session/create`.
+ */
+export function HeaderLeadingControls({
+  toggleSidebar, startSession, trackEntryClick, useRemoteAccess, useShortcuts, paperPanel = false, pages, t,
+}: HeaderLeadingControlsProps) {
+  // PaperStation (Max af551e35): with the sidebar hidden the page switch follows the opener, so both pages stay reachable.
+  const { page, available } = useSidebarPage(pages)
+  // A page whose access snapshot excludes starting a Session keeps only the sidebar toggle here.
+  const canStartSession = useRemoteAccess('session/create')
+  const desktop = document.documentElement.hasAttribute('data-platform')
+  const shortcut = useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
+  const newShortcut = useShortcuts(rows => rows.find(row => row.id === 'session.new'))
+  return (
+    <div className={css.controls}>
+      <Tooltip label={t('toggle.open')} shortcutKeys={shortcut?.keys}>
+        <button
+          data-sidebar-opener
+          type="button"
+          className={css.iconButton}
+          aria-label={t('toggle.open')}
+          aria-keyshortcuts={shortcut?.aria}
+          onClick={() => { toggleSidebar() }}
+        >
+          <IconPanelLeftOutlineRegular size={16} />
+        </button>
+      </Tooltip>
+      {paperPanel && available && pages !== undefined && <PageSwitch page={page} onPage={pages.setPage} t={t} />}
+      {SHOW_NEW_TASK && desktop && canStartSession && (
+        <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys}>
+          <button
+            type="button"
+            className={css.iconButton}
+            aria-label={t('session.new.label')}
+            aria-keyshortcuts={newShortcut?.aria}
+            onClick={() => {
+              trackEntryClick({ menu_name: 'new_session', position: 'titlebar' })
+              startSession()
+            }}
+          >
+            <IconNewChatOutlineRegular size={16} />
+          </button>
+        </Tooltip>
+      )}
+    </div>
+  )
+}

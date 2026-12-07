@@ -1,0 +1,137 @@
+/* PaperStation native Agents: sign-in / install cards on the new-chat page (Max v1.1 sections 7, 7b). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-specific-input-major);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2), var(--dsw-shadow-lv1, 0 1px 2px rgb(0 0 0 / 4%));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.body,
+.note {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.note { color: var(--dsw-alias-label-tertiary); font-size: 12.5px; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.link,
+.quiet {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.link { color: var(--dsw-alias-brand-primary); }
+.quiet { color: var(--dsw-alias-label-tertiary); }
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-chip-fill);
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+}
+
+.copy {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-family: var(--dsw-font-family);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.keyRow {
+  display: flex;
+  gap: 8px;
+}
+
+.key {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-brand-primary);
+  border-radius: var(--dsw-radius-sm);
+  outline: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+}
+
+.region {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.regionLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.waitRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.waitText {
+  flex: 1;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 1.6px solid var(--dsw-alias-label-tertiary);
+  border-right-color: transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

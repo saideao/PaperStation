@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/review-preset.schema.json",
+  "title": "ReviewPreset",
+  "description": "A way of reviewing (or writing) expressed as data: prompts + tools + models. The default review is just the first built-in preset. Official presets will later live only in the cloud and be referenced by id; the runtime never needs the prompt text itself (see LLMProvider / PresetStore).",
+  "type": "object",
+  "required": ["id", "version", "builtin", "role", "tier", "name", "prompts", "tools", "models", "output"],
+  "properties": {
+    "id": {
+      "description": "Stable id, e.g. 'builtin.review.default'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "version": { "description": "Semver of this preset, e.g. '0.1.0'.", "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "builtin": { "description": "Shipped with the app (true) or created by the user (false).", "type": "boolean" },
+    "role": {
+      "description": "reviewer: produces a Review; ac: merges several Reviews into one; writer: auto-revise loop writer that produces patches or rebuttals.",
+      "type": "string",
+      "enum": ["reviewer", "ac", "writer"]
+    },
+    "tier": { "type": "string", "enum": ["standard", "pro"] },
+    "name": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "description": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "prompts": {
+      "description": "Prompt set per paper/output language. At least one.",
+      "type": "object",
+      "properties": {
+        "zh": { "$ref": "#/$defs/PromptSet" },
+        "en": { "$ref": "#/$defs/PromptSet" }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "tools": {
+      "description": "Tool ids the agent may call (empty for the standard tier). E.g. 'verify_quotes', 'search_literature', 'check_citation', 'check_numbers'.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+    },
+    "models": {
+      "type": "object",
+      "required": ["allowed"],
+      "properties": {
+        "allowed": {
+          "description": "Model refs 'provider/model', e.g. 'claude-cli/opus', 'codex-cli/gpt-6'. Empty = any.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "default": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "description": "Which contract the model output must satisfy.",
+      "type": "object",
+      "required": ["contract"],
+      "properties": {
+        "contract": { "type": "string", "enum": ["review", "writer_round"] }
+      },
+      "additionalProperties": false
+    },
+    "categories": {
+      "description": "Issue categories this preset emits, with display names.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name": { "$ref": "common.schema.json#/$defs/LocalizedText" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "params": {
+      "description": "Model/agent parameters. Open-ended; known keys: temperature, max_output_tokens, max_steps, max_points.",
+      "type": "object"
+    },
+    "locked": {
+      "description": "writer role only: regions the writer must never change. Default all on.",
+      "type": "array",
+      "items": { "type": "string", "enum": ["data", "results", "equations", "figures", "tables", "citations"] }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "PromptSet": {
+      "title": "PromptSet",
+      "type": "object",
+      "required": ["system"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1 },
+        "user_template": {
+          "description": "Template for the user message. Placeholders: {{venue}}, {{paper_text}}, {{reviews}} (AC only).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

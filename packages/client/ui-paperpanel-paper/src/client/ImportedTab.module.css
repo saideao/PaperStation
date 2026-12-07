@@ -1,0 +1,106 @@
+/* The board's 「导入的意见」 tab (Max import-reviews 5.1). */
+
+.root {
+  padding: 16px 0 0;
+}
+
+.tags,
+.note {
+  padding: 0 20px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tag:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.tagOn {
+  border-color: var(--dsw-focus-ring-color);
+  background: var(--pp-selected-row);
+}
+
+.status {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.outline {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.note {
+  margin: 12px 2px 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.emptyTitle {
+  max-width: 420px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.primary {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.primary:disabled,
+.outline:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -1,0 +1,8 @@
+{
+  "plan": "free",
+  "features": ["dashboard", "single_review_standard"],
+  "quotas": { "trial_points": 200 },
+  "issued_at": "2026-11-13T00:00:00Z",
+  "expires_at": "2026-12-13T00:00:00Z",
+  "source": "local_mock"
+}

@@ -1,0 +1,88 @@
+{
+  "target": {
+    "projectId": "p1",
+    "revisionId": "r0",
+    "sessionId": "s1",
+    "issueId": "R01",
+    "quoteIndex": 0
+  },
+  "version": 0,
+  "originalAnchor": {
+    "issue_id": "R01",
+    "revision_id": "r0",
+    "status": "exact",
+    "score": 1,
+    "pdf": [
+      {
+        "page": 1,
+        "quads": [
+          [
+            108.0,
+            512.3,
+            504.1,
+            512.3,
+            108.0,
+            501.1,
+            504.1,
+            501.1
+          ],
+          [
+            108.0,
+            500.2,
+            287.6,
+            500.2,
+            108.0,
+            489.0,
+            287.6,
+            489.0
+          ]
+        ]
+      }
+    ],
+    "computed_at": "2026-11-13T20:31:00Z",
+    "algorithm": "anchoring@0.1.0",
+    "quote_index": 0,
+    "ambiguous": true,
+    "matched_text": "The paper quote."
+  },
+  "effectiveAnchor": {
+    "issue_id": "R01",
+    "revision_id": "r0",
+    "status": "exact",
+    "score": 1,
+    "pdf": [
+      {
+        "page": 1,
+        "quads": [
+          [
+            108.0,
+            512.3,
+            504.1,
+            512.3,
+            108.0,
+            501.1,
+            504.1,
+            501.1
+          ],
+          [
+            108.0,
+            500.2,
+            287.6,
+            500.2,
+            108.0,
+            489.0,
+            287.6,
+            489.0
+          ]
+        ]
+      }
+    ],
+    "computed_at": "2026-11-13T20:31:00Z",
+    "algorithm": "anchoring@0.1.0",
+    "quote_index": 0,
+    "ambiguous": true,
+    "matched_text": "The paper quote."
+  },
+  "resolution": "automatic",
+  "canUndo": false
+}

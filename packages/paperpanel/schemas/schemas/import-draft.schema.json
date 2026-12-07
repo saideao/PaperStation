@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/import-draft.schema.json",
+  "title": "ImportDraft",
+  "type": "object",
+  "required": [
+    "id",
+    "project_id",
+    "config",
+    "provenance",
+    "status",
+    "created_at",
+    "updated_at",
+    "source_text",
+    "reviewers"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "config": {
+      "$ref": "session.schema.json#/$defs/ImportReviewConfig"
+    },
+    "provenance": {
+      "$ref": "imported-review.schema.json#/$defs/ImportProvenance"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "parsing",
+        "editable",
+        "analyzing",
+        "failed",
+        "committed"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "job_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "failed_stage": {
+      "type": "string",
+      "enum": [
+        "parse",
+        "analysis"
+      ]
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/AppError"
+    },
+    "source_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Read-only unchanged source for manual selection; update requests cannot replace it."
+    },
+    "reviewers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImportDraftReviewer"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "description": "Editable content exists after successful parsing; parse failure creates only an ImportSummary. Analysis failure retains draft. committed session_id is published only after the entire analysis job succeeds atomically. Raw text is deleted only on discard; usage ledger is retained.",
+  "$defs": {
+    "ImportSummary": {
+      "title": "ImportSummary",
+      "type": "object",
+      "required": [
+        "id",
+        "project_id",
+        "config",
+        "provenance",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "config": {
+          "$ref": "session.schema.json#/$defs/ImportReviewConfig"
+        },
+        "provenance": {
+          "$ref": "imported-review.schema.json#/$defs/ImportProvenance"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "parsing",
+            "editable",
+            "analyzing",
+            "failed",
+            "committed"
+          ]
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "job_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "failed_stage": {
+          "type": "string",
+          "enum": [
+            "parse",
+            "analysis"
+          ]
+        },
+        "error": {
+          "$ref": "common.schema.json#/$defs/AppError"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Persistent import envelope, including parsing or parse failure when no draft exists. Cancellation uses failed with error.code cancelled and failed_stage. Session id exists only after committed. P15-35 checks project, revision and provenance associations; source survives parse failure/cancellation."
+    },
+    "ImportDraftIssue": {
+      "title": "ImportDraftIssue",
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "title",
+        "original_text",
+        "original_range",
+        "split_status",
+        "refs",
+        "scope"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "imported-issue.schema.json#/properties/id"
+        },
+        "severity": {
+          "$ref": "imported-issue.schema.json#/properties/severity"
+        },
+        "category": {
+          "$ref": "imported-issue.schema.json#/properties/category"
+        },
+        "title": {
+          "$ref": "imported-issue.schema.json#/properties/title"
+        },
+        "original_text": {
+          "$ref": "imported-issue.schema.json#/properties/original_text"
+        },
+        "original_range": {
+          "$ref": "imported-issue.schema.json#/properties/original_range"
+        },
+        "split_status": {
+          "$ref": "imported-issue.schema.json#/properties/split_status"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "imported-issue.schema.json#/$defs/ImportReference"
+          }
+        },
+        "scope": {
+          "$ref": "imported-issue.schema.json#/properties/scope"
+        },
+        "reviewer_severity": {
+          "$ref": "imported-issue.schema.json#/properties/reviewer_severity"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Editable split before paper analysis. P15-35 verifies source.slice(original_range.start, original_range.end) === original_text on every update; no fuzzy edits to reviewer speech."
+    },
+    "ImportDraftReviewer": {
+      "title": "ImportDraftReviewer",
+      "type": "object",
+      "required": [
+        "external_reviewer",
+        "issues"
+      ],
+      "properties": {
+        "external_reviewer": {
+          "$ref": "imported-review.schema.json#/$defs/ExternalReviewer"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImportDraftIssue"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ImportListSummary": {
+      "title": "ImportListSummary",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ImportSummary"
+        },
+        {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorImportSummary"
+        }
+      ]
+    }
+  }
+}

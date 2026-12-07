@@ -1,0 +1,27 @@
+{
+  "id": "msg-2",
+  "session_id": "chat-1",
+  "seq": 2,
+  "role": "assistant",
+  "revision_id": "rev-3",
+  "reply_to": "msg-1",
+  "text": "主要是没说明数据集怎么划分：⟦P2|We evaluate on the held-out split⟧\n- 评价指标在后文才定义。",
+  "status": "complete",
+  "stop_reason": "answered",
+  "run_id": "turn-run-1",
+  "estimate": {
+    "id": "est-1",
+    "project_id": "proj-1",
+    "session_id": "chat-1",
+    "revision_id": "rev-3",
+    "expires_at": "2026-11-15T18:40:00Z",
+    "price_list_version": "2026-11-15",
+    "points_min": 0.1,
+    "points_typical": 0.4,
+    "points_max": 1.2,
+    "label": "fixed price list 2026-11-15, peak rates"
+  },
+  "usage": { "spent_points": 0.38, "reserved_points": 0, "usage_confirmed": true },
+  "created_at": "2026-11-15T18:30:00Z",
+  "updated_at": "2026-11-15T18:30:09Z"
+}

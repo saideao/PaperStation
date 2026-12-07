@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/imported-review.schema.json",
+  "title": "ImportedReview",
+  "type": "object",
+  "required": [
+    "id",
+    "session_id",
+    "revision_id",
+    "external_reviewer",
+    "provenance",
+    "language",
+    "imported_issues",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "revision_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "external_reviewer": {
+      "$ref": "#/$defs/ExternalReviewer"
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ImportProvenance"
+        },
+        {
+          "$ref": "advisor-import.schema.json#/$defs/DeterministicImportProvenance"
+        }
+      ]
+    },
+    "language": {
+      "$ref": "common.schema.json#/$defs/Language"
+    },
+    "imported_issues": {
+      "type": "array",
+      "items": {
+        "$ref": "imported-issue.schema.json"
+      }
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "usage_record_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      }
+    },
+    "origin": {
+      "$ref": "advisor-import.schema.json#/$defs/AdvisorOrigin"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Committed external review, separate from Review. P15-35 checks every issue review_id/reviewer_id and session/revision association before atomic commit.",
+  "$defs": {
+    "ExternalReviewer": {
+      "title": "ExternalReviewer",
+      "type": "object",
+      "required": [
+        "id",
+        "alias",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "reviewer",
+            "meta_reviewer",
+            "ac",
+            "editor",
+            "advisor",
+            "ai",
+            "other"
+          ]
+        },
+        "score": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Human identity. score and confidence preserve original wording/scales; never coerce to a model rating."
+    },
+    "ImportProvenance": {
+      "title": "ImportProvenance",
+      "type": "object",
+      "required": [
+        "import_id",
+        "source_sha256",
+        "imported_at",
+        "parser"
+      ],
+      "properties": {
+        "import_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "imported_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "parser": {
+          "$ref": "session.schema.json#/$defs/ModelChoice"
+        }
+      },
+      "additionalProperties": false,
+      "description": "SHA-256 of UTF-8 encoding of the unchanged pasted source; parser identifies the chosen split preset/model, not the human reviewer."
+    },
+    "ImportedReviewSummary": {
+      "title": "ImportedReviewSummary",
+      "description": "Read-only committed review metadata, without issues or original source. Remains available after discardImport. venue/decision are copied from the committed session config, not the discarded draft; issue_count is computed from committed issues. P15-35 checks these associations.",
+      "type": "object",
+      "required": [
+        "id",
+        "session_id",
+        "revision_id",
+        "external_reviewer",
+        "created_at",
+        "issue_count"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "external_reviewer": {
+          "$ref": "#/$defs/ExternalReviewer"
+        },
+        "venue": {
+          "$ref": "session.schema.json#/$defs/ImportReviewConfig/properties/venue"
+        },
+        "decision": {
+          "$ref": "session.schema.json#/$defs/ImportReviewConfig/properties/decision"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "issue_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorOrigin"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

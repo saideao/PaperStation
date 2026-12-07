@@ -1,0 +1,157 @@
+/* PaperPanel preview: top-of-sidebar navigation rows (visual system v1 §7 左栏):
+   30px rows, 13px text, 4px apart, left aligned, no frame; the selected row
+   lifts onto the card fill with a thin stroke. */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--pp-motion, 120ms) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.row:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.row.active {
+  background: var(--dsw-alias-card-fill);
+  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2);
+}
+
+.glyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.active .glyph {
+  color: var(--dsw-alias-label-primary);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Beta tag: the mark's yellow, soft. */
+.beta {
+  flex: none;
+  margin-left: -3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--pp-highlight-soft);
+  color: var(--dsw-alias-label-primary);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* Collapsed rail: one 36px icon control per row. */
+.rail {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.rail .glyph {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Placeholder page for entries that are not connected yet. */
+.page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--dsw-alias-bg-base);
+}
+
+.pageBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  text-align: center;
+  -webkit-app-region: no-drag;
+}
+
+.pageIcon {
+  display: inline-flex;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.pageText {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.pageAction {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pageAction:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.pageAction:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}

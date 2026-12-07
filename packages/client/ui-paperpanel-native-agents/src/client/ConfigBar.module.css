@@ -1,0 +1,290 @@
+/* PaperStation native Agents: model / mode pickers, the danger warning and the context ring (Max v1.1 sections 5, 2b). */
+.anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chip:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.chip:disabled { cursor: default; }
+.chip[data-danger] { color: var(--dsw-alias-state-error-primary); }
+.chip[data-plan] { color: var(--dsw-alias-brand-primary); }
+
+.chip > span:not(.spinner) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron { flex: none; color: var(--dsw-alias-label-tertiary); }
+
+/* The mode's chevron, wrapped only so the composer row can drop it at its narrowest (Max #底座:#60 62f01eca). */
+.fallback { display: contents; }
+
+.menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 280px;
+  padding: 6px;
+  box-shadow: var(--dsw-elevation-panel, 0 8px 24px rgb(0 0 0 / 12%));
+}
+
+.heading,
+.groupLabel {
+  padding: 6px 10px 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.modelDivider {
+  margin: 4px 6px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.group + .group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row[data-chosen] { background: var(--dsw-alias-interactive-bg-selected, var(--dsw-alias-interactive-bg-hover)); }
+
+@media (hover: hover) {
+  .row:hover:not([data-chosen]):not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.row[data-danger] .rowLabel { color: var(--dsw-alias-state-error-primary); }
+
+.rowDescription {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.effortDefault { color: var(--dsw-alias-label-tertiary); }
+
+.check { flex: none; color: var(--dsw-alias-brand-primary); }
+
+.next {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+
+.foot {
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--dsw-alias-bg-mask-drop);
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(420px, 100%);
+  padding: 20px;
+  box-shadow: var(--dsw-elevation-panel, 0 8px 24px rgb(0 0 0 / 16%));
+}
+
+.dialogTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.dialogBody {
+  margin: 8px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.cancel,
+.confirm {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cancel {
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.confirm {
+  /* Max a4c7075d: the dsh danger button — red with white text; only the red brightens in the dark theme. */
+  background: var(--pp-danger-fill);
+  color: var(--pp-on-danger);
+}
+
+.ring { display: block; margin: 0 4px; }
+
+.ringTrack {
+  /* Max a4c7075d: the divider colour, so the ring reads as 62% filled and never as a spinner. */
+  fill: none;
+  stroke: var(--dsw-alias-border-l4);
+  stroke-width: 2;
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--dsw-alias-label-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.usage {
+  left: auto;
+  right: -8px;
+  width: 260px;
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.usageRow {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.usageHead { color: var(--dsw-alias-label-primary); font-weight: 500; }
+
+.usageNote {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+/* The new chat's menus while its settings are read (Max a95b020e): one row, same menu width. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.statusText { flex: 1; min-width: 0; }
+
+.retry {
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .retry:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.spinner {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--dsw-alias-label-tertiary);
+  border-right-color: transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
+.modelHeading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The mode reads like the Chat page's permission chip: medium weight, secondary ink (Max #底座:#52 1d1d3f0a 3). */
+.chip[data-pp-agent-mode] { font-weight: 500; }

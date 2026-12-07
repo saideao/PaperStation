@@ -1,0 +1,26 @@
+{
+  "issue_id": "R01",
+  "revision_id": "r0",
+  "status": "exact",
+  "score": 1,
+  "source": {
+    "kind": "text",
+    "file": "sections/abstract.tex",
+    "start": 412,
+    "end": 489,
+    "line_start": 6,
+    "line_end": 7,
+    "precision": "char"
+  },
+  "pdf": [
+    {
+      "page": 1,
+      "quads": [
+        [108.0, 512.3, 504.1, 512.3, 108.0, 501.1, 504.1, 501.1],
+        [108.0, 500.2, 287.6, 500.2, 108.0, 489.0, 287.6, 489.0]
+      ]
+    }
+  ],
+  "computed_at": "2026-11-13T20:31:00Z",
+  "algorithm": "anchoring@0.1.0"
+}

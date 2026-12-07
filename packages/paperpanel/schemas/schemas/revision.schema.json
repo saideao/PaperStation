@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/revision.schema.json",
+  "title": "Revision",
+  "description": "A version of the working copy. Revisions form a tree: each has a parent, and belongs to a branch ('main' = what the user sees; the auto-revise loop runs on its own branch that can be merged or discarded as a whole).",
+  "type": "object",
+  "required": [
+    "id",
+    "parent_id",
+    "branch",
+    "patch_ids",
+    "created_by",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "parent_id": {
+      "description": "null only for the initial import.",
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patch_ids": {
+      "description": "Patches that turn the parent into this revision (empty for the initial import).",
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      }
+    },
+    "message": {
+      "type": "string"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rendered": {
+      "description": "Render artefacts of this revision, as working-copy paths.",
+      "type": "object",
+      "properties": {
+        "pdf": {
+          "type": "string"
+        },
+        "synctex": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "created_by": {
+      "$ref": "common.schema.json#/$defs/Actor"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "import",
+        "reconverted",
+        "other",
+        "patch",
+        "revert",
+        "user_edit"
+      ],
+      "description": "0.5.24: user_edit = the user's own edit (LaTeX editor or Word direct edit) saved as a new revision through saveUserEdit; set only by the main process for calls that come from the editor IPC, never by the assistant, its cards, tools or plans, nor accepted from the renderer."
+    },
+    "reconverted_from": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "reverts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Original patch IDs reversed by this revert revision. One-to-one with its new reverse patch records."
+    },
+    "pdf_inherited_from": {
+      "$ref": "common.schema.json#/$defs/Id",
+      "description": "PDF-only patch/revert: no source tree; use parent PDF artifact. Must equal parent_id."
+    },
+    "base_docx_has_tracked_changes": {
+      "type": "boolean",
+      "description": "Service derives on successful import/reconversion from the base DOCX; inherited unchanged along patch/revert chain. Missing on old records means unknown, not false. Blocks tracked DOCX export only; ordinary patches still validate structural boundaries."
+    },
+    "word_map": {
+      "$ref": "common.schema.json#/$defs/WordParagraphMap",
+      "description": "0.5.44 (ADR 0033 §7): only on a user_edit revision of a Word project whose edit changed paragraphs (split, merged, removed or new ones). Positions are moved onto this revision only through it."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "reconverted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reconverted_from"
+        ],
+        "properties": {
+          "parent_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "patch_ids": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reconverted_from"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "reconverted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "import"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "enum": [
+              "patch",
+              "revert"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "patch_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "revert"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reverts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reverts"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin"
+        ],
+        "properties": {
+          "origin": {
+            "const": "revert"
+          }
+        }
+      }
+    }
+  ]
+}

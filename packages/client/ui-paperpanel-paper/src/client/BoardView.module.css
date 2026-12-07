@@ -1,0 +1,525 @@
+/* 看板, restored to the old app (Max restore-v1 1): page tabs, then navigation · comments · details. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 40px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+/* AI 审稿 · 导入的意见 · 修改记录 (the old app's AI review / Imported feedback / Change list). */
+.pageTabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.pageTab {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pageTabOn {
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-brand-primary);
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The navigation pane (Max restore-v1 1b). */
+.nav {
+  flex: none;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.navInner {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px 24px;
+}
+
+.navHead {
+  margin: 14px 6px 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.navHead:first-child {
+  margin-top: 0;
+}
+
+.navLink,
+.navGroup,
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navGroup {
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.navCount {
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}
+
+.navItem {
+  padding-left: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.navItemOn {
+  background: var(--pp-mark-selected-fill);
+  color: var(--dsw-alias-label-primary);
+}
+
+
+.navTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .navLink:hover,
+  .navGroup:hover,
+  .navItem:hover,
+  .pageTab:hover,
+  .fold:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* The comments column (at least 420px). */
+.middle {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  min-width: 360px;
+  min-height: 0;
+}
+
+.carried {
+  flex: none;
+  padding: 10px 20px 0;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 20px 8px;
+}
+
+.fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.titleBlock {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.progressCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressCount svg {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.filters {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 20px;
+}
+
+.pills {
+  display: flex;
+  gap: 4px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pillOn {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.pillCount {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.selects {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shownCount {
+  flex: none;
+  margin: 4px 20px 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 24px;
+  overflow-y: auto;
+}
+
+.group {
+  margin-bottom: 12px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 6px 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* One comment: tick · title and its line · tags. The selected one is a card with a hairline. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--pp-line-width) solid transparent;
+  border-radius: var(--dsw-radius-md);
+}
+
+.rowOn {
+  border-color: var(--dsw-alias-border-l4);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.tick {
+  flex: none;
+  margin: 3px 0 0;
+  cursor: pointer;
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Done (ticked or 不改): never struck through (Max #底座:#115 a95969f3). The whole row goes one step lighter: the title
+   secondary at weight 400, its second line tertiary (Max 5d44e57f). */
+.rowDim {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 400;
+}
+
+.row[data-done] .rowMeta {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* One line (Max d6a2c16f): category and page stay, a long section name in between is cut short. */
+.rowMeta {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rowMeta > * {
+  flex: none;
+}
+
+.rowMeta > .rowPlace {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 45%;
+}
+
+/* Done: the category and level tags fade to half (Max #底座:#115 a95969f3). */
+.tagsDone {
+  opacity: 0.5;
+}
+
+.tag,
+.levelTag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  corner-shape: round;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.tag {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.levelTag {
+  font-weight: 600;
+}
+
+.tagP0 { box-shadow: inset 0 0 0 var(--pp-line-width) var(--pp-dot-p0); color: var(--pp-dot-p0); }
+.tagP1 { box-shadow: inset 0 0 0 var(--pp-line-width) var(--pp-dot-p1); color: var(--pp-dot-p1); }
+.tagP2 { box-shadow: inset 0 0 0 var(--pp-line-width) var(--pp-dot-p2); color: var(--dsw-alias-label-secondary); }
+
+/* The details column; its bar stays at the bottom. */
+.detail {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 320px;
+  min-height: 0;
+  background: var(--dsw-alias-bg-base);
+}
+
+.detailCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.detailScroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 24px 18px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.detailTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detailTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.detailTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.detailMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.placeLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.detailBar {
+  flex: none;
+  min-width: 0;
+  padding: 0 24px 14px 22px;
+}
+
+/* 交叉审稿进行中: 看进度 → back to the overview. */
+.emptyLink {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* The round's tier after the board's title: small grey, no tag (Max abb300b7). */
+.tierSuffix { margin-left: 6px; color: var(--dsw-alias-label-tertiary); font-size: 12.5px; font-weight: 400; }
+
+/* A narrow page (under 760px, SideDrawer.tsx): the details are a drawer over the comments (Max #底座:#52 1d1d3f0a 二 7). */
+.columns[data-drawer] {
+  position: relative;
+}
+
+.columns[data-drawer] > .detail {
+  flex-direction: column;
+}
+
+.drawerHead {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 8px 8px 0;
+}

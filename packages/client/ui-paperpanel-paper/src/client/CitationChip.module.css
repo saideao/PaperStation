@@ -1,0 +1,100 @@
+/* A quoted passage in the assistant's answer: a 20px place label (Max 0fc39925), with a card on hover. */
+
+.plain {
+  color: inherit;
+}
+
+.quoted {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* A marker alone on its line: a quote block with a 2px bar on the left, the label at its end. */
+.block {
+  position: relative;
+  display: block;
+  margin: 4px 0;
+  padding-left: 10px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* The bar is an accent, not an outline: a 2px block of colour (Max 578f8bce). */
+.block::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--dsw-alias-border-l3);
+  content: '';
+}
+
+.wrap {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px 0 5px;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
+  }
+}
+
+.chip:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: 1px;
+}
+
+.icon {
+  flex: none;
+}
+
+.card {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm);
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.cardQuote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--dsw-alias-label-primary);
+}
+
+.cardHint {
+  color: var(--dsw-alias-label-tertiary);
+}

@@ -1,0 +1,21 @@
+{
+  "id": "builtin.review.default",
+  "version": "0.1.0",
+  "builtin": true,
+  "role": "reviewer",
+  "tier": "standard",
+  "name": { "zh": "默认审稿", "en": "Default review" },
+  "description": { "zh": "按论文类型决定查什么。", "en": "Checks chosen by the kind of paper." },
+  "prompts": {
+    "zh": { "system": "你是一位严格的审稿人……", "user_template": "目标会议：{{venue}}\n\n{{paper_text}}" },
+    "en": { "system": "You are a tough reviewer...", "user_template": "Venue: {{venue}}\n\n{{paper_text}}" }
+  },
+  "tools": [],
+  "models": { "allowed": [], "default": "claude-cli/sonnet" },
+  "output": { "contract": "review" },
+  "categories": [
+    { "id": "claims_evidence", "name": { "zh": "声明和证据", "en": "Claims & evidence" } },
+    { "id": "typo", "name": { "zh": "文字小错", "en": "Typos" } }
+  ],
+  "params": { "max_output_tokens": 16000 }
+}

@@ -1,0 +1,257 @@
+/* A comment's details and its action bar (Max restore-v1 1d / 2c, the old app's detail and expanded card). */
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.p0 { background: var(--pp-dot-p0); }
+.p1 { background: var(--pp-dot-p1); }
+.p2 { background: var(--pp-dot-p2); }
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.label {
+  margin: 0 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.body {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+/* The quote: a light grey card; the paper's words told apart from ours by a 2px rule on the left and secondary grey,
+   in the theme's sans-serif, no italic (Max aadb5a11). The highlight keeps the comment's level colour. */
+.quoteCard {
+  padding: 12px 14px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.quote {
+  position: relative;
+  margin: 0;
+  padding: 6px 0 6px 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-family);
+  font-size: 13.5px;
+  font-style: normal;
+  line-height: 1.75;
+}
+
+/* The 2px rule, in the divider colour of either theme, 10px before the words. */
+.quote::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--dsw-alias-border-l3);
+}
+
+.quoteMark {
+  padding: 1px 0;
+  background: var(--pp-mark-fill);
+  color: inherit;
+  box-decoration-break: clone;
+}
+
+.quoteMark[data-level='P0'] {
+  background: var(--pp-mark-p0);
+}
+
+.quoteMark[data-level='P1'] {
+  background: var(--pp-mark-p1);
+}
+
+.quoteMark[data-level='P2'] {
+  background: var(--pp-mark-p2);
+}
+
+.link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* What only the author can provide: one amber line with an ⓘ. */
+.needs {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.needs svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.edit {
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-xs);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.where {
+  margin: 0;
+  padding: 4px 8px 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.del,
+.ins {
+  margin: 0;
+  padding: 4px 8px;
+}
+
+.del {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);
+  text-decoration: line-through;
+}
+
+.ins {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+}
+
+/* The bar: 已处理 · 决定 on the left; the three actions and copy on the right. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.action {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--dsw-alias-button-primary-fill);
+  box-shadow: none;
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.textAction {
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.action:disabled,
+.textAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .action:hover:not(:disabled):not(.primary),
+  .textAction:hover:not(:disabled),
+  .icon:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* 按需修改's box, in place above the bar (Max 8b2b69a6). */
+.compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composeInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.composeActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

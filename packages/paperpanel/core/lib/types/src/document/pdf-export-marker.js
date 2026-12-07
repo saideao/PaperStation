@@ -1,0 +1,2 @@
+var s=Object.defineProperty;var f=(e,i)=>s(e,"name",{value:i,configurable:!0});import{isValidProductName as u}from"@paperpanel/schemas";function o(e,i){if(!u(i)||typeof e!="string")return;const t=e.slice(e.lastIndexOf(`
+`)+1),r=i+" #";if(!t.startsWith(r))return;const d=t.slice(r.length);if(!/^[1-9][0-9]*$/u.test(d))return;const n=Number(d);return Number.isSafeInteger(n)&&t===r+String(n)?n:void 0}f(o,"pdfHighlightOrdinal");export{o as pdfHighlightOrdinal,u as validPdfExportProductName};

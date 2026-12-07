@@ -1,0 +1,155 @@
+/* 阅读's comment cards (Max restore-v1 2c): one card per comment, the selected one open. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.card {
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-base);
+}
+
+.open {
+  border-color: var(--dsw-alias-border-l4);
+}
+
+.head {
+  position: relative;
+}
+
+.toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.title {
+  padding-right: 4px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dim {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.done {
+  color: var(--dsw-alias-label-secondary);
+  text-decoration: line-through;
+}
+
+/* One line, as on the board (Max 6e960ccf): category and page stay, a long section name is cut short. */
+.meta {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.meta > * {
+  flex: none;
+}
+
+.meta > .metaSpacer {
+  flex: 1;
+}
+
+.meta > .place {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* 问这条: a small outlined button at the card's top right. */
+.ask {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-bg-base);
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.nativeControls {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nativeControls > .ask {
+  position: static;
+}
+
+@media (hover: hover) {
+  .list:not([data-native-selection]) .card:not(:hover):not(:focus-within) .nativeCheckbox { opacity: 0; }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 14px 14px;
+}
+
+/* 已改 (Max ea2559cb): a small grey-green tag beside the P level. */
+.levelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.applied {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--dsw-radius-xs);
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+  color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 70%, var(--dsw-alias-label-secondary));
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* Accepted on an edit card, not saved as a version yet (Max accept-save-v1 2): the draft's accent. */
+.pending {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--dsw-radius-xs);
+  background: color-mix(in srgb, var(--dsw-alias-link) 12%, transparent);
+  color: var(--dsw-alias-link);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* Already revised as it suggested (Max 4d55b2be): not struck through (that reads as wrong or void), the card at 70%. */
+.revised {
+  opacity: 0.7;
+}

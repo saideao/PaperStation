@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-paperpanel-native-agents/README.md
+/:
+  en: 2240a502db15b8c9
+  zh: d84d661c2a5add44
+/deepseek-ai-dsh-client-ui-paperpanel-native-agents:
+  en: cff9fae1f66fb1cd
+  zh: 5d9543c60f475019
+/deepseek-ai-dsh-client-ui-paperpanel-native-agents/summary:
+  en: f478a32855d805e1
+  zh: dcedfa6242c97620
+/deepseek-ai-dsh-client-ui-paperpanel-native-agents/table-of-contents:
+  en: e85f80b0d9a68fb8
+  zh: e7a55be2079f596d
+/deepseek-ai-dsh-client-ui-paperpanel-native-agents/use-this-package:
+  en: a52d5bafe70e483f
+  zh: ec2146157a5d9549
+/deepseek-ai-dsh-client-ui-paperpanel-native-agents/dev-note:
+  en: ac1cfe156b04719b
+  zh: e22feac821721505

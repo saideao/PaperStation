@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/catalog.schema.json",
+  "title": "Catalog",
+  "description": "What the UI can choose from: models (with prices), review presets, and the points balance. Definitions only; validate with validateRef.",
+  "$defs": {
+    "ModelOption": {
+      "title": "ModelOption",
+      "description": "One selectable model as shown in the model picker.",
+      "type": "object",
+      "required": [
+        "ref",
+        "provider",
+        "display_name",
+        "mode",
+        "available"
+      ],
+      "properties": {
+        "ref": {
+          "description": "Stable id 'provider/model', e.g. 'claude-cli/sonnet'. Used in SingleReviewConfig.reviewer.model.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "description": "cli = local agent CLI on the subscription; api_key = direct API with the user's key.",
+          "type": "string",
+          "enum": [
+            "cli",
+            "api_key"
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "unavailable_reason": {
+          "description": "Why not available, e.g. cli_not_installed, key_missing, provider_disabled.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "price": {
+          "type": "object",
+          "required": [
+            "unit",
+            "input",
+            "output"
+          ],
+          "properties": {
+            "unit": {
+              "const": "points_per_million_tokens"
+            },
+            "input": {
+              "type": "number",
+              "minimum": 0
+            },
+            "output": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cached_input": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cache_write": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "PresetSummary": {
+      "title": "PresetSummary",
+      "description": "A review preset as listed in the UI (no prompts).",
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "name",
+        "role",
+        "tier",
+        "builtin"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+        },
+        "version": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/LocalizedText"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/LocalizedText"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "reviewer",
+            "ac",
+            "writer"
+          ]
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "pro"
+          ]
+        },
+        "builtin": {
+          "type": "boolean"
+        },
+        "default_model": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Balance": {
+      "title": "Balance",
+      "description": "Points balance, shown only in the estimate dialog and the settings page.",
+      "type": "object",
+      "required": [
+        "points",
+        "trial_points"
+      ],
+      "properties": {
+        "points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trial_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reserved_points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reservations": {
+          "type": "array",
+          "items": {
+            "title": "ReservationBalanceEntry",
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "run_id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "reserved_points": {
+                "type": "number",
+                "minimum": 0
+              },
+              "release_at": {
+                "$ref": "common.schema.json#/$defs/Timestamp"
+              }
+            },
+            "required": [
+              "id",
+              "run_id",
+              "reserved_points",
+              "release_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "available_points": {
+          "type": "number",
+          "minimum": 0,
+          "description": "max(0, points + trial_points - reserved_points), after lazy release."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "reserved_points"
+                ]
+              },
+              {
+                "required": [
+                  "reservations"
+                ]
+              },
+              {
+                "required": [
+                  "available_points"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "reserved_points",
+              "reservations",
+              "available_points"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

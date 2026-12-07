@@ -1,0 +1,99 @@
+/* The draft hint over the pages (Max accept-save-v1 1 and 7): a thin strip that stays at the top while scrolling.
+   Plain (the saved version shows), accent (a draft preview shows), amber (no preview came out). */
+
+.anchor {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 12px min(32px, 6%) 0;
+  padding: 6px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.anchor > .strip { position: static; }
+
+.draft {
+  border-color: color-mix(in srgb, var(--dsw-alias-link) 30%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-link) 10%, var(--dsw-alias-bg-layer-1));
+  color: var(--dsw-alias-label-primary);
+}
+
+.failed {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
+  background: var(--pp-warning-surface);
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.icon { flex: none; color: var(--dsw-alias-label-tertiary); }
+.draft .icon { color: var(--dsw-alias-link); }
+.failed .icon { color: var(--dsw-alias-state-warn-primary); }
+
+.text { flex: 1 1 10em; min-width: 0; }
+
+/* Links (Max 4c77f95f): accent, underlined only under the pointer. */
+.action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .action:hover { text-decoration: underline; }
+}
+
+/* 看出错信息: why, then each compile problem with its line (a click opens the source there). */
+.details {
+  margin: 6px min(32px, 6%) 0;
+  padding: 10px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reason {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.problem,
+.problemText {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-family: var(--ds-font-family-code);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.problem { color: var(--dsw-alias-link); cursor: pointer; }
+@media (hover: hover) {
+  .problem:hover { text-decoration: underline; }
+}

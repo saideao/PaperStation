@@ -1,0 +1,21 @@
+{
+  "revisionId": "r0",
+  "kind": "latex",
+  "sourceManifestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "files": [
+    {
+      "path": "source/论文.tex",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "mainCandidates": [
+    {
+      "id": "main1",
+      "path": "source/论文.tex"
+    }
+  ],
+  "main": {
+    "status": "selected",
+    "candidateId": "main1"
+  }
+}

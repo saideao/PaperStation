@@ -1,0 +1,773 @@
+{
+  "title": "AdvisorImportEvidence",
+  "type": "object",
+  "properties": {
+    "importId": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "origin": {
+      "$ref": "advisor-import.schema.json#/$defs/AdvisorOrigin"
+    },
+    "extractor": {
+      "$ref": "advisor-import.schema.json#/$defs/DeterministicParser"
+    },
+    "sourceText": {
+      "type": "string",
+      "maxLength": 8388608
+    },
+    "sourceTextSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "advisor-import.schema.json#/$defs/AdvisorEvidenceItem"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "docxOriginalView": {
+      "$ref": "advisor-import.schema.json#/$defs/AdvisorDocxOriginalView"
+    }
+  },
+  "required": [
+    "importId",
+    "origin",
+    "extractor",
+    "sourceText",
+    "sourceTextSha256",
+    "items"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/advisor-import.schema.json",
+  "$defs": {
+    "AdvisorOrigin": {
+      "title": "AdvisorOrigin",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "advisor_docx",
+            "advisor_pdf"
+          ]
+        },
+        "fileSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "fileSha256"
+      ],
+      "additionalProperties": false
+    },
+    "DeterministicParser": {
+      "title": "DeterministicParser",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorImportConfig": {
+      "title": "AdvisorImportConfig",
+      "type": "object",
+      "properties": {
+        "source": {
+          "const": "advisor"
+        },
+        "revision_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "language": {
+          "$ref": "common.schema.json#/$defs/Language"
+        }
+      },
+      "required": [
+        "source",
+        "revision_id",
+        "language"
+      ],
+      "additionalProperties": false
+    },
+    "DeterministicImportProvenance": {
+      "title": "DeterministicImportProvenance",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "deterministic"
+        },
+        "import_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "imported_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "extractor": {
+          "$ref": "advisor-import.schema.json#/$defs/DeterministicParser"
+        }
+      },
+      "required": [
+        "kind",
+        "import_id",
+        "source_sha256",
+        "imported_at",
+        "extractor"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorSourceId": {
+      "title": "AdvisorSourceId",
+      "oneOf": [
+        {
+          "title": "AdvisorDocxSourceId",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "docx"
+            },
+            "part": {
+              "type": "string",
+              "pattern": "^word/[A-Za-z0-9_./-]+[.]xml$"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "enum": [
+                "comment",
+                "ins",
+                "del",
+                "moveFrom",
+                "moveTo",
+                "rPrChange",
+                "pPrChange"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "part",
+            "id",
+            "tag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "AdvisorPdfSourceId",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "pdf"
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "page",
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Scoped by the immutable advisor file SHA-256. PDF id is PDF.js object-reference identity, NOT /NM. DOCX id is w:id, disambiguated by part and tag."
+    },
+    "AdvisorImportCounts": {
+      "title": "AdvisorImportCounts",
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "title": "AdvisorSkipped",
+          "type": "object",
+          "properties": {
+            "formatting": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unsupported_annotation": {
+              "title": "AdvisorUnsupportedAnnotations",
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pages": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "count",
+                "pages"
+              ],
+              "additionalProperties": false
+            },
+            "external_relationship": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unparsed_part": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "formatting",
+            "unsupported_annotation",
+            "external_relationship",
+            "unparsed_part"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "comments",
+        "revisions",
+        "skipped"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorImportSummary": {
+      "title": "AdvisorImportSummary",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "config": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorImportConfig"
+        },
+        "origin": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorSummaryOrigin"
+        },
+        "provenance": {
+          "$ref": "advisor-import.schema.json#/$defs/DeterministicImportProvenance"
+        },
+        "status": {
+          "enum": [
+            "parsing",
+            "failed",
+            "committed"
+          ]
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "job_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "error": {
+          "$ref": "common.schema.json#/$defs/AppError"
+        },
+        "counts": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorImportCounts"
+        },
+        "failed_stage": {
+          "const": "parse"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "config",
+        "origin",
+        "provenance",
+        "status",
+        "created_at",
+        "updated_at",
+        "job_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "committed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "session_id",
+              "counts"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        }
+      ]
+    },
+    "AdvisorGapQuote": {
+      "title": "AdvisorGapQuote",
+      "type": "object",
+      "properties": {
+        "exact": {
+          "const": ""
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "suffix": {
+          "type": "string",
+          "maxLength": 20
+        }
+      },
+      "required": [
+        "exact",
+        "prefix",
+        "suffix"
+      ],
+      "additionalProperties": false,
+      "description": "Up to 20 Unicode code points immediately before and after the gap in the original paper view, truncated only by document/unsupported-content boundaries. At least one side nonempty. UTF-16 offsets remain separate. Only a unique matching gap may be located."
+    },
+    "AdvisorInsertionEdit": {
+      "title": "AdvisorInsertionEdit",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "kind": {
+          "const": "insert"
+        },
+        "before": {
+          "const": ""
+        },
+        "after": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorGapQuote"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "before",
+        "after",
+        "quote"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorPageFingerprint": {
+      "title": "AdvisorPageFingerprint",
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "algorithm": {
+          "const": "pdf-glyphs-v1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "glyphCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "page",
+        "algorithm",
+        "sha256",
+        "glyphCount"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorAnnotationLocation": {
+      "title": "AdvisorAnnotationLocation",
+      "oneOf": [
+        {
+          "title": "AdvisorLocatedAnnotation",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "located"
+            },
+            "revisionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "pdfSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "method": {
+              "const": "page_fingerprint"
+            },
+            "advisorPage": {
+              "$ref": "advisor-import.schema.json#/$defs/AdvisorPageFingerprint"
+            },
+            "currentPage": {
+              "$ref": "advisor-import.schema.json#/$defs/AdvisorPageFingerprint"
+            },
+            "pdf": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/PdfRegion"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "status",
+            "revisionId",
+            "pdfSha256",
+            "method",
+            "advisorPage",
+            "currentPage",
+            "pdf"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "AdvisorDocxPointAnnotation",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "located"
+            },
+            "revisionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "method": {
+              "const": "docx_point"
+            },
+            "source": {
+              "$ref": "common.schema.json#/$defs/DocxSourceLocation"
+            },
+            "pdf": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/PdfRegion"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "status",
+            "revisionId",
+            "method",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "Word comment without a paper quote (point comment, or a range over reviewer-inserted text only): the zero-width character position in the current revision DOCX, taken directly from the advisor document after the same-base proof, not derived from geometry. pdf is present only when the surrounding text proves a unique gap, as for insertions."
+        },
+        {
+          "title": "AdvisorUnlocatedAnnotation",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unlocated"
+            },
+            "revisionId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "reason": {
+              "enum": [
+                "different_page_content",
+                "no_text_layer",
+                "invalid_region",
+                "not_found",
+                "patch_modified",
+                "pending",
+                "revision_failed"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "revisionId",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "Not placed on revisionId. Import-time reasons: different_page_content, no_text_layer, invalid_region, not_found. On a patch / revert revision (0.5.7, P3-15): pending (not re-verified yet), revision_failed (the revision did not compile), patch_modified (a patch of the chain touched a Word point)."
+        }
+      ],
+      "description": "Location of an advisor annotation without a paper quote. PDF Text/FreeText use page_fingerprint geometry (original unrotated coordinates; nonempty page text and whole-document page geometry verified) and carry no source location. Word comments use docx_point. No confidence score or text-exact claim; quotes stay empty and anchor_status stays unlocated."
+    },
+    "AdvisorEvidenceItem": {
+      "title": "AdvisorEvidenceItem",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorSourceId"
+        },
+        "author": {
+          "type": "string"
+        },
+        "contents": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "replyTo": {
+          "$ref": "advisor-import.schema.json#/$defs/AdvisorSourceId"
+        },
+        "subtype": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paperQuotes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quote"
+          },
+          "minItems": 0
+        },
+        "originalTextKind": {
+          "enum": [
+            "verbatim",
+            "type_description"
+          ]
+        },
+        "descriptionKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        },
+        "pdf_regions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/PdfRegion"
+          }
+        },
+        "docx_ranges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "part",
+              "paragraph",
+              "start",
+              "end"
+            ],
+            "properties": {
+              "part": {
+                "type": "string",
+                "pattern": "^word/[A-Za-z0-9_./-]+[.]xml$"
+              },
+              "paragraph": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "Original-view UTF-16 paragraph spans; every w:p occupies an ordinal. Not accepted-view SourceLocation. May contain several paragraphs."
+        }
+      },
+      "required": [
+        "source",
+        "author",
+        "contents",
+        "subtype"
+      ],
+      "additionalProperties": false
+    },
+    "PickAdvisorImportRequest": {
+      "title": "PickAdvisorImportRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "PickAdvisorImportResult": {
+      "title": "PickAdvisorImportResult",
+      "oneOf": [
+        {
+          "title": "AdvisorPickerCancelled",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "cancelled"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "AdvisorImportStarted",
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "started"
+            },
+            "importId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "jobId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "status",
+            "importId",
+            "jobId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AdvisorSummaryOrigin": {
+      "title": "AdvisorSummaryOrigin",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "advisor_docx",
+            "advisor_pdf"
+          ]
+        },
+        "fileSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Native-picker basename, NFC; no control, bidi, or path characters."
+        }
+      },
+      "required": [
+        "kind",
+        "fileSha256"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisorDocxOriginalView": {
+      "title": "AdvisorDocxOriginalView",
+      "type": "object",
+      "properties": {
+        "paragraphs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of original-view paragraphs after merging every reviewer-inserted paragraph mark into the next paragraph."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of the UTF-8 bytes of JSON.stringify(original-view paragraph texts in order), no whitespace, no extra normalization."
+        },
+        "mergedParagraphs": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxItems": 10000,
+          "description": "Raw word/document.xml w:p ordinals whose paragraph mark the reviewer inserted (w:ins or w:moveTo under w:pPr/w:rPr); each joins the next paragraph. Strictly ascending; every value < paragraphs + mergedParagraphs.length - 1."
+        }
+      },
+      "required": [
+        "paragraphs",
+        "sha256",
+        "mergedParagraphs"
+      ],
+      "additionalProperties": false,
+      "description": "Word-only same-base fingerprint of the advisor document original view (deleted text kept, inserted text dropped). Raw w:p total = paragraphs + mergedParagraphs.length. A service may map docx_ranges paragraphs to the current revision only when the current DOCX yields the same fingerprint through the same traversal; otherwise it must fall back to text alignment."
+    }
+  },
+  "description": "Read-only deterministic evidence. sourceText is canonical extracted review text (not DOCX/PDF bytes); original_range slices it exactly. Raw item contents/author/date remain untouched. The original source file is separately retained by fileSha256. No filesystem path crosses IPC."
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/settings.schema.json",
+  "title": "Settings",
+  "description": "User settings as the UI sees them. Never contains an API key: only whether one is configured. Keys are written through the write-only setApiKey and kept in the system keychain by the main process.",
+  "type": "object",
+  "required": [
+    "ui_language",
+    "theme",
+    "review_language",
+    "providers"
+  ],
+  "properties": {
+    "ui_language": {
+      "type": "string",
+      "enum": [
+        "system",
+        "zh",
+        "en"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "system",
+        "light",
+        "dark"
+      ]
+    },
+    "review_language": {
+      "description": "Language of review text. Default 'zh' (owner's decision, 2026-11-16: also for English papers); 'en'; 'paper' = the paper's own language. A stored paper is reset to zh once (settings_version 1); a paper chosen afterwards stays.",
+      "type": "string",
+      "enum": [
+        "paper",
+        "zh",
+        "en"
+      ]
+    },
+    "default_model": {
+      "description": "Model ref 'provider/model'.",
+      "type": "string"
+    },
+    "providers": {
+      "description": "Per provider id (e.g. claude-cli, codex-cli, anthropic, openai).",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ProviderSettings"
+      }
+    },
+    "plan_override": {
+      "description": "Testing only: which plan the local entitlement mock returns.",
+      "type": "string",
+      "enum": [
+        "free",
+        "pro"
+      ]
+    },
+    "assistant": {
+      "title": "AssistantSettings",
+      "type": "object",
+      "properties": {
+        "memory_in_review_and_modify": {
+          "type": "boolean",
+          "description": "Carry enabled assistant memories into reviews and modifications. Absent means true (owner decision 2026-11-15)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "0.5.14, paper assistant settings (ADR 0029 §8)."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ProviderSettings": {
+      "title": "ProviderSettings",
+      "type": "object",
+      "required": [
+        "enabled",
+        "mode",
+        "key_configured"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "mode": {
+          "description": "cli = local agent CLI (subscription); api_key = direct API with the user's key (ADR 0007).",
+          "type": "string",
+          "enum": [
+            "cli",
+            "api_key"
+          ]
+        },
+        "key_configured": {
+          "description": "Read-only: whether a key is stored. The key itself is never returned.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

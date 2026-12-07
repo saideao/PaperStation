@@ -1,0 +1,5 @@
+var l=Object.defineProperty;var n=(e,t)=>l(e,"name",{value:t,configurable:!0});import u from"./prompts.review-agent.json.js";import a from"./prompts.assistant.json.js";import f from"./prompts.cross-review.json.js";import R from"./prompts.revise-loop.json.js";import S from"./prompts.import-split.json.js";import m from"./prompts.import-review.json.js";const I=u,M=a,k=f,h=R,v=S,g=m;function A(e,t,s){const i=n(o=>{const r=t[o];if(r!==void 0)return String(r);const c=s[o];if(c!==void 0)return String(c);throw new Error(`prompt placeholder {{${o}}} has no value`)},"value"),p=[];for(const o of e.split(`
+`)){const r=/^\s*\{\{(\w+)\}\}\s*$/u.exec(o);r!==null&&i(r[1])===""||p.push(o.replace(/\{\{(\w+)\}\}/gu,(c,P)=>i(P)))}return p.join(`
+`).replace(/\n{3,}/gu,`
+
+`)}n(A,"fill");class V extends Error{static{n(this,"ToolRefusal")}code;constructor(t,s){super(s),this.name="ToolRefusal",this.code=t}}export{M as ASSISTANT_PROMPTS,k as CROSS_REVIEW_PROMPTS,g as IMPORT_REVIEW_PROMPTS,v as IMPORT_SPLIT_PROMPTS,I as REVIEW_AGENT_PROMPTS,h as REVISE_LOOP_PROMPTS,V as ToolRefusal,A as fill};

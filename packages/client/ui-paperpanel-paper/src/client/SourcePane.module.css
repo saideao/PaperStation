@@ -1,0 +1,270 @@
+/* LaTeX source pane (editors.html 2): tabs on top, the file in 12px monospace at line height 1.75 with numbers,
+   a bottom bar with the change count, 放弃 and 存为新版本. Follows the theme; the paper stays white. */
+
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 4px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.tabActive {
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 550;
+}
+
+.dirtyDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-label-tertiary);
+}
+
+.barActions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .icon:hover,
+  .tab:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.fileList {
+  position: absolute;
+  top: 38px;
+  right: 8px;
+  z-index: 5;
+  min-width: 220px;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-menu-surface-fill);
+  list-style: none;
+}
+
+.fileItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileItemActive {
+  background: var(--pp-selected-row);
+}
+
+.mainTag {
+  margin-left: auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.note {
+  margin: 16px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.scroller {
+  height: 100%;
+  overflow: auto;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+}
+
+.gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  margin: 0;
+  padding: 8px 10px 8px 6px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 21px;
+  text-align: right;
+  list-style: none;
+  user-select: none;
+}
+
+.number {
+  position: relative;
+  min-width: 2.5em;
+}
+
+.numberError {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.errorDot {
+  position: absolute;
+  top: 7px;
+  left: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.code {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.currentLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 21px;
+  background: var(--pp-selected-row);
+  box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
+}
+
+.highlight,
+.input {
+  margin: 0;
+  padding: 8px 16px 8px 8px;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 21px;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.highlight {
+  position: relative;
+  color: var(--dsw-alias-label-primary);
+  pointer-events: none;
+}
+
+.line {
+  min-height: 21px;
+}
+
+.lineError {
+  text-decoration: underline wavy var(--dsw-alias-state-error-primary);
+  text-underline-offset: 4px;
+}
+
+.command { color: var(--dsw-alias-brand-primary); }
+.argument { color: var(--dsw-alias-state-warn-primary); }
+.comment { color: var(--dsw-alias-label-tertiary); }
+
+.input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--dsw-alias-label-primary);
+  resize: none;
+}
+
+.input::selection {
+  background: var(--dsw-alias-interactive-bg-hover-accent);
+}
+
+/* Typing the draft refused (the file changed underneath): one red line under the editor. */
+.stageFailed {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  left: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-danger-surface);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+}

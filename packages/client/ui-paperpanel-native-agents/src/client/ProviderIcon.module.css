@@ -1,0 +1,8 @@
+/* PaperStation native Agents: official agent icons keep their own shape; a small radius only softens the square edge. */
+.icon {
+  flex: none;
+  display: block;
+  border-radius: 22%;
+  object-fit: contain;
+  user-select: none;
+}

@@ -1,0 +1,7 @@
+import { type PaperDraftOperation } from './paper-draft-operations.ts';
+import type { PaperServices } from './services.ts';
+
+export type PaperPanelOperation = PaperDraftOperation | 'import' | 'paper' | 'pagePdf' | 'placeQuotes' | 'compile' | 'compileResult' | 'sourceDocument' | 'selectMainFile' | 'readReview' | 'listComments' | 'startReview' | 'reviewProgress' | 'cancelReview' | 'setAssistantContext' | 'fixCard' | 'cardVersions' | 'declineCard' | 'startReviewFromCard' | 'sourceText' | 'synctexToSource' | 'synctexToPdf' | 'setIssueHandled' | 'setIssueDecision' | 'listVersions' | 'undoLastVersion' | 'versionDiff' | 'revertChange' | 'restoreVersion' | 'importText' | 'startImportSplit' | 'importSplitProgress' | 'cancelImportSplit' | 'importDraft' | 'updateImportDraft' | 'listImports' | 'discardImport' | 'importCoverage' | 'startImportAnalysis' | 'importAnalysisProgress' | 'cancelImportAnalysis' | 'importAnalysis' | 'changeList' | 'activeReview' | 'resumeReview' | 'reviewModels' | 'cliAgentStatus' | 'usageCalls' | 'usageCliTurns' | 'usageOfTask' | 'placeLabel' | 'pendingCards' | 'startCrossReview' | 'crossReviewProgress' | 'cancelCrossReview' | 'activeCrossReview' | 'crossReviewRecord' | 'remergeCrossReview' | 'startReviseLoop' | 'reviseLoopProgress' | 'cancelReviseLoop' | 'activeReviseLoop' | 'reviseLoopRecord' | 'adoptReviseVersion';
+export declare function revisionIdOf(value: unknown): string | undefined;
+
+export declare function handleOperation(services: PaperServices, op: unknown, args: Record<string, unknown>): Promise<unknown>;

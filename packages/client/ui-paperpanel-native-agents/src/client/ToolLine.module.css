@@ -1,0 +1,124 @@
+/* PaperStation native Agents: a tool row in the dsh look (ui-tool ToolRow.module.css), Max v1.1 sections 2, 3. */
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.row { min-width: 0; }
+
+.root[data-command-cancelled] .row { color: var(--dsw-alias-label-tertiary); }
+
+.leading { flex-shrink: 0; }
+
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 1px;
+  background: var(--dsw-alias-label-caption);
+}
+
+.summary {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code { font-family: var(--ds-font-family-code); font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px); }
+
+.root[data-state='error'] .summary { color: var(--dsw-alias-state-error-primary); }
+
+.exit {
+  flex: none;
+  gap: 5px;
+  margin-left: 8px;
+}
+
+.exitDot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.diffStat {
+  flex: none;
+  margin-left: 10px;
+  font-family: var(--ds-font-family-code);
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 2px);
+  white-space: nowrap;
+  transform: translateY(0.5px);
+}
+
+.added { color: var(--dsw-alias-state-success-primary); }
+.removed { color: var(--dsw-alias-state-error-primary); }
+
+.word {
+  flex: none;
+  margin-left: 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.word[data-tone='waiting'] { color: var(--dsw-alias-state-warn-primary); }
+.word[data-tone='approved'] { color: var(--dsw-alias-state-success-primary); }
+.word[data-tone='stopped'] { color: var(--dsw-alias-label-tertiary); }
+
+.seconds {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--pp-status-line-color);
+  font: var(--pp-status-line-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Max 3b8893f6 (later item): blocks line up with the row's text, after its 16px icon and gap. */
+.terminal,
+.diff {
+  margin: 4px 0 4px 21px;
+}
+
+.terminal {
+  --dsl-terminal-font: var(--dsw-font-markdown-code-block-small);
+  --dsl-terminal-line-height: 18px;
+  --dsl-terminal-output-max-height: 224px;
+  --dsl-terminal-command-whitespace: pre-wrap;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+}
+
+.text {
+  margin: 4px 0 4px 21px;
+  padding: 8px 12px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-chip-fill);
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+}
+
+.commandNotice {
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+
+.kept {
+  margin: 0 0 4px 21px;
+  color: var(--pp-status-line-color);
+  font: var(--pp-status-line-font);
+}

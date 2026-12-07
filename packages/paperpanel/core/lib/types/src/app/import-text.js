@@ -1,0 +1,8 @@
+var x=Object.defineProperty;var i=(e,t)=>x(e,"name",{value:t,configurable:!0});import{readFile as w,stat as g}from"node:fs/promises";import{basename as T,extname as E}from"node:path";import{getTextLayer as _}from"../anchoring/text-layer-cache.js";import{readDocxEntries as h}from"../document/docx-package.js";const y=20*1024*1024,A=2e5,F={".txt":"txt",".md":"md",".markdown":"md",".docx":"docx",".pdf":"pdf"};function I(e){return e.replace(/^\uFEFF/u,"").replace(/\r\n?/gu,`
+`).replace(/(?![\n\t])\p{Cc}/gu,"").replace(/[ \t]+$/gmu,"").replace(/\n{3,}/gu,`
+
+`).trim()}i(I,"cleanImportText");const l=i((e,t)=>e===void 0?0:new TextDecoder("utf-8").decode(e).match(t)?.length??0,"count");async function C(e,t){const r=F[E(e).toLowerCase()];if(r===void 0||r==="docx"&&t===void 0)throw new Error("paperpanel: unsupported-format");if((await g(e)).size>y)throw new Error("paperpanel: too-large");const o=new Uint8Array(await w(e));let a,s=0,m=0;if(r==="docx"&&t!==void 0){const n=h(o);s=l(n.get("word/comments.xml"),/<w:comment\b/gu),m=l(n.get("word/document.xml"),/<w:(?:ins|del)\b/gu),a=(await t(o)).filter(c=>c.trim()!=="").join(`
+
+`)}else if(r==="pdf"){const n=await _(o),c=n.pageStarts??[0];a=c.map((f,u)=>n.text.slice(f,c[u+1]??n.text.length)).join(`
+
+`)}else a=new TextDecoder("utf-8").decode(o);const p=I(a);if(p==="")throw new Error("paperpanel: no-text");const d=Array.from(p).length;if(d>A)throw new Error("paperpanel: too-large");return{name:T(e),kind:r,text:p,chars:d,comments:s,revisions:m}}i(C,"importTextOf");export{y as IMPORT_FILE_MAX_BYTES,A as IMPORT_TEXT_MAX_CHARS,I as cleanImportText,C as importTextOf};

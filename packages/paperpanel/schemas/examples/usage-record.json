@@ -1,0 +1,13 @@
+{
+  "id": "u_01",
+  "at": "2026-11-13T20:30:00Z",
+  "provider": "codex-cli",
+  "model": "gpt-6.1",
+  "usage_reported": true,
+  "input_tokens": 18662,
+  "cached_input_tokens": 12000,
+  "output_tokens": 17,
+  "duration_ms": 4210,
+  "status": "ok",
+  "caller": { "module": "review", "session_id": "s_01", "review_id": "rev_7f3a" }
+}

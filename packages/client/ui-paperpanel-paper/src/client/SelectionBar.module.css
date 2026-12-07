@@ -1,0 +1,42 @@
+/* Over a selection on the pages (Max 40f14a23): 28px high, 8px corners, menu fill with a shadow, 12.5px type. */
+
+.bar {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: var(--dsw-elevation-soft);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.action {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.divider {
+  width: var(--pp-line-width);
+  height: 14px;
+  background: var(--dsw-alias-border-l2);
+}

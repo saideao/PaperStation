@@ -1,0 +1,6 @@
+var g=Object.defineProperty;var i=(t,e)=>g(t,"name",{value:e,configurable:!0});import{TextIndex as x}from"./match.js";import{isCjk as m}from"./normalize.js";import{matchingMask as u}from"./pdf-layout.js";const p=/^--- page (\d+) ---$/gm,h=i(t=>`--- page ${t} ---`,"pageMarker");function b(t){const e=t.pageStarts??[0],n=[],r=u(t);for(let o=0;o<e.length;o++){const c=e[o],l=o+1<e.length?e[o+1]:t.text.length;let f="";for(let a=c;a<l;a++)r[a]||(f+=t.text[a]);f=f.replace(/[ \t]+\n/g,`
+`).replace(/\n{3,}/g,`
+
+`).replace(/^\n+|\n+$/g,""),n.push(`${h(o+1)}
+${f}`)}const s=n.join(`
+`);return{text:s,language:d(s)}}i(b,"buildReviewText");function d(t){let e=0,n=0;for(const c of t)m(c)?e++:/[A-Za-z]/.test(c)&&n++;const r=e/1.5,s=n/5;if(r+s===0)return"en";const o=r/(r+s);return o>.7?"zh":o<.3?"en":"mixed"}i(d,"languageOf");function R(t){const e=new Uint8Array(t.length);for(const n of t.matchAll(p))e.fill(1,n.index,n.index+n[0].length);return new x(t,void 0,e)}i(R,"reviewTextIndex");function j(t,e){let n;for(const r of t.matchAll(p)){if(r.index>e)break;n=Number(r[1])}return n}i(j,"pageAtReviewOffset");export{p as PAGE_MARKER,b as buildReviewText,d as languageOf,j as pageAtReviewOffset,h as pageMarker,R as reviewTextIndex};

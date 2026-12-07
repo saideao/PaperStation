@@ -1,0 +1,775 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/import-quote-location.schema.json",
+  "title": "ImportedQuoteLocation",
+  "type": "object",
+  "required": [
+    "target",
+    "version",
+    "originalAnchor",
+    "effectiveAnchor",
+    "resolution",
+    "canUndo"
+  ],
+  "properties": {
+    "target": {
+      "$ref": "#/$defs/ImportedQuoteRef"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "originalAnchor": {
+      "$ref": "#/$defs/ImportedQuoteAnchor"
+    },
+    "effectiveAnchor": {
+      "$ref": "#/$defs/ImportedQuoteAnchor"
+    },
+    "resolution": {
+      "type": "string",
+      "enum": [
+        "automatic",
+        "user_rejected",
+        "candidate_selected"
+      ]
+    },
+    "pdfSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "canUndo": {
+      "type": "boolean"
+    },
+    "lastCorrectionId": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "docxSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "0.5.38 (Word in wordMode docx): SHA-256 of the import revision's own .docx for a located docx state, instead of pdfSha256; never both."
+    }
+  },
+  "additionalProperties": false,
+  "description": "Original automatic anchor is immutable; effective anchor reflects free local corrections. The service validates all target ancestry and quote bounds. Version increases even on undo. Only the new API carries manual resolution reasons; legacy anchor readers return effective Anchor values.",
+  "$defs": {
+    "ImportedQuoteRef": {
+      "title": "ImportedQuoteRef",
+      "type": "object",
+      "required": [
+        "projectId",
+        "revisionId",
+        "sessionId",
+        "issueId",
+        "quoteIndex"
+      ],
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "issueId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "quoteIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ImportedQuoteAnchor": {
+      "title": "ImportedQuoteAnchor",
+      "allOf": [
+        {
+          "$ref": "anchor.schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "quote_index"
+          ],
+          "not": {
+            "required": [
+              "edit_id"
+            ]
+          },
+          "properties": {
+            "quote_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "ImportedQuoteCandidateAnchor": {
+      "title": "ImportedQuoteCandidateAnchor",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImportedQuoteAnchor"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "score",
+            "matched_text",
+            "pdf"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "exact",
+                "fuzzy"
+              ]
+            },
+            "pdf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "common.schema.json#/$defs/PdfRegion"
+              }
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "matched_text": {
+              "type": "string"
+            }
+          },
+          "not": {
+            "required": [
+              "unlocated_reason"
+            ]
+          }
+        }
+      ]
+    },
+    "ImportedQuoteTextRange": {
+      "title": "ImportedQuoteTextRange",
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "Nonempty half-open UTF-16 range in the fixed PDF raw text layer, NOT imported reviewer text or normalized matching text. Ranges are ordered and non-overlapping."
+    },
+    "ImportedQuoteCandidateMatch": {
+      "title": "ImportedQuoteCandidateMatch",
+      "type": "object",
+      "required": [
+        "anchor",
+        "textRanges"
+      ],
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/ImportedQuoteCandidateAnchor"
+        },
+        "textRanges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ImportedQuoteTextRange"
+          }
+        },
+        "display": {
+          "$ref": "#/$defs/ImportedQuoteCandidateDisplay"
+        }
+      },
+      "additionalProperties": false,
+      "description": "An actual qualifying match, converted back to raw PDF text and quads. Never a candidate count or invented duplicate of the chosen anchor."
+    },
+    "ImportedQuoteCandidate": {
+      "title": "ImportedQuoteCandidate",
+      "type": "object",
+      "required": [
+        "id",
+        "match"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "match": {
+          "$ref": "#/$defs/ImportedQuoteCandidateMatch"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ImportedQuoteLocationState": {
+      "title": "ImportedQuoteLocationState",
+      "type": "object",
+      "required": [
+        "effectiveAnchor",
+        "resolution"
+      ],
+      "properties": {
+        "effectiveAnchor": {
+          "$ref": "#/$defs/ImportedQuoteAnchor"
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "automatic",
+            "user_rejected",
+            "candidate_selected"
+          ]
+        },
+        "pdfSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "docxSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Complete restorable state. A located state captured in audit must have its PDF fingerprint; legacy automatic query results may not yet have one. User rejection removes all location/result fields and has no fabricated unlocated_reason. 0.5.38: a located docx state (Word in wordMode docx) carries docxSha256 instead of pdfSha256.",
+      "not": {
+        "required": [
+          "pdfSha256",
+          "docxSha256"
+        ]
+      }
+    },
+    "ImportedQuoteCorrectionAction": {
+      "title": "ImportedQuoteCorrectionAction",
+      "oneOf": [
+        {
+          "title": "RejectImportedQuoteLocation",
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "reject"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "SelectImportedQuoteCandidate",
+          "type": "object",
+          "required": [
+            "type",
+            "snapshotId",
+            "candidateId"
+          ],
+          "properties": {
+            "type": {
+              "const": "select_candidate"
+            },
+            "snapshotId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "candidateId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "UndoImportedQuoteCorrection",
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "undo"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ImportedQuoteCorrectionRequest": {
+      "title": "ImportedQuoteCorrectionRequest",
+      "type": "object",
+      "required": [
+        "projectId",
+        "revisionId",
+        "sessionId",
+        "issueId",
+        "quoteIndex",
+        "requestId",
+        "expectedVersion",
+        "action"
+      ],
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "issueId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "quoteIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requestId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action": {
+          "$ref": "#/$defs/ImportedQuoteCorrectionAction"
+        }
+      },
+      "additionalProperties": false,
+      "description": "No client coordinates or actor/time fields. Same project requestId and identical payload replay the committed result; a different payload conflicts. Version is compared atomically after idempotency lookup."
+    },
+    "ImportedQuoteCandidateSnapshot": {
+      "title": "ImportedQuoteCandidateSnapshot",
+      "oneOf": [
+        {
+          "title": "ReadyImportedQuoteCandidates",
+          "type": "object",
+          "required": [
+            "target",
+            "availability",
+            "snapshotId",
+            "pdfSha256",
+            "quoteFingerprint",
+            "algorithm",
+            "createdAt",
+            "truncated",
+            "candidates"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/ImportedQuoteRef"
+            },
+            "availability": {
+              "const": "ready"
+            },
+            "snapshotId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "pdfSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "quoteFingerprint": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "algorithm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "createdAt": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/$defs/ImportedQuoteCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "ReadyImportedQuoteDocxCandidates",
+          "type": "object",
+          "required": [
+            "target",
+            "availability",
+            "snapshotId",
+            "docxSha256",
+            "quoteFingerprint",
+            "algorithm",
+            "createdAt",
+            "truncated",
+            "total",
+            "candidates"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/ImportedQuoteRef"
+            },
+            "availability": {
+              "const": "ready"
+            },
+            "snapshotId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "docxSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "quoteFingerprint": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "algorithm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "createdAt": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "totalAtLeast": {
+              "const": true
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "$ref": "#/$defs/ImportedQuoteDocxCandidate"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "description": "0.5.38 (Word in wordMode docx): every occurrence of the quote on the import revision's readDocxText (same normalisation as the unique-only locator, never across a paragraph, never in a moved paragraph), in document order, at most 20. total is the true count; counting stops at 1000 and then totalAtLeast is true (Zoe). truncated iff total > candidates.length. Keyed by the .docx SHA-256."
+        },
+        {
+          "title": "UnneededImportedQuoteCandidates",
+          "type": "object",
+          "required": [
+            "target",
+            "availability",
+            "truncated",
+            "candidates"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/ImportedQuoteRef"
+            },
+            "availability": {
+              "const": "not_needed"
+            },
+            "truncated": {
+              "const": false
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 0,
+              "items": {
+                "$ref": "#/$defs/ImportedQuoteCandidate"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Only original automatic ambiguous or fuzzy anchors are eligible. On-demand successful snapshots are persistent; failure does not mutate anchors. Up to five unique matches ordered by descending score then ascending raw source offset. not_needed does not open the PDF or create a snapshot. 0.5.38: Word in wordMode docx uses ReadyImportedQuoteDocxCandidates; there only an original unlocated anchor with unlocated_reason ambiguous is eligible, and nothing reads a PDF."
+    },
+    "ImportedQuoteCorrection": {
+      "title": "ImportedQuoteCorrection",
+      "type": "object",
+      "required": [
+        "correctionId",
+        "target",
+        "requestId",
+        "version",
+        "action",
+        "createdAt",
+        "actor",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "correctionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "target": {
+          "$ref": "#/$defs/ImportedQuoteRef"
+        },
+        "requestId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "$ref": "#/$defs/ImportedQuoteCorrectionAction"
+        },
+        "createdAt": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "actor": {
+          "const": "local_user"
+        },
+        "before": {
+          "$ref": "#/$defs/ImportedQuoteLocationState"
+        },
+        "after": {
+          "$ref": "#/$defs/ImportedQuoteLocationState"
+        },
+        "undoneCorrectionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Append-only audit. Undo points to the latest still-active reject/select for this quote, restores its before state and is never itself put on the undo stack. No redo. Identity, lineage, PDF hash and optimistic concurrency must also be checked in the storage transaction.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "undo"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "undoneCorrectionId"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "undoneCorrectionId"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ImportedQuoteCandidateDisplay": {
+      "title": "ImportedQuoteCandidateDisplay",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "text",
+        "ranges",
+        "truncatedBefore",
+        "truncatedAfter"
+      ],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ranges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ImportedQuoteTextRange"
+          }
+        },
+        "truncatedBefore": {
+          "type": "boolean"
+        },
+        "truncatedAfter": {
+          "type": "boolean"
+        }
+      },
+      "description": "Optional display evidence from the same fixed PDF raw text layer. page is the first matched PDF file page (1-based); section is absent when uncertain. text contains original context, approximately 60 Unicode characters before and after, extended to Latin word boundaries; no synthetic ellipses. ranges are ordered nonempty UTF-16 half-open offsets relative to text, excluding skipped line numbers/furniture and unmatched gaps. Flags indicate omitted context within the manuscript body. Old snapshots without display remain valid."
+    },
+    "ImportedQuoteDocxCandidateAnchor": {
+      "title": "ImportedQuoteDocxCandidateAnchor",
+      "description": "0.5.38 (Word in wordMode docx): one occurrence of the quote on the import revision's readDocxText, computed by the service: exact, a char-precision docx source inside one paragraph that is not a moved paragraph, matched_text = that range's text, no pdf, no page.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImportedQuoteAnchor"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "score",
+            "matched_text",
+            "source"
+          ],
+          "properties": {
+            "status": {
+              "const": "exact"
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "matched_text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "object",
+              "required": [
+                "kind",
+                "precision"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "docx"
+                },
+                "precision": {
+                  "const": "char"
+                }
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "pdf"
+                ]
+              },
+              {
+                "required": [
+                  "unlocated_reason"
+                ]
+              },
+              {
+                "required": [
+                  "ambiguous"
+                ]
+              },
+              {
+                "required": [
+                  "source_method"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "ImportedQuoteDocxCandidateDisplay": {
+      "title": "ImportedQuoteDocxCandidateDisplay",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "ranges",
+        "truncatedBefore",
+        "truncatedAfter"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ranges": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/ImportedQuoteTextRange"
+          }
+        },
+        "truncatedBefore": {
+          "type": "boolean"
+        },
+        "truncatedAfter": {
+          "type": "boolean"
+        }
+      },
+      "description": "0.5.38: the paragraph's own text around the match, about 20 code points either side (Max), and the match as one UTF-16 range relative to text. No page and no section: the interface labels the place from the paragraph index (marks.ts). Shown as text only."
+    },
+    "ImportedQuoteDocxCandidateMatch": {
+      "title": "ImportedQuoteDocxCandidateMatch",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchor",
+        "textRanges",
+        "display"
+      ],
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/ImportedQuoteDocxCandidateAnchor"
+        },
+        "textRanges": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/ImportedQuoteTextRange"
+          },
+          "description": "The match in that paragraph's readDocxText text (UTF-16), equal to the anchor source range."
+        },
+        "display": {
+          "$ref": "#/$defs/ImportedQuoteDocxCandidateDisplay"
+        }
+      },
+      "description": "0.5.38: an actual occurrence on the docx, never invented."
+    },
+    "ImportedQuoteDocxCandidate": {
+      "title": "ImportedQuoteDocxCandidate",
+      "type": "object",
+      "required": [
+        "id",
+        "match"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "match": {
+          "$ref": "#/$defs/ImportedQuoteDocxCandidateMatch"
+        }
+      }
+    }
+  },
+  "not": {
+    "required": [
+      "pdfSha256",
+      "docxSha256"
+    ]
+  }
+}

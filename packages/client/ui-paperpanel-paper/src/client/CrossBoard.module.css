@@ -1,0 +1,239 @@
+/* Cross review on the board (Max cross-review-v2 4): agreement tags, 「另见」, 各审稿人怎么说 and the AC's ruling. */
+
+.tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--dsw-radius-xs);
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 400;
+  text-decoration: none;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.tagAll {
+  background: var(--pp-success-surface);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.tagSplit {
+  background: var(--pp-warning-surface);
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.seeAlso {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.block {
+  margin-top: 16px;
+}
+
+.blockTitle {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.said {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saidRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.saidRow > :first-child {
+  margin-top: 2px;
+}
+
+.saidBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.saidHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.level {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.saidTitle {
+  color: var(--dsw-alias-label-primary);
+}
+
+.saidWhy {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.saidWhy.saidWhyShort {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.notRaised {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* (AC) 裁决：定为 P1 — a light card. */
+.ruling {
+  padding: 10px 12px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.rulingTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rulingText {
+  margin: 6px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 按审稿人看: a light bar over the board. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-selected-row);
+  font-size: 12.5px;
+}
+
+.bannerText {
+  flex: 1;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  line-height: 1.5;
+}
+
+.bannerBack {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fate {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.ownActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.outline {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* 看其他审稿人 ▾ (no merge to go back to). */
+.switchAnchor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.switchMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  padding: 4px;
+}
+
+.switchItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .switchItem:hover,
+  .bannerBack:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}

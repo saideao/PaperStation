@@ -1,0 +1,504 @@
+/* PaperPanel theme v3 for the dsh client — drop-in override.
+   Load AFTER design-platform.css and gradient-shadow-text.css
+   (add to STYLES in packages/client/ui-theme/src/client/styles.ts).
+   Values come from PaperPanel tokens v2 (docs/design/design-spec.md), extended for the agent UI.
+   Light is default; dark follows body[data-ds-dark-theme]. */
+
+html body {
+  /* ---- surfaces ---- */
+  --dsw-alias-bg-base: #F7F7F5;                 /* main / app */
+  --dsw-alias-bg-layer-1: #FFFFFF;              /* panels, cards */
+  --dsw-alias-bg-layer-2: #FFFFFF;
+  --dsw-alias-bg-layer-3: #FFFFFF;
+  --dsw-alias-bg-overlay: #FFFFFF;              /* popovers, menus */
+  --dsw-alias-bg-module-platform: #F1F1EE;
+  --dsw-alias-bg-multi-select: #EEF0FC;
+  --dsw-alias-bg-skeleton: #EFEFEC;
+  --dsw-alias-bg-mask-1: rgba(20, 20, 25, .14);
+  --dsw-alias-bg-mask-2: rgba(20, 20, 25, .08);
+  --dsw-alias-bg-mask-3: rgba(20, 20, 25, .36);
+  --dsw-alias-bg-document-preview: #E9E9E6;     /* paper canvas */
+  --dsw-alias-bg-document-selection: rgba(79, 91, 213, .22);
+  --dsw-alias-card-fill: #FFFFFF;
+  --dsw-alias-card-fill-hover: #FAFAF8;
+  --dsw-alias-card-tile-fill: #FFFFFF;
+  --dsw-specific-sidebar-fill: #F2F2EF;
+  --dsw-specific-sidebar-tint: #F2F2EF;
+  --dsw-specific-menu: #FFFFFF;                 /* opaque, no blur */
+  --dsw-menu-surface-fill: #FFFFFF;             /* the menu material itself: opaque (dsh is 70% alpha) */
+  --dsw-specific-input-major: #FFFFFF;          /* composer */
+  --dsw-specific-bubble: #EFEFEC;               /* user message: warm grey, not blue */
+
+  /* ---- text ---- */
+  --dsw-alias-label-primary: #18181B;
+  --dsw-alias-label-primary-dimmed: #27272A;
+  --dsw-alias-label-secondary: #63636B;
+  --dsw-alias-label-tertiary: #8A8A90;
+  --dsw-alias-label-caption: #A1A1AA;
+  --dsw-alias-label-dimmed: #D4D4D8;
+  --dsw-alias-label-on-color: #FFFFFF;
+  --dsw-alias-label-primary-foreground: #FFFFFF;  /* text on the ink button */
+  --dsw-alias-label-primary-bluish: #3540B0;
+  --dsw-alias-label-shimmer: rgba(24, 24, 27, .28);
+  --dsw-alias-menu-icon: #3F3F46;
+
+  /* ---- borders: warm solids instead of alpha black ---- */
+  --dsw-alias-border-l1: #EFEEEA;
+  --dsw-alias-border-l2: #E7E6E2;
+  --dsw-alias-border-l2-darkmode-thin: #E7E6E2;
+  --dsw-alias-border-l3: #E7E6E2;
+  --dsw-alias-border-l4: #D6D5D0;
+  --dsw-alias-border-selected: #4F5BD5;
+
+  /* ---- brand & actions ---- */
+  --dsw-alias-brand-primary: #4F5BD5;           /* indigo: selection, focus, links */
+  --dsw-alias-brand-text: #18181B;
+  --dsw-alias-brand-primary-invert: #FFFFFF;
+  --dsw-alias-button-primary-fill: #18181B;     /* ink: send / one primary per screen */
+  --dsw-alias-button-primary-hover: #3F3F46;
+  --dsw-alias-button-primary-dimmed: #E4E4E7;
+  --dsw-alias-button-info-fill: #4F5BD5;
+  --dsw-alias-button-info-hover: #6470E6;
+  --dsw-alias-button-elevated-fill: #FFFFFF;
+  --dsw-alias-button-floating-fill: #FFFFFF;
+  --dsw-alias-button-floating-hover: #F4F4F1;
+  --dsw-alias-button-ghost-active-fill: #EEF0FC;
+  --dsw-alias-button-ghost-active-hover: #E4E7FA;
+  --dsw-alias-button-ghost-active-border: #4F5BD5;
+  --dsw-alias-link: #4F5BD5;
+  --dsw-alias-state-business-primary: #4F5BD5;
+  --dsw-focus-ring-color: #4F5BD5;
+  --dsw-alias-interactive-bg-hover: rgba(24, 24, 27, .045);
+  --dsw-alias-interactive-bg-active: rgba(24, 24, 27, .08);
+  --dsw-alias-interactive-bg-hover-solid: #F1F1EE;
+  --dsw-alias-interactive-bg-hover-accent: rgba(79, 91, 213, .12);
+  --pp-selected-row: #EEF0FC;
+  /* Neutral grey dividers and outlines are 1px in PaperPanel (Max): the palette layers by lines, not shadows. */
+  --pp-line-width: 1px;
+  /* The turn-status tier (Max, Cindy fe2cb048, #底座:#58): grey rows that report on a turn rather than speak in it —
+     「已完成 · 用时」, the manuscript copy released notice, the waiting line, a model-switch divider, a tool's duration.
+     One size and one colour wherever the agent transcript shows (Code Agent page and the paper sidebar). */
+  --pp-status-line-font: var(--dsw-font-xs-13);
+  --pp-status-line-color: var(--dsw-alias-label-tertiary);
+  /* The space under what docks at the bottom of an agent conversation — the composer or the card that takes its place —
+     on the Code Agent page and in the paper sidebar alike (Max 1591332d, #底座:#55). */
+  --pp-dock-inset-bottom: 16px;
+  /* A quoted sentence of the paper on the board (layout-plan.html 2, --hl-s). */
+  --pp-quote-fill: rgba(255, 196, 0, .28);
+  /* Reading view (Max, paper page values): the paper stays white in both themes; highlights keep their colours. */
+  --pp-paper-fill: #FFFFFF;
+  --pp-mark-fill: rgba(255, 196, 0, .32);
+  --pp-mark-selected-fill: rgba(79, 91, 213, .14);
+  --pp-mark-selected-stroke: #4F5BD5;
+  /* Highlights by severity (owner point 7, Max restore-v1 2b); --pp-mark-fill stays for comments without a level. */
+  --pp-mark-p0: rgba(229, 72, 77, .20);
+  --pp-mark-p1: rgba(232, 163, 61, .28);
+  --pp-mark-p2: rgba(161, 161, 170, .30);
+  --pp-mark-note: rgba(59, 130, 246, .20);
+  --pp-dot-p0: #E5484D;
+  --pp-dot-p1: #E8A33D;
+  --pp-dot-p2: #A1A1AA;
+  --pp-dot-note: #3B82F6;
+  /* Cross review (Max ab9c7ba2): one fixed colour per reviewer, kept everywhere; AC is ink with white text. Red and
+     amber are left out so they never read as P0 / P1. */
+  --pp-reviewer-1: #0D9488;
+  --pp-reviewer-2: #7C3AED;
+  --pp-reviewer-3: #0284C7;
+  --pp-reviewer-4: #C026D3;
+  --pp-reviewer-ac: #18181B;
+  --pp-reviewer-ac-text: #FFFFFF;
+  --pp-reviewer-text: #FFFFFF;
+  /* 导入意见, the lead reviewer's verdicts (Max import-reviews 5.5): agree green, partly teal, disagree grey (never red,
+     it is not an error), your call the soft indigo of 「需要作者提供」. */
+  --pp-verdict-agree: #16A34A;
+  --pp-verdict-partial: #0D9488;
+  --pp-verdict-disagree: #71717A;
+  --pp-verdict-author: #6366F1;
+  --pp-reading-canvas: var(--dsw-specific-sidebar-fill);
+  /* Text and marks drawn on a coloured fill (the done step's check, the 充值 button). */
+  --pp-on-fill: #FFFFFF;
+  /* A comment that just arrived in the review progress: a light green tint that fades (Max, layout-plan.html 6). */
+  --pp-fresh-fill: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+
+  /* ---- status ---- */
+  --dsw-alias-state-success-primary: #1F7A4D;
+  --dsw-alias-state-warn-primary: #B4610E;
+  --dsw-alias-state-error-primary: #C4262B;
+  --dsw-alias-state-done-primary: #4F5BD5;
+  --dsw-alias-interactive-bg-hover-danger: rgba(196, 38, 43, .06);
+  --pp-highlight: #FFC400;                      /* the yellow from the mark */
+  --pp-highlight-soft: rgba(255, 196, 0, .28);
+  --pp-warning-surface: #FDF3E1;
+  --pp-success-surface: #EAF6EF;
+  --pp-danger-surface: #FDEEEE;
+  /* A destructive confirm button (清空/删除) and the text on it: one red, not each dialog's own (#底座:#58). */
+  --pp-danger-fill: #D92D20;
+  --pp-on-danger: #FFFFFF;
+  /* Small neutral chips: the 「AI 生成」 tag, inline commands, origin and agent labels (#底座:#58). */
+  --pp-chip-fill: #EFEFEC;
+  /* Shared Chat rhythm, including the read-only transcript for stored old conversations. */
+  --pp-chat-message-gap: 18px;
+  --pp-chat-turn-header-gap: 16px;
+  --pp-chat-turn-tail-gap: 44px;
+  /* Find-in-page hits (licences page search): every match, and the current one. */
+  --pp-find-hit: #FDF3C4;
+  --pp-find-current: #F7DC6F;
+
+  /* ---- markdown / citation ---- */
+  --dsw-alias-markdown-citation: rgba(255, 196, 0, .22);
+  --dsw-alias-markdown-code-block-banner: #F7F7F5;
+
+  /* ---- toast / tooltip / hovercard: ink ---- */
+  --dsw-alias-hovercard-bg: #18181B;
+  --dsw-alias-hovercard-label-primary: #FFFFFF;
+  --dsw-alias-hovercard-label-secondary: #D4D4D8;
+  --dsw-alias-hovercard-label-tertiary: #A1A1AA;
+  --dsw-alias-toast-bg: #18181B;
+  --dsw-alias-toast-label: #FFFFFF;
+  --dsw-alias-toast-action: #A3ABF8;
+  --dsw-alias-tooltip-bg: #18181B;
+  --dsw-alias-tooltip-label: #FFFFFF;
+  /* One tooltip everywhere (Max e4fccbb0 / e0ba6d58, #底座:#58): look unchanged, behaviour unified. 400ms before the first
+     bubble, then 500ms in which the next control's bubble shows at once (sweeping a toolbar never stalls on each button);
+     6px from the anchor on every side; 280px wide at most, longer text wraps. */
+  --dsw-tooltip-delay: 400ms;
+  --dsw-tooltip-skip-delay: 500ms;
+  --dsw-tooltip-gap: 6px;
+  --dsw-tooltip-side-gap: 6px;
+  --dsw-tooltip-max-width: 280px;
+
+  /* ---- type ---- */
+  --dsw-font-family-brand: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", system-ui, sans-serif; /* Montserrat out */
+  /* Community edition (owner via Cindy 7cb15b2b, Max aadb5a11): no Songti anywhere — what was the serif face is the
+     theme's sans-serif now; the name stays so every heading that used it follows. */
+  --pp-font-serif: var(--dsw-font-family);
+  --dsh-font-family-code-default: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ---- shape: smaller radii, plain corners ---- */
+  --dsw-radius-xs: 6px;
+  --dsw-radius-sm: 8px;
+  --dsw-radius-md: 10px;
+  --dsw-radius-lg: 14px;
+  --dsw-radius-xl: 14px;
+  --dsw-radius-panel: 14px;                     /* cards, dialogs, composer: 14 (visual system v1 §4) */
+
+  /* ---- elevation: border first, shadow only for floating ---- */
+  --dsw-elevation-stroke-color: #E7E6E2;
+  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, .06);
+  --dsw-shadow-lv2: 0 12px 32px rgba(0, 0, 0, .12);
+  --dsw-shadow-lv3: 0 30px 80px rgba(0, 0, 0, .25);
+
+  /* ---- motion ---- */
+  --dsw-menu-backdrop-filter: none;             /* opaque menus, no blur */
+  --pp-motion: 120ms;
+  --ds-ease-in-out: cubic-bezier(.2, 0, 0, 1);
+}
+
+html body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: #111113;
+  --dsw-alias-bg-layer-1: #18181B;
+  --dsw-alias-bg-layer-2: #18181B;
+  --dsw-alias-bg-layer-3: #1C1C20;
+  --dsw-alias-bg-overlay: #1C1C20;
+  --dsw-alias-bg-module-platform: #1F1F23;
+  --dsw-alias-bg-multi-select: #1C1D30;
+  --dsw-alias-bg-skeleton: #232327;
+  --dsw-alias-bg-mask-1: rgba(0, 0, 0, .5);
+  --dsw-alias-bg-mask-2: rgba(0, 0, 0, .3);
+  --dsw-alias-bg-mask-3: rgba(0, 0, 0, .7);
+  --dsw-alias-bg-document-preview: #0C0C0E;
+  --dsw-alias-bg-document-selection: rgba(139, 149, 245, .28);
+  --dsw-alias-card-fill: #18181B;
+  --dsw-alias-card-fill-hover: #1E1E22;
+  --dsw-alias-card-tile-fill: #18181B;
+  --dsw-specific-sidebar-fill: #151517;
+  --dsw-specific-sidebar-tint: #151517;
+  --dsw-specific-menu: #1C1C20;
+  --dsw-menu-surface-fill: #1C1C20;
+  --dsw-specific-input-major: #18181B;
+  --dsw-specific-bubble: #232327;
+
+  --dsw-alias-label-primary: #F4F4F5;
+  --dsw-alias-label-primary-dimmed: #E4E4E7;
+  --dsw-alias-label-secondary: #A1A1AA;
+  --dsw-alias-label-tertiary: #85858D;
+  --dsw-alias-label-caption: #71717A;
+  --dsw-alias-label-dimmed: #3F3F46;
+  --dsw-alias-label-on-color: #0E1030;
+  --dsw-alias-label-primary-foreground: #18181B;  /* ink inverts: dark text on the paper button */
+  --dsw-alias-label-primary-bluish: #B4BBFA;
+  --dsw-alias-label-shimmer: rgba(244, 244, 245, .3);
+  --dsw-alias-menu-icon: #D4D4D8;
+
+  /* Hover cards (the sidebar's paper card) use the floating-surface colours, as the version menu does, not dsh's inverted
+     light card (Max 5fba38a0). */
+  --dsw-alias-hovercard-bg: #1C1C20;
+  --dsw-alias-hovercard-label-primary: #F4F4F5;
+  --dsw-alias-hovercard-label-secondary: #A1A1AA;
+  --dsw-alias-hovercard-label-tertiary: #85858D;
+
+  --dsw-alias-border-l1: #202024;
+  --dsw-alias-border-l2: #27272A;
+  --dsw-alias-border-l2-darkmode-thin: #27272A;
+  --dsw-alias-border-l3: #27272A;
+  --dsw-alias-border-l4: #3A3A40;
+  --dsw-alias-border-selected: #8B95F5;
+
+  --dsw-alias-brand-primary: #8B95F5;
+  --dsw-alias-brand-text: #F4F4F5;
+  --dsw-alias-brand-primary-invert: #0E1030;
+  --dsw-alias-button-primary-fill: #F4F4F5;     /* ink inverts to paper */
+  --dsw-alias-button-primary-hover: #D4D4D8;
+  --dsw-alias-button-primary-dimmed: #2C2C31;
+  --dsw-alias-button-info-fill: #8B95F5;
+  --dsw-alias-button-info-hover: #A3ABF8;
+  --dsw-alias-button-elevated-fill: #232327;
+  --dsw-alias-button-floating-fill: #232327;
+  --dsw-alias-button-floating-hover: #2C2C31;
+  --dsw-alias-button-ghost-active-fill: #1C1D30;
+  --dsw-alias-button-ghost-active-hover: #24264A;
+  --dsw-alias-button-ghost-active-border: #8B95F5;
+  --dsw-alias-link: #8B95F5;
+  --dsw-alias-state-business-primary: #8B95F5;
+  --dsw-focus-ring-color: #8B95F5;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, .05);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, .09);
+  --dsw-alias-interactive-bg-hover-solid: #232327;
+  --dsw-alias-interactive-bg-hover-accent: rgba(139, 149, 245, .16);
+  --pp-selected-row: #23263F;
+  --pp-quote-fill: rgba(255, 196, 0, .22);
+  --pp-reading-canvas: #0C0C0E;
+  --pp-fresh-fill: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+  --pp-mark-p0: rgba(229, 72, 77, .32);
+  --pp-mark-p1: rgba(232, 163, 61, .34);
+  --pp-mark-p2: rgba(161, 161, 170, .30);
+  --pp-mark-note: rgba(59, 130, 246, .30);
+  --pp-reviewer-1: #2DD4BF;
+  --pp-reviewer-2: #A78BFA;
+  --pp-reviewer-3: #38BDF8;
+  --pp-reviewer-4: #E879F9;
+  --pp-reviewer-ac: #F4F4F5;
+  --pp-reviewer-ac-text: #0B0B0D;
+  --pp-reviewer-text: #0B0B0D;
+  --pp-verdict-agree: #4ADE80;
+  --pp-verdict-partial: #2DD4BF;
+  --pp-verdict-disagree: #A1A1AA;
+  --pp-verdict-author: #A5B4FC;
+
+  --dsw-alias-state-success-primary: #6FD3A0;
+  --dsw-alias-state-warn-primary: #F2C46D;
+  --dsw-alias-state-error-primary: #FF8B8E;
+  --dsw-alias-state-done-primary: #8B95F5;
+  --dsw-alias-interactive-bg-hover-danger: rgba(255, 139, 142, .08);
+  --pp-highlight-soft: rgba(255, 196, 0, .22);
+  --pp-warning-surface: #33270F;
+  --pp-success-surface: #12291E;
+  --pp-danger-surface: #3A1A1C;
+  --pp-danger-fill: #F04438;
+  --pp-chip-fill: #222226;
+  --pp-find-hit: #4A3F12;
+  --pp-find-current: #7A6418;
+
+  --dsw-alias-markdown-citation: rgba(255, 196, 0, .18);
+  --dsw-alias-markdown-code-block-banner: #1C1C20;
+
+  --dsw-alias-hovercard-bg: #F4F4F5;
+  --dsw-alias-hovercard-label-primary: #18181B;
+  --dsw-alias-hovercard-label-secondary: #3F3F46;
+  --dsw-alias-hovercard-label-tertiary: #63636B;
+  --dsw-alias-toast-bg: #F4F4F5;
+  --dsw-alias-toast-label: #18181B;
+  --dsw-alias-toast-action: #4F5BD5;
+  --dsw-alias-tooltip-bg: #F4F4F5;
+  --dsw-alias-tooltip-label: #18181B;
+
+  --dsw-elevation-stroke-color: #27272A;
+  --dsw-shadow-lv1: 0 1px 2px rgba(0, 0, 0, .3);
+  --dsw-shadow-lv2: 0 12px 32px rgba(0, 0, 0, .5);
+  --dsw-shadow-lv3: 0 30px 80px rgba(0, 0, 0, .6);
+}
+
+/* Elevation is declared per element in gradient-shadow-text.css (body, body *) so a surface can rebind
+   --dsw-elevation-stroke-color; a value set only on body never reaches the descendants. Same here:
+   1px stroke in the surface's own stroke colour, then one soft shadow (floating layers only get a real one). */
+html body, html body * {
+  --dsw-elevation-stroke: 0 0 0 1px var(--dsw-elevation-stroke-color);
+  --dsw-elevation-soft: var(--dsw-elevation-stroke), 0 1px 2px rgba(0, 0, 0, .04);
+  --dsw-elevation-panel: var(--dsw-elevation-stroke), 0 1px 2px rgba(0, 0, 0, .05);
+  --dsw-elevation-prominent: var(--dsw-elevation-stroke), 0 12px 32px rgba(0, 0, 0, .12);
+}
+html body[data-ds-dark-theme], html body[data-ds-dark-theme] * {
+  --dsw-elevation-soft: var(--dsw-elevation-stroke), 0 1px 2px rgba(0, 0, 0, .3);
+  --dsw-elevation-panel: var(--dsw-elevation-stroke);
+  --dsw-elevation-prominent: var(--dsw-elevation-stroke), 0 12px 32px rgba(0, 0, 0, .5);
+}
+
+/* plain rounded corners instead of the global superellipse */
+:root { --dsw-corner-shape: round; }
+/* menus and pickers: solid fill (above), a 1px stroke one step stronger than dsh's l1, one shadow */
+html body [data-menu-material] { --dsw-elevation-stroke-color: #E7E6E2; }
+html body[data-ds-dark-theme] [data-menu-material] { --dsw-elevation-stroke-color: #2C2C31; }
+/* the chosen item of a picker: soft indigo fill, indigo text (the check mark stays) */
+html body [role="menuitemradio"][aria-checked="true"],
+html body [role="option"][aria-selected="true"] {
+  background-color: var(--pp-selected-row);
+  color: var(--dsw-alias-label-primary-bluish);
+}
+/* no frosted menus */
+html body [class*="menu"], html body [class*="Menu"], html body [class*="popover"], html body [class*="Popover"] {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* quotes and citations: the mark's yellow on the left ([class] > lifts this over the markdown module's own blockquote
+   rule); no serif face (community edition) */
+html body [class] > blockquote { border-left-color: var(--pp-highlight); color: var(--dsw-alias-label-primary); }
+@media (prefers-reduced-motion: reduce) { html body * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
+
+/* ===== Type scale: back to the original PaperPanel app (tighter, lighter than dsh) =====
+   UI 13.5/1.5 · reading 14/1.7 · caption 12 · headings 600, not bold 700.
+   dsh defaults were 14/24 body, 16-24px titles, 700 markdown headings ("胖"). */
+html body {
+  --pp-d: var(--dsh-content-font-delta, 0px);
+  --pp-table-size: calc(12.5px + var(--dsh-content-font-delta-secondary, 0px));
+  --pp-table-line-height: calc(19px + var(--dsh-content-font-delta-secondary, 0px));
+  /* chat / markdown */
+  --dsw-font-markdown-base-font-size: calc(13.5px + var(--pp-d));
+  --dsw-font-markdown-base-line-height: calc(22px + var(--pp-d));
+  --dsw-font-markdown-base: 400 calc(13.5px + var(--pp-d))/calc(22px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-base-strong-font-size: calc(13.5px + var(--pp-d));
+  --dsw-font-markdown-base-strong-line-height: calc(22px + var(--pp-d));
+  --dsw-font-markdown-base-strong: 600 calc(13.5px + var(--pp-d))/calc(22px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-base-italic-font-size: calc(13.5px + var(--pp-d));
+  --dsw-font-markdown-base-italic-line-height: calc(22px + var(--pp-d));
+  --dsw-font-markdown-base-strong-italic-font-size: calc(13.5px + var(--pp-d));
+  --dsw-font-markdown-base-strong-italic-line-height: calc(22px + var(--pp-d));
+  --dsw-font-markdown-h1-font-size: calc(18px + var(--pp-d));  --dsw-font-markdown-h1-line-height: calc(26px + var(--pp-d));  --dsw-font-markdown-h1-font-weight: 600;
+  --dsw-font-markdown-h1: 600 calc(18px + var(--pp-d))/calc(26px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-h2-font-size: calc(16px + var(--pp-d));  --dsw-font-markdown-h2-line-height: calc(24px + var(--pp-d));  --dsw-font-markdown-h2-font-weight: 600;
+  --dsw-font-markdown-h2: 600 calc(16px + var(--pp-d))/calc(24px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-h3-font-size: calc(14.5px + var(--pp-d)); --dsw-font-markdown-h3-line-height: calc(22px + var(--pp-d)); --dsw-font-markdown-h3-font-weight: 600;
+  --dsw-font-markdown-h3: 600 calc(14.5px + var(--pp-d))/calc(22px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-h4-font-size: calc(13.5px + var(--pp-d)); --dsw-font-markdown-h4-line-height: calc(22px + var(--pp-d)); --dsw-font-markdown-h4-font-weight: 600;
+  --dsw-font-markdown-h4: 600 calc(13.5px + var(--pp-d))/calc(22px + var(--pp-d)) var(--dsw-font-family);
+  --dsw-font-markdown-table-font-size: var(--pp-table-size); --dsw-font-markdown-table-line-height: var(--pp-table-line-height);
+  --dsw-font-markdown-table: 400 var(--pp-table-size)/var(--pp-table-line-height) var(--dsw-font-family);
+  --dsw-font-markdown-table-head-font-size: var(--pp-table-size); --dsw-font-markdown-table-head-line-height: var(--pp-table-line-height); --dsw-font-markdown-table-head-font-weight: 600;
+  --dsw-font-markdown-table-head: 600 var(--pp-table-size)/var(--pp-table-line-height) var(--dsw-font-family);
+  --dsw-font-markdown-small-font-size: 12px; --dsw-font-markdown-small-line-height: 18px;
+  --dsw-font-markdown-small: 400 12px/18px var(--dsw-font-family);
+  /* UI scale */
+  --dsw-font-xl-24-font-size: 20px; --dsw-font-xl-24-line-height: 28px;
+  --dsw-font-xl-24: 600 20px/28px var(--dsw-font-family);
+  --dsw-font-l-20-font-size: 17px; --dsw-font-l-20-line-height: 24px; --dsw-font-l-20-font-weight: 600;
+  --dsw-font-l-20: 600 17px/24px var(--dsw-font-family);
+  --dsw-font-m-18-font-size: 15px; --dsw-font-m-18-line-height: 22px;
+  --dsw-font-m-18: 500 15px/22px var(--dsw-font-family);
+  --dsw-font-base-16-font-size: 14px; --dsw-font-base-16-line-height: 21px;
+  --dsw-font-base-16: 400 14px/21px var(--dsw-font-family);
+  --dsw-font-base-strong-16-font-size: 14px; --dsw-font-base-strong-16-line-height: 21px;
+  --dsw-font-base-strong-16: 500 14px/21px var(--dsw-font-family);
+  --dsw-font-s-14-font-size: 13.5px; --dsw-font-s-14-line-height: 20px;
+  --dsw-font-s-14: 400 13.5px/20px var(--dsw-font-family);
+  --dsw-font-s-strong-14-font-size: 13.5px; --dsw-font-s-strong-14-line-height: 20px;
+  --dsw-font-s-strong-14: 500 13.5px/20px var(--dsw-font-family);
+  --dsw-font-xs-13-line-height: 19px;
+  --dsw-font-xs-13: 400 13px/19px var(--dsw-font-family);
+  --dsw-font-xs-strong-13-line-height: 19px;
+  --dsw-font-xs-strong-13: 500 13px/19px var(--dsw-font-family);
+  --dsw-font-xxs-12-line-height: 17px;
+  --dsw-font-xxs-12: 400 12px/17px var(--dsw-font-family);
+  --dsw-font-xxs-strong-12-line-height: 17px;
+  --dsw-font-xxs-strong-12: 500 12px/17px var(--dsw-font-family);
+}
+html body { -webkit-font-smoothing: antialiased; }
+
+/* Developer-only surfaces (data directory paperpanel.config.json "devMode": true marks html[data-pp-dev-mode]):
+   the composer's turn / step / speed / token / cache statistics. The context ring stays (under the card). */
+html:not([data-pp-dev-mode]) [data-composer-stat] { display: none !important; }
+
+/* Every checkbox square, ours (CheckboxInput) and upstream's native ones alike (#底座:#116; drawing from #101, Max
+   9aba8200 1, 054f36fc): drawn here, not by the system. 16px, 4px corners; empty is a 1px edge in ink at 30% (paper at
+   32% on the dark theme) on the base fill, and hover deepens it to 45%. Checked fills with the brand colour and draws a
+   10px tick (1.75 stroke, round caps) in the on-colour; mixed is the same fill with an 8px bar. Disabled fades to 0.4;
+   the focus ring shows for keyboard focus only. Position has no weight, so a control that places its own hidden input
+   keeps its placement; size and look outweigh a single upstream class (file search's 14px rule boxes). */
+:where(input[type='checkbox']) {
+  position: relative;
+}
+input[type='checkbox'] {
+  --pp-checkbox-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.75 5.25 4 7.5 8.25 2.75' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --pp-checkbox-bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 5h8' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+  --pp-checkbox-edge: light-dark(rgb(0 0 0 / 30%), rgb(255 255 255 / 32%));
+  --pp-checkbox-edge-hover: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 45%));
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--pp-checkbox-edge);
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-bg-base);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 100ms ease, background-color 100ms ease;
+}
+input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  background: var(--dsw-alias-label-on-color);
+  mask: var(--pp-checkbox-tick) center / 10px 10px no-repeat;
+  visibility: hidden;
+}
+input[type='checkbox']:indeterminate::before {
+  width: 8px;
+  mask: var(--pp-checkbox-bar) center / 8px 10px no-repeat;
+}
+input[type='checkbox']:checked,
+input[type='checkbox']:indeterminate {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary);
+}
+input[type='checkbox']:checked::before,
+input[type='checkbox']:indeterminate::before {
+  visibility: visible;
+}
+@media (hover: hover) {
+  input[type='checkbox']:not(:disabled, :checked, :indeterminate):hover,
+  label:hover > input[type='checkbox']:not(:disabled, :checked, :indeterminate) {
+    border-color: var(--pp-checkbox-edge-hover);
+  }
+}
+input[type='checkbox']:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+input[type='checkbox']:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type='checkbox'] { transition: none; }
+}
+/* Markdown task lists in answers (Max 787ec3b3): the box takes the bullet's place (the list's 18px gutter) with 8px
+   before the text and sits centred on the first line. It keeps full colour: the read-only box shows only by the default
+   cursor and no hover. Upstream renders it disabled with an 8px margin and a space after it; the leading space collapses
+   beside the absolutely placed box. */
+.contains-task-list > li.task-list-item {
+  position: relative;
+  list-style: none;
+  margin-left: -18px;
+  padding-left: 24px;
+}
+li.task-list-item > input[type='checkbox'],
+li.task-list-item > p:first-child > input[type='checkbox'] {
+  position: absolute;
+  top: calc((var(--dsw-font-markdown-base-line-height) - 16px) / 2);
+  left: 0;
+  margin: 0;
+}
+li.task-list-item > input[type='checkbox']:disabled,
+li.task-list-item > p:first-child > input[type='checkbox']:disabled {
+  opacity: 1;
+}

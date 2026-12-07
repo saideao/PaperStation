@@ -1,0 +1,202 @@
+/* Reading view pages (Max, paper page values): white paper with 2px corners and a light shadow, 16px apart, on the
+   sidebar-tone canvas. The paper stays white in dark mode, so highlight colours do not change. */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  /* Centred while the pages fit; wider pages start at the left edge so they can be scrolled to. */
+  align-items: safe center;
+  gap: 16px;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 24px 32px 64px;
+}
+
+/* 「第 2 / 20 页」 under each page, the old app's grey line (Max restore-v1 2a). */
+.caption {
+  align-self: safe center;
+  margin: -8px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+/* Sized by the zoom (inline width and height). */
+.page {
+  position: relative;
+  flex: none;
+  border-radius: 2px;
+  background: var(--pp-paper-fill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+}
+
+/* Drawn at the zoom it was asked for; stretched meanwhile while a new zoom settles. */
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Highlights let the pointer through to the text: a drag selects words; a click is matched to them by position. */
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A review comment's sentence: the mark's yellow. */
+.mark {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--pp-mark-fill);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* By severity (owner point 7, Max restore-v1 2b): P0 red, P1 amber, P2 grey. */
+.mark[data-level="P0"] { background: var(--pp-mark-p0); }
+.mark[data-level="P1"] { background: var(--pp-mark-p1); }
+.mark[data-level="P2"] { background: var(--pp-mark-p2); }
+
+/* Already revised as the comment suggested (Max 23494ede): no fill, a green dashed underline, and the mark takes the
+   pointer so its 「已按这条意见改过 · 第 N 版」 shows on hover. */
+.mark[data-applied] {
+  background: transparent;
+  border-bottom: 1.5px dashed var(--dsw-alias-state-success-primary);
+  border-radius: 0;
+  mix-blend-mode: normal;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* A passage the assistant quoted (a click on its place label): outlined in indigo for a moment, then fading out. */
+.mark[data-level="cite"],
+.mark[data-level="cite-out"] {
+  background: color-mix(in srgb, var(--pp-mark-selected-stroke) 12%, transparent);
+  box-shadow: 0 0 0 2px var(--pp-mark-selected-stroke);
+  mix-blend-mode: normal;
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+
+.mark[data-level="cite-out"] { opacity: 0; }
+
+/* 导入意见 (Max import-reviews 5.7): a card's passages in the colour of the first reviewer who raised it. */
+.mark[data-level="imp-r1"] { background: color-mix(in srgb, var(--pp-reviewer-1) 28%, transparent); }
+.mark[data-level="imp-r2"] { background: color-mix(in srgb, var(--pp-reviewer-2) 28%, transparent); }
+.mark[data-level="imp-r3"] { background: color-mix(in srgb, var(--pp-reviewer-3) 28%, transparent); }
+.mark[data-level="imp-r4"] { background: color-mix(in srgb, var(--pp-reviewer-4) 28%, transparent); }
+.mark[data-level="imp-ink"] { background: color-mix(in srgb, var(--dsw-alias-label-secondary) 22%, transparent); }
+
+/* The selected comment keeps its colour and gets a 2px indigo outline. */
+.markSelected {
+  box-shadow: 0 0 0 2px var(--pp-mark-selected-stroke);
+  mix-blend-mode: normal;
+}
+
+.mark:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: 1px;
+}
+
+/* The source line clicked in the source pane: outlined in indigo, no fill (Max, editors.html 2). */
+/* An unsaved change on the draft preview (Max accept-save-v1 7): the draft's light accent with an underline. */
+.draftMark {
+  position: absolute;
+  border-bottom: 1.5px solid var(--dsw-alias-link);
+  background: color-mix(in srgb, var(--dsw-alias-link) 14%, transparent);
+  pointer-events: none;
+}
+
+.outline {
+  position: absolute;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--pp-mark-selected-stroke);
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+
+/* It only points for a moment (owner point 7 / Max 297b8db0): a click elsewhere, Esc, the caret leaving its line,
+   scrolling it out of view or 4 s fade it out. */
+.column[data-outlines-fading] .outline {
+  opacity: 0;
+}
+
+/* PDF.js's text layer (pdf_viewer.css essentials): transparent words over the canvas, sized from the page's
+   --total-scale-factor, so they can be selected and copied. */
+.text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: transparent;
+  cursor: text;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.text span,
+.text br {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.text > :not(:global(.markedContent)),
+.text :global(.markedContent) span:not(:global(.markedContent)) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.text :global(.markedContent) {
+  display: contents;
+}
+
+.text span[role="img"] {
+  user-select: none;
+  cursor: default;
+}
+
+/* The selection in the light indigo of the selected comment, not the system blue (Max). */
+.text ::selection {
+  background: var(--pp-mark-selected-fill);
+  color: transparent;
+}
+
+.text br::selection {
+  background: transparent;
+}
+
+.text :global(.endOfContent) {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  display: block;
+  cursor: default;
+  user-select: none;
+}
+
+.text:global(.selecting) :global(.endOfContent) {
+  top: 0;
+}

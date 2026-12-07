@@ -1,0 +1,64 @@
+/* PaperStation page switch (Max af551e35): 28px frame, radius 8, the sidebar's hover fill; 32×24 segments with
+   16px icons; the selected one sits on the panel fill with a faint shadow. */
+.frame {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 28px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.caption {
+  -webkit-app-region: no-drag;
+}
+
+/* Anchor Windows tooltips to the full caption control height. */
+.captionAnchor {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  transition: background-color var(--pp-motion, 120ms) var(--ds-ease-in-out), color var(--pp-motion, 120ms) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  .segment:not(.selected):hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.segment:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.selected {
+  background: var(--dsw-alias-card-fill);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 0 0 0.5px rgb(0 0 0 / 4%);
+}
+
+/* Dark (Max 91e78ea0 #1): the selected segment lifts one panel level above the frame with a faint white ring, so
+   the choice reads; the other keeps the secondary icon colour. */
+:global(body[data-ds-dark-theme]) .selected {
+  background: var(--dsw-alias-bg-layer-3);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 8%);
+}

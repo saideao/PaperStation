@@ -1,0 +1,10 @@
+{
+  "id": "r1",
+  "parent_id": "r0",
+  "branch": "main",
+  "patch_ids": ["p_01"],
+  "message": "R01: narrow the claim in the abstract",
+  "rendered": { "pdf": ".paperpanel/build/r1/main.pdf", "synctex": ".paperpanel/build/r1/main.synctex.gz" },
+  "created_by": { "kind": "user", "id": "local-user" },
+  "created_at": "2026-11-13T20:35:01Z"
+}

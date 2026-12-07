@@ -1,0 +1,2 @@
+declare const data: {"_comment":string;"tokensPerChar":{"min":number;"max":number;"basis":string};"overheadInputTokens":{"claude-cli":{"tokens":number;"basis":string};"codex-cli":{"tokens":number;"basis":string};"default":{"tokens":number;"basis":string}};"presetTokens":{"tokens":number;"basis":string};"outputTokens":{"review":{"min":number;"max":number;"typical":number;"basis":string}};"repair":{"maxExtraCalls":number;"basis":string}};
+export default data;

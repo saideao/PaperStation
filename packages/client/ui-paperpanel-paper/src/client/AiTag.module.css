@@ -1,0 +1,14 @@
+/* PaperStation (Max brand/ai-label 1): 11px, 18px high, 6px sides, 4px corners; quiet grey in both themes. */
+.tag {
+  display: inline-block;
+  height: 18px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--pp-chip-fill);
+  color: var(--dsw-alias-label-secondary);
+  font: 400 11px / 18px var(--dsw-font-family, system-ui);
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none;
+}

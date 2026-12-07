@@ -1,0 +1,200 @@
+/* The reading toolbar (Max restore-v1 2a): 40px over the pages, page number, legend, zoom. */
+
+.bar {
+  /* Narrow widths fold the bar (Max 4060248e: source, pages and the right panel all open); whatever still does not fit
+     is cut off here rather than drawn over the right panel. Clipped across only, so the zoom menu still opens below. */
+  container-type: inline-size;
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+  font-size: 12px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .icon:hover:not(:disabled),
+  .key:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.pageInput {
+  width: 40px;
+  height: 24px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* A kind switched off reads faded. */
+.keyOff {
+  opacity: 0.4;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.dotP0 { background: var(--pp-dot-p0); }
+.dotP1 { background: var(--pp-dot-p1); }
+.dotP2 { background: var(--pp-dot-p2); }
+.dotnote { background: var(--pp-dot-note); }
+
+.spacer {
+  flex: 1;
+}
+
+/* 按审稿人看: the reviewer whose comments are highlighted, left of the legend. */
+.reviewer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  padding: 2px 4px 2px 3px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+}
+
+.reviewerClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.pager,
+.legend,
+.reviewer {
+  flex: none;
+}
+
+.pageText,
+.legendToggle {
+  display: none;
+}
+
+.pageText {
+  min-width: 36px;
+  color: var(--dsw-alias-label-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.legendToggle {
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Under 560px: the legend keeps its dots (names on hover), the page reads 「1 / 6」, 适合宽度 is an icon (ZoomBar). */
+@container (max-width: 560px) {
+  .bar { gap: 8px; }
+  .pageInput,
+  .total { display: none; }
+  .pageText { display: inline; }
+  .keyText { display: none; }
+  .key { padding: 0 6px; }
+}
+
+/* Under 400px: the legend folds into 「图例」, its entries open below it. */
+@container (max-width: 400px) {
+  .legendToggle { display: inline-flex; }
+  .legend { display: none; }
+  .legend[data-open] {
+    position: absolute;
+    top: 100%;
+    left: 8px;
+    z-index: 5;
+    display: flex;
+    padding: 4px;
+    border-radius: var(--dsw-radius-sm);
+    background: var(--dsw-alias-bg-layer-1);
+    box-shadow: var(--dsw-elevation-soft);
+  }
+  .legend[data-open] .keyText { display: inline; }
+}

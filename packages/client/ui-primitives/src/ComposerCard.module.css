@@ -1,0 +1,159 @@
+/* PaperStation: the Chat page's one-line message card (ui-conversation InputBar.module.css `.card` with `.compact` and
+   the PaperStation send button), for composers outside ui-conversation (Max #底座:#52 1d1d3f0a). Keep the two in step:
+   the values here are InputBar's. */
+.card {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width, 712px);
+  padding: 0 8px;
+  border: 0;
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-specific-input-major);
+  box-shadow: var(--dsw-elevation-soft);
+  transition: box-shadow var(--pp-motion, 120ms) var(--ds-ease-in-out);
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+/* Focus: the indigo stroke plus a 3px soft indigo ring. */
+.card:focus-within {
+  box-shadow: 0 0 0 1px var(--dsw-focus-ring-color), 0 0 0 4px color-mix(in srgb, var(--dsw-focus-ring-color) 18%, transparent);
+}
+
+/* Claude plan mode: the blue outline, focused or not (the native Agents' existing plan outline, Max v1.1 section 5). */
+.card[data-outline='plan'] {
+  box-shadow: 0 0 0 1px var(--dsw-alias-brand-primary, #4f5bd5), 0 0 0 4px color-mix(in srgb, var(--dsw-alias-brand-primary, #4f5bd5) 14%, transparent);
+}
+
+@media (pointer: coarse) {
+  .card {
+    font-size: max(16px, var(--dsh-content-font-size, 14px));
+  }
+}
+
+.leading,
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.leading:empty {
+  width: 8px;
+}
+
+/* The text grows upward to ten lines (at most 40% of the window), then scrolls; 10px above and below it so a line
+   scrolled to the edge never touches the border. The limit is the footer seat's shared one (ui-theme base.css
+   [data-composer-size-limits], Max #底座:#60 3687f0b3). */
+.scroll {
+  min-width: 0;
+  max-height: var(--dsh-composer-draft-max-height, min(240px, 40vh));
+  margin: 10px 0;
+  overflow-y: auto;
+}
+
+.input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  font-size: inherit;
+  line-height: inherit;
+  caret-color: var(--dsw-alias-state-business-primary);
+}
+
+.input::placeholder {
+  color: var(--dsw-alias-label-caption);
+}
+
+/* 「+」: a 28px circle, quiet until hovered. */
+.add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .add:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Send / stop: a 28px ink circle; grey while there is nothing to send, or while it cannot stop yet. */
+.primary {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--dsw-alias-button-primary-hover);
+  }
+}
+
+.primary:disabled {
+  background: var(--dsw-specific-selector);
+  color: var(--dsw-alias-label-tertiary);
+  cursor: default;
+}
+
+.primary[aria-busy='true']:disabled {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  cursor: progress;
+}
+
+.spinner {
+  animation: composer-turn 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2400ms;
+  }
+}
+
+@keyframes composer-turn {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,458 @@
+/* 概览 (layout-plan.html 1). */
+
+.scroll {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+
+.meta {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 总评: a plain grey label, no fill (layout-plan.html 1, .lbl0). */
+.label {
+  align-self: flex-start;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.label.labelAc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.verdictText {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font: 600 22px / 1.4 var(--pp-font-serif);
+}
+
+.summary {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13.5px;
+  line-height: 22px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card {
+  padding: 16px 18px;
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-card-fill);
+  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2);
+}
+
+.cardTitle {
+  margin: 0 0 10px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round;
+  transform: translateY(-1px);
+}
+
+.dotGood { background: var(--dsw-alias-state-success-primary); }
+.dotP0 { background: var(--dsw-alias-state-error-primary); }
+.dotP1 { background: var(--dsw-alias-state-warn-primary); }
+.dotP2 { background: var(--dsw-alias-label-caption); }
+
+/* The place goes under the point: one grey 12px line, the section ellipsised, the page kept (Max). */
+.where {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.link {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dims {
+  /* PaperStation (四-14): the rows share one grid, so the score column takes the widest entry (a number or English
+     「Not scored」) and every bar keeps the same length, instead of a fixed 24px the label spilled out of. */
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) minmax(24px, max-content);
+  gap: 8px 12px;
+}
+
+.dims.dimsCross {
+  grid-template-columns: 120px minmax(0, 1fr) minmax(28px, max-content) auto;
+}
+
+.dim {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: 13px;
+}
+
+.dimName {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dsw-alias-border-l2);
+  overflow: hidden;
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--dsw-alias-brand-primary);
+}
+
+.score {
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dimName.dimNameUnscored {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.score.unscored {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.claimsHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claimsHead .cardTitle {
+  margin: 0;
+}
+
+.claimsCount {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.claimsToggle {
+  margin-left: auto;
+  color: var(--dsw-alias-link);
+  font-size: 12.5px;
+}
+
+.claims {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.claims th {
+  padding: 6px 8px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 500;
+  text-align: left;
+}
+
+.claims td {
+  padding: 7px 8px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  vertical-align: top;
+}
+
+.claimWeak td:last-child {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.stats {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 8px 0 0;
+  color: var(--dsw-alias-label-primary);
+  font: 600 18px / 1.4 var(--pp-font-serif);
+}
+
+.emptyText {
+  max-width: 420px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.primary {
+  height: 30px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  /* Greyed but still ink, so it stays the one primary on screen until reviews are connected. */
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A round that stopped part-way: what was reviewed still counts. */
+.partial {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-left: 3px solid var(--dsw-alias-state-warn-primary);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-warning-surface);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+}
+
+.partial[data-muted] {
+  border-left-color: var(--dsw-alias-border-l4);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.versionCommand {
+  padding: 1px 4px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-fill-l1);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+}
+
+.partialText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 重新审稿 / 去充值 / 去登录: small, outlined, on the right (Max). */
+.partialAction {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.partialAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.localActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 50%;
+}
+
+.quickTag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+/* 重新合并 refused: one grey line under the bar's text (Max e9659a83). */
+.partialNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+/* PaperStation preview: empty states take the single-colour mark at 40% (Max brand README 5). */
+.emptyMark {
+  color: var(--dsw-alias-label-primary);
+  opacity: 0.4;
+}
+
+/* 接着审 (Max abb300b7): the main action, filled ink, beside an outlined 重新审稿. */
+.partialPrimary {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-bg-base);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.partialPrimary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 换个模型接着审 (Max ab125d7a): the model, the main button, 重新审稿 and maybe 去设置 → in one row under the lines; the
+   model on a row of its own when narrow. */
+.resumeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+/* The model and the buttons beside it are one height, 32px (Max dd34a9cf). */
+.resumeRow .partialPrimary, .resumeRow .partialAction { height: 32px; }
+.resumeModel {
+  flex: 0 1 240px;
+  min-width: 0;
+  max-width: 240px;
+  height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+}
+.resumeLink { padding: 0; border: 0; background: none; color: var(--dsw-alias-brand-primary); font: inherit; font-size: 12px; cursor: pointer; }
+@media (hover: hover) {
+  .resumeLink:hover { text-decoration: underline; }
+}
+
+/* 本机 Agent's errors (Max local-agent-v1 5): the bold line, and the sign-in command in code type. */
+.localTitle {
+  font-weight: 600;
+}
+
+.command {
+  margin: 0 3px;
+  padding: 1px 5px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-family: var(--ds-font-family-code);
+  font-size: 11.5px;
+}
+
+.localFailed {
+  max-width: 560px;
+  margin: 48px auto 0;
+}
+
+/* 本次审稿没有保存任何意见 (Max 92cb25c4): the amber note right under the summary card, its 重新审稿 a text link. */
+.noComments { align-items: flex-start; }
+/* The title in semi-bold, so it reads as one at a glance (Max 256e6675). */
+.noCommentsTitle { font-weight: 600; }
+.noCommentsLink {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.noCommentsLink:disabled { opacity: 0.4; cursor: not-allowed; }

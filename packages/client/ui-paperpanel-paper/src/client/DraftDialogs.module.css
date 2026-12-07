@@ -1,0 +1,82 @@
+/* The draft's dialogs (Max accept-save-v1 3, 4): the restore dialog's frame, a line, an optional red line, the
+   buttons on the right with the main one last. */
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+/* Over another dialog: one more dark layer between the two frames (Max 4c77f95f). */
+.stacked { background: var(--dsw-alias-bg-mask-3); }
+
+.dialog {
+  width: min(420px, calc(100vw - 48px));
+  padding: 18px 20px;
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 24%);
+}
+
+.title {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.body,
+.warning {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.warning { color: var(--dsw-alias-state-error-primary); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.button {
+  height: 28px;
+  padding: 0 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.secondary { border-color: var(--dsw-alias-border-l4); }
+
+.primary,
+.danger {
+  border: 0;
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.primary { background: var(--dsw-alias-button-primary-fill); }
+
+.danger {
+  background: var(--pp-danger-fill);
+  color: var(--pp-on-danger);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

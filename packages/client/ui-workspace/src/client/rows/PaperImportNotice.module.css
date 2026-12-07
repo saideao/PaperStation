@@ -1,0 +1,39 @@
+/* PaperPanel preview: import notice above the paper list — a soft amber strip, the menu radius, one line or two. */
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 12px 8px;
+  padding: 8px 8px 8px 10px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-warning-surface);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}

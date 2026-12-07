@@ -1,0 +1,40 @@
+/* Feature-contributed rows own their chrome and separators; the section
+ * strips the trailing separator wherever the column ends. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.section > :global([data-slot='settings.general.item']) > :last-child {
+  border-bottom: none;
+}
+
+/* PaperStation preview (Max a9642fe1): 更多设置 in groups, each under a small secondary title. */
+.section:has(.group) { gap: 20px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.groupTitle { margin: 0; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+/* 外观 and its cubes: the group title above the card names them, so the row's own title is not repeated (17n). */
+.group[data-pp-appearance-group] :global([data-appearance-title]) { display: none; }
+/* Each group's card drops its last row's separator too (the rule above only reaches the section's own rows). */
+.group :global([data-slot='settings.general.item']):last-child > :last-child {
+  border-bottom: none;
+}
+
+/* PaperStation (Max brand/licenses-page): 「开源许可」, one text link 16px under the version row's group. */
+.licensesLink {
+  align-self: flex-start;
+  margin-top: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dsw-alias-link);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .licensesLink:hover { text-decoration: underline; }
+}

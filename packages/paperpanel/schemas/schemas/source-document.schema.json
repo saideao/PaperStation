@@ -1,0 +1,1225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/source-document.schema.json",
+  "title": "SourceDocumentState",
+  "type": "object",
+  "properties": {
+    "revisionId": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "latex",
+        "docx"
+      ]
+    },
+    "sourceManifestSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceFileSummary"
+      },
+      "minItems": 1
+    },
+    "mainCandidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceMainCandidate"
+      },
+      "minItems": 0
+    },
+    "main": {
+      "$ref": "#/$defs/SourceMainSelection"
+    }
+  },
+  "required": [
+    "revisionId",
+    "kind",
+    "sourceManifestSha256",
+    "files",
+    "mainCandidates",
+    "main"
+  ],
+  "additionalProperties": false,
+  "description": "Imported source state. Manifest SHA-256 hashes UTF-8 JSON of [path,sha256] pairs sorted by path in JavaScript code-unit order. Missing or ambiguous main still opens a project; render requires a selected server candidate. Successful rendered revisions are immutable.",
+  "$defs": {
+    "SourceFileSummary": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+          "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "title": "SourceFileSummary"
+    },
+    "SourceMainCandidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:\\u0000]+$",
+          "description": "Workspace-relative POSIX path. Resolve real paths and reject symlink escapes before I/O; never an executable or shell argument supplied by the UI."
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "additionalProperties": false,
+      "title": "SourceMainCandidate"
+    },
+    "SourceMainSelection": {
+      "title": "SourceMainSelection",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "missing"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "required"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "selected"
+            },
+            "candidateId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          },
+          "required": [
+            "status",
+            "candidateId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "LatexEditorFilePath": {
+      "title": "LatexEditorFilePath",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+      "description": "Manifest path of a source file of the named revision (workspace-relative POSIX, e.g. source/r3/sections/intro.tex). No absolute paths, '..' or '.' segments; the service also rejects anything not in that revision's manifest."
+    },
+    "LatexEditorRevisionRequest": {
+      "title": "LatexEditorRevisionRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "LatexEditorProjectRequest": {
+      "title": "LatexEditorProjectRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "LatexEditorFileKind": {
+      "title": "LatexEditorFileKind",
+      "enum": [
+        "tex",
+        "text",
+        "image",
+        "pdf",
+        "other"
+      ],
+      "description": "tex: editable; text: other text sources (.bib, .sty, .cls …), read-only; image: PNG/JPEG/GIF preview; pdf: PDF figure (a PDF preview, behind pdf_annotate); other: not shown."
+    },
+    "LatexEditorFile": {
+      "title": "LatexEditorFile",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "kind": {
+          "$ref": "#/$defs/LatexEditorFileKind"
+        },
+        "editable": {
+          "type": "boolean",
+          "description": "Only existing .tex files of the revision. The editor shows everything else read-only."
+        },
+        "changed": {
+          "type": "boolean",
+          "description": "The draft (for this revision) changes this file."
+        }
+      },
+      "required": [
+        "file",
+        "kind",
+        "editable",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "LatexDraftState": {
+      "title": "LatexDraftState",
+      "type": "object",
+      "properties": {
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LatexEditorFilePath"
+          },
+          "maxItems": 5000,
+          "uniqueItems": true,
+          "description": "Files the draft changes, sorted."
+        },
+        "baseMoved": {
+          "type": "boolean",
+          "description": "The project's current revision is no longer the draft's base (e.g. a patch was applied meanwhile). Saving then moves the edit by interval (saveUserEdit) or refuses with base_changed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "baseRevisionId",
+        "changed",
+        "baseMoved",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "description": "The project's one unsaved LaTeX draft. Kept on disk across quit and crash until saved as a new version (saveUserEdit) or explicitly discarded."
+    },
+    "LatexEditorState": {
+      "title": "LatexEditorState",
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LatexEditorFile"
+          },
+          "maxItems": 5000
+        },
+        "draft": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LatexDraftState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "The manifest has more files than are listed."
+        }
+      },
+      "required": [
+        "revisionId",
+        "files",
+        "draft",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "ReadLatexSourceFileRequest": {
+      "title": "ReadLatexSourceFileRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "LatexSourceText": {
+      "title": "LatexSourceText",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Of the base bytes; saveUserEdit's baseSha256."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000000,
+          "description": "The revision's text (UTF-8, line endings as stored)."
+        },
+        "draftText": {
+          "type": "string",
+          "maxLength": 2000000,
+          "description": "The draft's text of this file, when the draft changes it."
+        },
+        "editable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "file",
+        "sha256",
+        "text",
+        "editable"
+      ],
+      "additionalProperties": false
+    },
+    "LatexSourceUnavailable": {
+      "title": "LatexSourceUnavailable",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "other"
+        },
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "reason": {
+          "enum": [
+            "binary",
+            "too_large"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "file",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "SaveLatexDraftRequest": {
+      "title": "SaveLatexDraftRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000000
+        }
+      },
+      "required": [
+        "projectId",
+        "baseRevisionId",
+        "file",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "⌘S: one file's whole text into the draft. Never creates a revision; free on every plan. Only existing .tex files of baseRevisionId; a draft for another base is a conflict."
+    },
+    "CompileLatexDraftRequest": {
+      "title": "CompileLatexDraftRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "baseRevisionId"
+      ],
+      "additionalProperties": false,
+      "description": "⌘S's compile (never on idle). pdf_annotate is checked before anything is compiled: without it entitlement_required, no compile process."
+    },
+    "LatexDraftProblem": {
+      "title": "LatexDraftProblem",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The draft's own line."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Cleaned compiler text: no paths, no control characters, one line."
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "LatexDraftWarning": {
+      "title": "LatexDraftWarning",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "const": "outside_path"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "A line that reads a file outside the project (compileCheckPolicy outside_path). A hint only: not counted as a problem, never blocks compiling or saving; the OS sandbox is the boundary."
+    },
+    "LatexDraftCompileSkip": {
+      "title": "LatexDraftCompileSkip",
+      "enum": [
+        "render_busy",
+        "too_large",
+        "timeout",
+        "sandbox_unavailable",
+        "tools_missing",
+        "unsupported_engine"
+      ],
+      "description": "render_busy: a revision render runs (it always wins); too_large: sources + outputs over 256 MB; timeout: over 120 s; sandbox_unavailable: no OS sandbox (Windows, no sandbox-exec, failed self-check), never an unsandboxed fallback; tools_missing: biber's helpers; unsupported_engine: LuaLaTeX."
+    },
+    "LatexDraftCompileFailed": {
+      "title": "LatexDraftCompileFailed",
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LatexDraftProblem"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LatexDraftWarning"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "status",
+        "problems",
+        "warnings"
+      ],
+      "additionalProperties": false,
+      "description": "The previous successful build (and its preview) stays."
+    },
+    "LatexDraftCompileSkipped": {
+      "title": "LatexDraftCompileSkipped",
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "skipped"
+        },
+        "reason": {
+          "$ref": "#/$defs/LatexDraftCompileSkip"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "LatexDraftCompileCancelled": {
+      "title": "LatexDraftCompileCancelled",
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "cancelled"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "Superseded by a newer ⌘S of the same project."
+    },
+    "LatexDraftJumpToPdfRequest": {
+      "title": "LatexDraftJumpToPdfRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "buildId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "Opaque id of the kept draft build; only the latest successful build of the project answers."
+        },
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "projectId",
+        "buildId",
+        "file",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "LatexDraftPdfBox": {
+      "title": "LatexDraftPdfBox",
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "page",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "description": "A box on the draft PDF in pt from the page's top-left. Navigation only: never stored, never an anchor."
+    },
+    "LatexDraftJumpToSourceRequest": {
+      "title": "LatexDraftJumpToSourceRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "buildId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "Opaque id of the kept draft build; only the latest successful build of the project answers."
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number",
+          "description": "pt from the page's top"
+        }
+      },
+      "required": [
+        "projectId",
+        "buildId",
+        "page",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "LatexDraftSourceLine": {
+      "title": "LatexDraftSourceLine",
+      "type": "object",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/LatexEditorFilePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "file",
+        "line"
+      ],
+      "additionalProperties": false,
+      "description": "Navigation only: never stored, never an anchor."
+    },
+    "LatexEditorPreviewTooLarge": {
+      "title": "LatexEditorPreviewTooLarge",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "const": "preview_too_large"
+        },
+        "limit_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "reason",
+        "limit_bytes"
+      ],
+      "additionalProperties": false,
+      "description": "Error details with code invalid_input, retryable false: a draft PDF or an image/PDF figure over its preview cap (LATEX_EDITOR_LIMITS). Nothing crosses IPC."
+    },
+    "WordDraftChange": {
+      "title": "WordDraftChange",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199999,
+          "description": "The paragraph's number: index i is paragraph i of the base .docx as the Word reader numbers them (empty paragraphs count), the same numbering as SaveUserEditWordFile.paragraphs."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000000,
+          "description": "The whole edited text of that paragraph."
+        }
+      },
+      "required": [
+        "index",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "SaveWordDraftRequest": {
+      "title": "SaveWordDraftRequest",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SaveWordDraftParagraphsRequest"
+        },
+        {
+          "$ref": "#/$defs/SaveWordDraftEditRequest"
+        }
+      ]
+    },
+    "SaveWordDraftParagraphsRequest": {
+      "title": "SaveWordDraftParagraphsRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The revision the editor opened."
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "paragraphCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000,
+          "description": "How many paragraphs the base .docx has, as the editor opened it. A draft is only applied to a base that still has exactly this many."
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WordDraftChange"
+          },
+          "minItems": 1,
+          "maxItems": 200000,
+          "description": "Only the paragraphs that differ from the base, strictly ascending by index and each below paragraphCount. Nothing changed: call discardWordDraft instead."
+        }
+      },
+      "required": [
+        "projectId",
+        "baseRevisionId",
+        "file",
+        "baseSha256",
+        "paragraphCount",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.39: the Word editor's autosave (first version: paragraph texts only). Replaces the project's one Word draft. Never creates a revision; the text is checked and measured before anything is written, over the cap is refused whole (invalid_input, details word_draft_too_large), never cut. Needs the same plan as saveUserEdit. A draft for another base revision is a conflict."
+    },
+    "SaveWordDraftEditRequest": {
+      "title": "SaveWordDraftEditRequest",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id",
+          "description": "The revision the editor opened."
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "edit": {
+          "$ref": "common.schema.json#/$defs/WordEdit",
+          "description": "0.5.44 (ADR 0033 §8): the editor's whole result as pieces of the base, the same shape saveUserEdit takes. Stored as sent after its shape and size are checked; it is checked against the base only when saved as a version."
+        }
+      },
+      "required": [
+        "projectId",
+        "baseRevisionId",
+        "file",
+        "baseSha256",
+        "edit"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.44 (ADR 0033 §8): the Word editor's autosave as a WordEdit (paragraph structure, formatting, styles), the same shape saveUserEdit takes. Same rules as the first version; also over the cap with more than 200000 pieces in all (word_draft_too_large, of: pieces). Its shape and sizes are checked; it is checked against the base only when saved as a version."
+    },
+    "WordDraftState": {
+      "title": "WordDraftState",
+      "type": "object",
+      "properties": {
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "paragraphCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "baseMoved": {
+          "type": "boolean",
+          "description": "The project's current revision is not the draft's base (e.g. a patch was applied meanwhile). Only a flag: the draft is never moved onto another version, never applied by searching for text, never saved as a version by itself. The editor opens the draft's own base; saving goes through saveUserEdit (base_changed / overlap rules)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "baseRevisionId",
+        "file",
+        "baseSha256",
+        "paragraphCount",
+        "baseMoved",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "description": "The project's one unsaved Word draft (no text). Kept on disk across quit and crash until saved as a new version (saveUserEdit does that itself) or explicitly discarded."
+    },
+    "WordDraft": {
+      "title": "WordDraft",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WordParagraphsDraft"
+        },
+        {
+          "$ref": "#/$defs/WordEditDraft"
+        }
+      ]
+    },
+    "WordParagraphsDraft": {
+      "title": "WordParagraphsDraft",
+      "type": "object",
+      "properties": {
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "paragraphCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "baseMoved": {
+          "type": "boolean",
+          "description": "The project's current revision is not the draft's base (e.g. a patch was applied meanwhile). Only a flag: the draft is never moved onto another version, never applied by searching for text, never saved as a version by itself. The editor opens the draft's own base; saving goes through saveUserEdit (base_changed / overlap rules)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WordDraftChange"
+          },
+          "minItems": 1,
+          "maxItems": 200000,
+          "description": "Only the changed paragraphs, ascending by index."
+        }
+      },
+      "required": [
+        "baseRevisionId",
+        "file",
+        "baseSha256",
+        "paragraphCount",
+        "baseMoved",
+        "updatedAt",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "description": "A first-version draft with its changed paragraphs. Apply an index only to the same base (baseRevisionId and baseSha256) with exactly paragraphCount paragraphs; otherwise do not apply it."
+    },
+    "WordEditDraft": {
+      "title": "WordEditDraft",
+      "type": "object",
+      "properties": {
+        "baseRevisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))[^\\\\\\u0000-\\u001f:*?\"<>|]{1,512}$",
+          "description": "Relative path of a file in the base revision's source manifest. No absolute paths, '..' or '.' segments; the service also rejects anything not in the manifest."
+        },
+        "baseSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of that file's bytes in baseRevisionId, as the editor loaded it."
+        },
+        "paragraphCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "baseMoved": {
+          "type": "boolean",
+          "description": "The project's current revision is not the draft's base (e.g. a patch was applied meanwhile). Only a flag: the draft is never moved onto another version, never applied by searching for text, never saved as a version by itself. The editor opens the draft's own base; saving goes through saveUserEdit (base_changed / overlap rules)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "edit": {
+          "$ref": "common.schema.json#/$defs/WordEdit",
+          "description": "0.5.44: a WordEdit draft, as saved. Replay it (from the end) only on the same base with exactly paragraphCount paragraphs; any piece that does not fit means the whole draft is not applied."
+        }
+      },
+      "required": [
+        "baseRevisionId",
+        "file",
+        "baseSha256",
+        "paragraphCount",
+        "baseMoved",
+        "updatedAt",
+        "edit"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.44: a WordEdit draft; paragraphCount equals edit.paragraphCount. Replay it (from the end) only on the same base with exactly paragraphCount paragraphs; if any piece does not fit, apply none of it."
+    },
+    "DocxRange": {
+      "title": "DocxRange",
+      "type": "object",
+      "properties": {
+        "paragraph": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199999,
+          "description": "Paragraph number as the Word reader numbers them (readDocxText; empty paragraphs count): the anchors' paragraph."
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000,
+          "description": "UTF-16 offset in that paragraph's text, inclusive."
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000,
+          "description": "UTF-16 offset, exclusive; end > start."
+        }
+      },
+      "required": [
+        "paragraph",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.42: a character range in one paragraph of a Word version's readDocxText. Display and jumps go through the open-time view map only."
+    },
+    "WordPlace": {
+      "title": "WordPlace",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "pattern": "^\\d{1,3}(?:\\.\\d{1,3}){0,8}$",
+          "description": "The section's number when certain (typed or followed exactly)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "The section's heading text when it has no certain number. Document text, shown as text."
+        },
+        "paragraph": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000,
+          "description": "Its place among the section's non-empty paragraphs after the heading, counted from 1 (from the start when there is no heading before it)."
+        },
+        "heading": {
+          "const": true,
+          "description": "The place is the heading line itself."
+        },
+        "after": {
+          "const": true,
+          "description": "An empty paragraph: it sits after paragraph `paragraph`."
+        }
+      },
+      "additionalProperties": false,
+      "description": "0.5.42: where a paragraph is, as structured fields only (wordPlace in core); the interface writes the sentence in its own language (\"§3.1 · paragraph 2\"). Display only, never stored, never a position."
+    },
+    "IssuePlace": {
+      "title": "IssuePlace",
+      "oneOf": [
+        {
+          "title": "LocatedIssuePlace",
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "status": {
+              "const": "located"
+            },
+            "range": {
+              "$ref": "#/$defs/DocxRange"
+            },
+            "place": {
+              "$ref": "#/$defs/WordPlace"
+            }
+          },
+          "required": [
+            "issueId",
+            "status",
+            "range"
+          ],
+          "additionalProperties": false,
+          "description": "The issue's main anchor on this version is placed: its own docx range (char precision) and, when known, where that is."
+        },
+        {
+          "title": "AmbiguousIssuePlace",
+          "type": "object",
+          "properties": {
+            "issueId": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "status": {
+              "const": "ambiguous"
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 1000,
+              "description": "How many places the quote occurs at under the locator's own matching, moved paragraphs included; counting stops at 1000."
+            },
+            "totalAtLeast": {
+              "const": true,
+              "description": "Counting stopped at the cap: there are at least `total`."
+            },
+            "moved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000,
+              "description": "How many of those are inside paragraphs holding tracked-move text, which the view cannot show or jump to."
+            }
+          },
+          "required": [
+            "issueId",
+            "status",
+            "total",
+            "moved"
+          ],
+          "additionalProperties": false,
+          "description": "The issue's main anchor on this version is unlocated because its quote occurs in several places. No positions here: listIssueQuoteOccurrences lists them."
+        }
+      ]
+    },
+    "IssuePlaces": {
+      "title": "IssuePlaces",
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "docxSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the version's .docx the places were computed on."
+        },
+        "places": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "$ref": "#/$defs/IssuePlace"
+          },
+          "description": "At most one entry per issue: only issues whose main anchor on this version is placed on the .docx or ambiguous there. Others (not found, other kinds) are absent."
+        }
+      },
+      "required": [
+        "revisionId",
+        "docxSha256",
+        "places"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.42 (cleanup A): where this version's review issues are on its own .docx, for the board's location lines. Free; labels, counts and ranges only, no document text. Computed from the Word reader's output with the locator's own matching; answered only after the Word migration finished."
+    },
+    "IssueQuoteRef": {
+      "title": "IssueQuoteRef",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "issueId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "projectId",
+        "revisionId",
+        "issueId"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.42: one review issue's main quote on one version."
+    },
+    "IssueQuoteOccurrences": {
+      "title": "IssueQuoteOccurrences",
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "issueId": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "docxSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the version's .docx the occurrences were found in; checked again after reading."
+        },
+        "occurrences": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "range": {
+                "$ref": "#/$defs/DocxRange"
+              },
+              "place": {
+                "$ref": "#/$defs/WordPlace"
+              }
+            },
+            "required": [
+              "range"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The first 20 occurrences outside moved paragraphs, in document order, under the locator's own matching (never across a hard boundary or a paragraph)."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 1000,
+          "description": "All occurrences, moved paragraphs included; counting stops at 1000."
+        },
+        "totalAtLeast": {
+          "const": true
+        },
+        "moved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Occurrences inside moved paragraphs: counted, never listed."
+        }
+      },
+      "required": [
+        "revisionId",
+        "issueId",
+        "docxSha256",
+        "occurrences",
+        "total",
+        "moved"
+      ],
+      "additionalProperties": false,
+      "description": "0.5.42 (cleanup A): every place a review issue's quote occurs on a version's .docx, for viewing only; choosing one never changes the issue's position. Needs pdf_annotate. Only for a main anchor that is unlocated/ambiguous on that version, rechecked on the server; otherwise the answer is null."
+    },
+    "WordStyle": {
+      "title": "WordStyle",
+      "type": "object",
+      "description": "0.5.44 (ADR 0033 §10): one style of the document's word/styles.xml, read by the service (not the editor). Display and the write-back's style check only.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "description": "w:styleId."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "description": "w:name (built-in styles carry their English name, e.g. 'heading 1'; the interface translates them); the id when there is none."
+        },
+        "type": {
+          "enum": [
+            "paragraph",
+            "character",
+            "table",
+            "numbering"
+          ]
+        },
+        "qFormat": {
+          "const": true,
+          "description": "Marked as a quick style (w:qFormat)."
+        },
+        "hidden": {
+          "const": true,
+          "description": "w:hidden or w:semiHidden is set."
+        },
+        "next": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "description": "w:next: the style of the paragraph after one in this style, as the file gives it (it may name a style the file does not define)."
+        },
+        "default": {
+          "const": true,
+          "description": "The default style of its type (w:default), e.g. the body text style."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

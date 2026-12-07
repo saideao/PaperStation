@@ -1,0 +1,239 @@
+/* 「审稿团」 (Max cross-review-v2 1): a bordered box of rows (avatar, name, focus, model, ×), the warning and save below. */
+
+.root {
+  margin-top: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.label {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px 0 10px;
+}
+
+.name {
+  flex: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.model {
+  max-width: 200px;
+  height: 26px;
+  padding: 0 6px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.removeSlot {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 22px;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  height: 30px;
+  margin: 2px 4px 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.add[aria-disabled='true'] {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .focus:hover,
+  .remove:hover,
+  .add:not([aria-disabled='true']):hover,
+  .item:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin-top: 6px;
+}
+
+.warn {
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+}
+
+.warnMark {
+  margin-right: 4px;
+}
+
+.warnMore {
+  margin-left: 8px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.link {
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.link:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.naming {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nameInput {
+  width: 120px;
+  height: 24px;
+  padding: 0 6px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+}
+
+.menuRight {
+  right: 0;
+  left: auto;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item.itemOn {
+  background: var(--pp-selected-row);
+}
+
+.itemHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.empty {
+  padding: 6px 10px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.caption {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}

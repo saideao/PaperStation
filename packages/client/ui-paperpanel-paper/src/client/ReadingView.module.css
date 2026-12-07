@@ -1,0 +1,591 @@
+/* Reading view: pages on the sidebar-tone canvas, a 340px side panel on the right (Max, paper page values). */
+
+.root {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The middle column: the source pane and the pages side by side, the draft bar under both (Max accept-save-v1 1). */
+.column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.columnRow {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.draftRow {
+  flex: none;
+}
+
+/* A narrow page (under 760px, SideDrawer.tsx): the side panel is a drawer over the pages (Max #底座:#52 1d1d3f0a 二). */
+.root[data-drawer] {
+  position: relative;
+}
+
+/* The pages' column: the reading toolbar over the scroller (Max restore-v1 2a). */
+.frame {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The scroller's frame: the selection bar floats over it. */
+.pagesWrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.pages {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: auto;
+  background: var(--pp-reading-canvas);
+}
+
+/* Missing fonts: one grey line above the pages, a small info icon, no fill — it only affects looks (Max). */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 32px 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The draft hint over the pages (Max accept-save-v1 1): pages show the saved version; 看清单 opens the bar's list. */
+.draftHint {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 12px min(32px, 6%) 0;
+  padding: 6px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.draftHintText { flex: 1 1 10em; min-width: 0; }
+
+/* 看清单: a link (Max 4c77f95f), underlined only under the pointer; in a narrow column it moves under the line. */
+.draftHintAction {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .draftHintAction:hover { text-decoration: underline; }
+}
+
+.noticeIcon {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.noticeText {
+  flex: 1;
+  min-width: 0;
+}
+
+.noticeAction {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .noticeAction:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--dsw-alias-bg-base);
+}
+
+.sideTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 12px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+}
+
+.sideTab {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.sideTabActive {
+  background: var(--pp-selected-row);
+  color: var(--dsw-alias-label-primary-bluish);
+}
+
+.sideBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.sideList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sideEmpty {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+/* 3a / 3d cards. */
+.cardWrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 24px;
+}
+
+.card {
+  width: min(380px, 100%);
+  padding: 18px 20px;
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-card-fill);
+  box-shadow: 0 0 0 1px var(--dsw-alias-border-l2);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardText {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cardNote {
+  margin: 10px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.steps {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  line-height: 24px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepWaiting {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.stepMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.stepDone {
+  background: var(--dsw-alias-state-success-primary);
+  color: var(--pp-on-fill);
+}
+
+.stepRunning {
+  border: 2px solid var(--dsw-alias-border-l2);
+  border-top-color: var(--dsw-alias-brand-primary);
+  animation: pp-spin 0.9s linear infinite;
+}
+
+.stepIdle {
+  border: 1.5px dashed var(--dsw-alias-border-l4);
+}
+
+@keyframes pp-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepRunning { animation: none; }
+}
+
+.alertIcon {
+  flex: none;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* A thin indeterminate bar; no percentage. A third of the bar slides left to right at an even pace, so it is
+   in full view half of each loop (an eased slide lingers at the clipped ends and reads as a dot, Max). */
+.bar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--dsw-alias-border-l2);
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 33.333%;
+  border-radius: 2px;
+  background: var(--dsw-alias-brand-primary);
+  animation: pp-bar 1.6s linear infinite;
+}
+
+@keyframes pp-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar > span { animation: none; width: 100%; opacity: 0.5; }
+}
+
+.cardActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.outline {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ink {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* The cannot-open card (Max #120): a grey explanation, 重试 in solid brand, 移除 as a quiet text button. */
+.cardMuted {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-brand-primary-invert);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .brand:hover:not(:disabled) { filter: brightness(1.06); }
+}
+.brand:disabled { cursor: default; opacity: 0.75; }
+
+.buttonSpinner {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  animation: pp-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buttonSpinner { animation: none; border-top-color: currentColor; opacity: 0.6; }
+}
+
+.quiet {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .quiet:hover { background: var(--dsw-alias-fill-l1); color: var(--dsw-alias-label-primary); }
+}
+
+/* LaTeX source pane: left of the pages, about 1.1 : 1 (Max, editors.html 2). */
+.source {
+  display: flex;
+  flex: 1.1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pageStack {
+  transition: opacity var(--pp-motion, 120ms) var(--ds-ease-in-out);
+}
+
+/* 3b: the previous version stays, faded, while the new one compiles. */
+.faded {
+  opacity: 0.55;
+}
+
+.compiling,
+.compileFailed {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 32px 0;
+  padding: 8px 12px;
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.compiling {
+  background: var(--pp-selected-row);
+}
+
+/* 3c: what failed, where, and which version is shown below; 打开源码 jumps to the line. */
+.compileFailed {
+  background: var(--pp-warning-surface);
+}
+
+.compileText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Second line: where, and the cause (Max). */
+.compileWhere {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+/* An unknown cause: TeX's own sentence, one grey monospace line, cut off at the end (Max). */
+.compileRaw {
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compileAction {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* 助手: the embedded conversation fills the panel under the tabs. */
+.sideAssistant {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sideAssistant[hidden] {
+  display: none;
+}
+
+.nativeBatch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--pp-selected-row);
+  margin: 8px 12px 0;
+  border-radius: var(--dsw-radius-sm);
+  font-size: 12.5px;
+}
+
+.nativeBatch > span { flex: 1 1 auto; }
+.nativeBatchCancel {
+  color: var(--dsw-alias-link);
+  background: transparent;
+  border: 0;
+  padding-inline: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 3c on narrow pages (Max): the banner stacks; the button sits on the first line's right, the rest spans it all. */
+.compileFailed {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.compileHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compileTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The first version did not compile: the card's icon is amber, the original is fine (Max 35a60a51). */
+.warnIcon {
+  flex: none;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.cardNote {
+  margin: 6px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.logMask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.logPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 86vw);
+  height: min(520px, 76vh);
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.logHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.logBody {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 16px;
+  overflow: auto;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}

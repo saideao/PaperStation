@@ -1,0 +1,270 @@
+/* The paper page's top-bar controls (Max restore-v1 0): version menu, undo, review state, export. */
+
+.anchor {
+  position: relative;
+}
+
+.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.icon:disabled,
+.icon[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .icon:hover:not(:disabled):not([aria-disabled='true']),
+  .small:hover,
+  .item:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* The menus open below, aligned to the control's left (versions) or right (export). */
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  max-height: 360px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+/* The version menu opens leftwards from its button's right edge and keeps 8px from the window (Max 41defe97). */
+.menuEnd {
+  right: 0;
+  left: auto;
+  max-width: calc(100vw - 16px);
+}
+
+.menuRight {
+  right: 0;
+  left: auto;
+  min-width: 200px;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.check {
+  display: inline-flex;
+  flex: none;
+  width: 12px;
+  padding-top: 2px;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemSub {
+  overflow: hidden;
+  max-width: 320px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+
+/* 「✓ 审稿完成 · 12:49」: 12px secondary text, the ✓ in the done green. */
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.doneNote {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.done svg {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.dialog {
+  width: 360px;
+  padding: 20px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.dialogTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.primary,
+.outline {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* The version on screen reads a touch heavier; an undone one is grey with its tag. */
+.itemViewing {
+  font-weight: 600;
+}
+
+.itemUndone {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.undoneTag {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+/* A version row: the choice, and 看改动 on the right while the row is under the pointer or focused (Max 096a3221). */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.row .item {
+  flex: 1;
+  min-width: 0;
+  padding-right: 62px;
+}
+
+.rowAction {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  display: none;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-menu-surface-fill);
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.row:focus-within .rowAction {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (hover: hover) {
+  .row:hover .rowAction {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* 全部改动 at the bottom of the menu: the current version against the first. */
+.allChanges {
+  margin-top: 4px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: 0 0 var(--dsw-radius-xs) var(--dsw-radius-xs);
+  color: var(--dsw-alias-brand-primary);
+}
+
+/* 「· N 处未存」 beside the version (Max accept-save-v1 1): the draft's accent. */
+.unsaved {
+  color: var(--dsw-alias-link);
+  font-weight: 500;
+  white-space: nowrap;
+}

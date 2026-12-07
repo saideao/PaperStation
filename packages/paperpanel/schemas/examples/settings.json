@@ -1,0 +1,12 @@
+{
+  "ui_language": "system",
+  "theme": "system",
+  "review_language": "paper",
+  "default_model": "claude-cli/sonnet",
+  "providers": {
+    "claude-cli": { "enabled": true, "mode": "cli", "key_configured": false },
+    "codex-cli": { "enabled": true, "mode": "cli", "key_configured": false },
+    "anthropic": { "enabled": false, "mode": "api_key", "key_configured": true }
+  },
+  "plan_override": "free"
+}

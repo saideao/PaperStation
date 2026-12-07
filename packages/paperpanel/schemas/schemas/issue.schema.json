@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/issue.schema.json",
+  "title": "Issue",
+  "description": "One review comment (意见). Anchored by text quotes, never by coordinates; positions live in Anchor objects and are recomputed on demand. Field notes — `handled_at`: when handled was last set to true; only present when handled is true.",
+  "type": "object",
+  "required": [
+    "id",
+    "review_id",
+    "reviewer_id",
+    "severity",
+    "category",
+    "title",
+    "attack",
+    "why",
+    "suggestion",
+    "quote",
+    "proposed_edits",
+    "anchor_status",
+    "status",
+    "language",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "review_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "reviewer_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "severity": {
+      "$ref": "common.schema.json#/$defs/Severity"
+    },
+    "category": {
+      "description": "Category id defined by the preset. Default preset uses: claims_evidence, methods_experiments, related_work_citations, writing_structure, typo, taste (and format_anonymity up to preset 0.2.0).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "typo_type": {
+      "description": "For a typo (category typo): what kind of slip it is. Absent for other issues and older typos.",
+      "type": "string",
+      "enum": [
+        "spelling",
+        "grammar",
+        "punctuation",
+        "case",
+        "number",
+        "reference",
+        "other"
+      ]
+    },
+    "effort": {
+      "description": "Rough effort to fix.",
+      "type": "string",
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attack": {
+      "description": "How a hostile reviewer would attack the paper on this point.",
+      "type": "string"
+    },
+    "why": {
+      "description": "Why this is a problem.",
+      "type": "string"
+    },
+    "suggestion": {
+      "description": "Direction of the fix (修改思路).",
+      "type": "string"
+    },
+    "location_hint": {
+      "description": "Human-readable location from the reviewer, e.g. 'Abstract, sentence 4'. Display only; never used for anchoring.",
+      "type": "string"
+    },
+    "page_hint": {
+      "description": "Page the reviewer believed the quote is on. Hint for the anchorer only.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "quote": {
+      "$ref": "common.schema.json#/$defs/Quote"
+    },
+    "proposed_edits": {
+      "description": "Minimal fixes. One issue may need edits in several places; each edit carries its own quote.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProposedEdit"
+      }
+    },
+    "needs_author": {
+      "description": "Non-empty when the issue cannot be solved by rewriting alone (needs new experiments, data or citations). Such issues are excluded from the auto-revise loop.",
+      "type": "string"
+    },
+    "anchor_status": {
+      "description": "Result of anchoring the main quote in the current revision. 'pending' until the anchorer has run. Same meaning as Anchor.status: exact = after normalization (only what ADR 0011 allows: NFKC, ligatures, line-end hyphenation, whitespace, punctuation width) the quote equals contiguous text in the document character for character. Any wildcard/gap (e.g. a model writing $x$ for a rendered formula) or edit distance makes it fuzzy, with score < 1. unlocated = no acceptable match.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "exact",
+        "fuzzy",
+        "unlocated"
+      ]
+    },
+    "status": {
+      "description": "User decision only: open/accepted/rejected/dismissed. Legacy applied remains readable but must not be newly written. Applied state is derived for the viewed revision.",
+      "type": "string",
+      "enum": [
+        "open",
+        "accepted",
+        "rejected",
+        "applied",
+        "dismissed"
+      ]
+    },
+    "handled": {
+      "description": "The user has dealt with this issue (the board's checkbox). Independent of `status`: status is the user's judgement (accepted / rejected) and whether a patch was applied; handled is whether the user is done with it, e.g. after fixing it in their own editor. Absent = false. Never set status to applied or dismissed from the checkbox.",
+      "type": "boolean"
+    },
+    "handled_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "consensus": {
+      "description": "Filled by the AC in cross review.",
+      "type": "string",
+      "enum": [
+        "consensus",
+        "partial",
+        "disputed",
+        "single"
+      ]
+    },
+    "sources": {
+      "description": "Cross review: the original reviewer issues merged into this one. Model names are NOT exposed to the AC; the AC only sees reviewer aliases.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reviewer_id",
+          "issue_id"
+        ],
+        "properties": {
+          "reviewer_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "issue_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rebuttal": {
+      "$ref": "#/$defs/Rebuttal"
+    },
+    "language": {
+      "$ref": "common.schema.json#/$defs/Language"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "applied_in_revision": {
+      "$ref": "common.schema.json#/$defs/AppliedInRevision"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ProposedEdit": {
+      "title": "ProposedEdit",
+      "description": "A minimal fix (改前/改后). `before` must be text that exists in the paper; `quote` locates it (defaults to {exact: before} when omitted).",
+      "type": "object",
+      "required": [
+        "id",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "type": "string"
+        },
+        "quote": {
+          "$ref": "common.schema.json#/$defs/Quote"
+        },
+        "where_hint": {
+          "description": "Human-readable location, display only.",
+          "type": "string"
+        },
+        "note": {
+          "description": "When to use this fix, shown with it (e.g. 'if there is no time for the experiment'). Display only.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Rebuttal": {
+      "title": "Rebuttal",
+      "description": "Auto-revise loop: the writer agent declines to change and argues why; the AC rules on it.",
+      "type": "object",
+      "required": [
+        "text",
+        "by",
+        "at"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "$ref": "common.schema.json#/$defs/Actor"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "verdict": {
+          "description": "upheld = rebuttal accepted, issue dismissed; overruled = must be fixed next round.",
+          "type": "string",
+          "enum": [
+            "upheld",
+            "overruled"
+          ]
+        },
+        "ruling": {
+          "description": "AC's reasoning.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

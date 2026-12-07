@@ -1,0 +1,290 @@
+/* Assistant cards (layout-plan.html 2 and 5; Max): a white card, 1px line, 14px radius; a title line, key-value rows
+   in a 64px label column, the changes red removed / green added and wrapping, then the buttons. */
+
+.card {
+  margin: 6px 0 10px;
+  padding: 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 8px;
+  margin: 10px 0;
+  font-size: 12.5px;
+}
+
+.rows dt { color: var(--dsw-alias-label-secondary); }
+.rows dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+.reviewRows { grid-template-columns: 72px minmax(0, 1fr); align-items: center; }
+/* The review card's buttons sit under its rows, not stuck to the panel's bottom over them: `.buttons` (sticky, below)
+   comes later in this sheet, so the static rule needs the higher specificity (Max 0a63f638 2, #底座:#52). */
+.buttons.reviewButtons { position: static; }
+.reviewReceipt { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.reviewReceipt > svg { flex: none; color: var(--dsw-alias-state-success-primary); }
+.reviewReceipt > .link { margin-inline-start: auto; }
+
+/* A long change scrolls inside the card, so its buttons always show (Max). */
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(24vh, 280px);
+  margin: 0 0 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.code { font-family: var(--ds-font-family-code); font-size: 12px; }
+
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.removed,
+.added {
+  padding: 2px 6px;
+  border-radius: var(--dsw-radius-xs);
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.removed {
+  background: var(--pp-danger-surface);
+  color: var(--dsw-alias-state-error-primary);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent);
+}
+
+.added {
+  background: var(--pp-success-surface);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+/* The button row stays at the bottom of the dock while its card is in view, however tall the card is. */
+.buttons {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.primary,
+.secondary,
+.plain {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.secondary {
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l4);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+
+.plain {
+  border: var(--pp-line-width) solid transparent;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.plain:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Saved / started: one line with a green tick; declined: one muted line. */
+.folded {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+}
+
+.muted { color: var(--dsw-alias-label-tertiary); }
+
+.check { flex: none; color: var(--dsw-alias-state-success-primary); }
+
+.link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reason {
+  margin: 6px 0 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.dismiss {
+  flex: none;
+  margin-left: 4px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.folded .link { margin-left: auto; }
+.folded .link + .dismiss { margin-left: 4px; }
+.folded > span:not(.grow) + .dismiss { margin-left: auto; }
+
+/* A waiting card that is not the newest: one line, click to open (Max). */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 7px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A grey line on top of a card (一键修改 left some changes to the assistant). */
+.notice {
+  margin: -2px 0 8px;
+  color: var(--dsw-alias-text-secondary, inherit);
+  font-size: 12.5px;
+}
+
+/* Accepted, saved (Max accept-save-v1 2): the line's text takes the room, a grey count after it. */
+.grow {
+  flex: 1;
+  min-width: 0;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.small {
+  margin-left: 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.folded .grow + .link { margin-left: 0; }
+
+/* The unsaved mark: the accent dot the draft bar and the comment tags use. */
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-link);
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.link:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* An accepted card opened: a head line, then each change with its own 撤销 / 恢复. */
+.opened {
+  padding: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+
+.openHead,
+.openRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.openHead {
+  padding: 9px 12px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l1);
+}
+
+.openRow { padding: 7px 12px; }
+.openRow + .openRow { border-top: var(--pp-line-width) solid var(--dsw-alias-border-l1); }
+.openRow .change { flex: 1; min-width: 0; font-size: 11.5px; }
+.openRow .link { margin-left: 0; }
+.opened > .reason { margin: 0; padding: 7px 12px; }
+
+.undone .change { opacity: 0.45; }
+
+/* A change that no longer fits the draft: amber, and it cannot be accepted on its own. */
+.conflictChange {
+  padding: 2px 6px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--pp-warning-surface);
+}
+
+.warnLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -2px 0 8px;
+  padding: 7px 9px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-warning-surface);
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.warnLine > svg { flex: none; margin-top: 2px; }

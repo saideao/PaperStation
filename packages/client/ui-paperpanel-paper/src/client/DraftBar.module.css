@@ -1,0 +1,379 @@
+/* The draft bar (Max accept-save-v1 3): 48px under the reading column, the source pane's old bar's look; the count
+   is an accent pill that opens the change list above the bar. */
+
+.wrap {
+  position: relative;
+  flex: none;
+  container: pp-draft / inline-size;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px 0 14px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+}
+
+.version {
+  flex: none;
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+/* 四-14: in a narrow column (English beside the comments panel) 「Version 1 ·」 gives way, so 「Save as version 2」 stays
+   inside the column; the header's version menu still names the version. */
+@container pp-draft (max-width: 470px) {
+  .version,
+  .version + .sep { display: none; }
+}
+
+.sep {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.text,
+.failed {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failed { color: var(--dsw-alias-state-error-primary); }
+
+.grow { flex: 1; min-width: 0; }
+
+.count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: color-mix(in srgb, var(--dsw-alias-link) 12%, transparent);
+  color: var(--dsw-alias-link);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.restored {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline,
+.primary {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.outline {
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--pp-line-width) var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-primary);
+}
+
+.primary {
+  border: 0;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.outline:disabled,
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.link {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-link);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The saved version's page preview: building (a spinner), or failed with its details above the bar. */
+.previewNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+}
+
+.close {
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.details {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  width: min(420px, calc(100% - 24px));
+  padding: 10px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.detailsText {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detailsFoot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.check {
+  flex: none;
+  color: var(--dsw-alias-state-success-primary);
+}
+
+/* The change list: above the bar's left end, at most half the column high, scrolling inside. */
+.list {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100% - 24px));
+  max-height: min(50vh, 420px);
+  overflow: hidden;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font-size: 12.5px;
+}
+
+.listHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 12px 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.listTitle { color: var(--dsw-alias-label-secondary); }
+
+.listNote {
+  margin: 0;
+  padding: 2px 12px 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+  padding: 7px 12px;
+  border-top: var(--pp-line-width) solid var(--dsw-alias-border-l1);
+}
+
+.itemMain {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tag {
+  flex: none;
+  width: 62px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemWhere {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「改前 → 改后」 (Max 4c77f95f): each side truncates on its own, so both stay readable. */
+.itemWhat {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  line-height: 18px;
+}
+
+.itemBefore,
+.itemAfter {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemBefore {
+  color: var(--dsw-alias-label-tertiary);
+  text-decoration: line-through;
+}
+
+.arrow { flex: none; color: var(--dsw-alias-label-tertiary); }
+.itemWhere { color: var(--dsw-alias-label-tertiary); font-size: 11px; }
+
+.itemDiff {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0 71px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.removed,
+.added {
+  padding: 2px 6px;
+  border-radius: var(--dsw-radius-xs);
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.removed {
+  background: var(--pp-danger-surface);
+  color: var(--dsw-alias-state-error-primary);
+  text-decoration: line-through;
+}
+
+.added {
+  background: var(--pp-success-surface);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+/* The draft belongs to another version: a neutral strip, read only (Max 18eeb37c). */
+.bar[data-pp-draft-bar="other-version"] {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-layer-1));
+}
+
+/* The files cannot be read, or an older app's draft waits: amber (Max 12b58cfb, 52c64deb). */
+.bar[data-pp-draft-bar="source-unavailable"],
+.bar[data-pp-draft-bar="legacy"] {
+  background: var(--pp-warning-surface);
+}
+
+.bar[data-pp-draft-bar="legacy"] .failed,
+.bar[data-pp-draft-bar="source-unavailable"] .failed { color: var(--dsw-alias-state-warn-primary); }
+
+/* An older app's draft, read only: each file's path and text, 复制全部 and 丢弃 on top. */
+.legacy {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: min(50vh, 420px);
+  overflow: auto;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  background: var(--dsw-menu-surface-fill);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+}
+
+.legacyHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: var(--pp-line-width) solid var(--dsw-alias-border-l1);
+  background: var(--dsw-menu-surface-fill);
+}
+
+.legacyFile { padding: 8px 12px; }
+
+.legacyPath {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+}
+
+.legacyText {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

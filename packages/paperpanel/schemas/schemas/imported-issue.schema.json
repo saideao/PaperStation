@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.paperpanel.invalid/v0/imported-issue.schema.json",
+  "title": "ImportedIssue",
+  "type": "object",
+  "required": [
+    "id",
+    "review_id",
+    "reviewer_id",
+    "severity",
+    "category",
+    "title",
+    "attack",
+    "why",
+    "suggestion",
+    "proposed_edits",
+    "status",
+    "language",
+    "created_at",
+    "quotes",
+    "original_text",
+    "original_range",
+    "split_status",
+    "refs",
+    "scope"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "issue.schema.json#/properties/id"
+    },
+    "review_id": {
+      "$ref": "issue.schema.json#/properties/review_id"
+    },
+    "reviewer_id": {
+      "$ref": "issue.schema.json#/properties/reviewer_id"
+    },
+    "severity": {
+      "$ref": "common.schema.json#/$defs/Severity"
+    },
+    "category": {
+      "$ref": "issue.schema.json#/properties/category"
+    },
+    "effort": {
+      "$ref": "issue.schema.json#/properties/effort"
+    },
+    "title": {
+      "$ref": "issue.schema.json#/properties/title"
+    },
+    "attack": {
+      "$ref": "issue.schema.json#/properties/attack"
+    },
+    "why": {
+      "$ref": "issue.schema.json#/properties/why"
+    },
+    "suggestion": {
+      "$ref": "issue.schema.json#/properties/suggestion"
+    },
+    "location_hint": {
+      "$ref": "issue.schema.json#/properties/location_hint"
+    },
+    "page_hint": {
+      "$ref": "issue.schema.json#/properties/page_hint"
+    },
+    "proposed_edits": {
+      "description": "Minimal proposed fixes; shared ProposedEdit contract.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "issue.schema.json#/$defs/ProposedEdit"
+          },
+          {
+            "$ref": "advisor-import.schema.json#/$defs/AdvisorInsertionEdit"
+          }
+        ]
+      }
+    },
+    "needs_author": {
+      "$ref": "issue.schema.json#/properties/needs_author"
+    },
+    "anchor_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "exact",
+        "fuzzy",
+        "unlocated"
+      ],
+      "description": "Local issues only. Empty quotes require unlocated, never pending/exact/fuzzy. With nonempty quotes, pending is reserved for re-anchoring after a revision change; after anchoring, unlocated if any quote is unlocated, otherwise fuzzy if any fuzzy, otherwise exact. Individual anchors preserve each quote result. Items awaiting initial analysis are ImportDraftIssue, without anchor_status."
+    },
+    "status": {
+      "$ref": "issue.schema.json#/properties/status"
+    },
+    "handled": {
+      "$ref": "issue.schema.json#/properties/handled"
+    },
+    "handled_at": {
+      "$ref": "issue.schema.json#/properties/handled_at"
+    },
+    "consensus": {
+      "$ref": "issue.schema.json#/properties/consensus"
+    },
+    "sources": {
+      "description": "Cross review: the original reviewer issues merged into this one. Model names are NOT exposed to the AC; the AC only sees reviewer aliases.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reviewer_id",
+          "issue_id"
+        ],
+        "properties": {
+          "reviewer_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "issue_id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rebuttal": {
+      "$ref": "issue.schema.json#/properties/rebuttal"
+    },
+    "language": {
+      "$ref": "issue.schema.json#/properties/language"
+    },
+    "created_at": {
+      "$ref": "issue.schema.json#/properties/created_at"
+    },
+    "quotes": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Quote"
+      },
+      "description": "Paper quotations: exact and fuzzy are both accepted by the anchorer. Global issues have no quotes or anchors. Local issues retain quotes even if unlocated. P15-35 verifies Anchor.quote_index bounds against this array."
+    },
+    "original_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Locate original_text in the imported source using matchQuote; accept only status === exact. Its start/end are normalized offsets: first convert with index.toSource(start, end), then store source.slice(sourceStart, sourceEnd) and original_range {start: sourceStart, end: sourceEnd}. Preserve original whitespace, never store the model string. ADR 0011 normalization is allowed; fuzzy is not proof of verbatim text. Retry correction once, then preserve the entire blank-line-delimited paragraph with split_status whole_paragraph. P15-35 must verify source slicing, hash and parent identities against persisted data."
+    },
+    "original_range": {
+      "$ref": "#/$defs/OriginalRange"
+    },
+    "split_status": {
+      "type": "string",
+      "enum": [
+        "verbatim",
+        "whole_paragraph"
+      ]
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ImportReference"
+      }
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "local",
+        "global"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "docx_comment",
+        "docx_revision",
+        "pdf_annotation"
+      ]
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "advisor-import.schema.json#/$defs/AdvisorSourceId"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "advisor_evidence_id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "original_text_kind": {
+      "enum": [
+        "verbatim",
+        "type_description"
+      ]
+    },
+    "description_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "annotation_location": {
+      "$ref": "advisor-import.schema.json#/$defs/AdvisorAnnotationLocation"
+    },
+    "advisor_replies": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "title": "AdvisorReply",
+        "type": "object",
+        "required": [
+          "source_id",
+          "author",
+          "contents"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "advisor-import.schema.json#/$defs/AdvisorSourceId"
+          },
+          "author": {
+            "type": "string"
+          },
+          "contents": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "advisor_replies_truncated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "applied_in_revision": {
+      "$ref": "common.schema.json#/$defs/AppliedInRevision"
+    },
+    "reviewer_severity": {
+      "description": "The external reviewer's own weight for this comment (major / minor), when they wrote one. Kept apart from severity, which the lead reviewer (主审) sets.",
+      "type": "string",
+      "enum": [
+        "major",
+        "minor"
+      ]
+    },
+    "ac_verdict": {
+      "description": "Import review: the lead reviewer's (主审) verdict on this comment: agree, partial (partly agree), disagree, author_call (the author has to decide: it depends on things outside the manuscript).",
+      "type": "string",
+      "enum": [
+        "agree",
+        "partial",
+        "disagree",
+        "author_call"
+      ]
+    },
+    "ac_reason": {
+      "description": "Import review: why the lead reviewer reached the verdict, in the comment language. Model text; never the reviewer's words.",
+      "type": "string",
+      "maxLength": 4000
+    },
+    "ac_evidence": {
+      "description": "Import review: manuscript passages the lead reviewer cites for the verdict, each verbatim (checked against the version's page text); located on demand, never highlighted as the comment's own place. Required with disagree.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "reply_point": {
+      "description": "Import review: one line the author can use when answering the reviewer (disagree and partial only).",
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "additionalProperties": false,
+  "description": "An external comment; original_text is authoritative reviewer speech. attack/why/suggestion are generated analysis, never substitutions for reviewer speech. Global issues have no anchor_status or anchors.",
+  "$defs": {
+    "OriginalRange": {
+      "title": "OriginalRange",
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "UTF-16 offsets into the unmodified imported text; half-open [start,end). end > start and span equals original_text.length. P15-35 additionally checks bounds and exact source equality."
+    },
+    "ImportReference": {
+      "title": "ImportReference",
+      "type": "object",
+      "required": [
+        "kind",
+        "label"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "section",
+            "figure",
+            "table",
+            "equation",
+            "line",
+            "page",
+            "appendix",
+            "reference"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

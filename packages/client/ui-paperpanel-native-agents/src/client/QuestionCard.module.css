@@ -1,0 +1,207 @@
+/* PaperStation native Agents: the question card in the dsh question-card look (blue strip), Max v1.1 section 4. */
+.root { outline: none; }
+
+.card {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-specific-input-major);
+  /* A scrolling child on this raised surface uses the raised scrollbar pair. */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  box-shadow: var(--dsw-shadow-lv2);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.stripText { flex: 1; }
+
+.pager {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .stop:hover:not(:disabled) { text-decoration: underline; }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 14px 16px 0;
+}
+
+.title {
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.description,
+.unsupported {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--pp-line-width) solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[data-chosen] {
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, transparent);
+}
+
+@media (hover: hover) {
+  .option:hover:not([data-chosen]) { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.dot,
+.box {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border: 1.5px solid var(--dsw-alias-label-tertiary);
+  box-sizing: border-box;
+}
+
+.dot { border-radius: 50%; corner-shape: round; }
+.box { border-radius: 3px; }
+
+.option[data-chosen] .dot {
+  border: 4px solid var(--dsw-alias-brand-primary);
+}
+
+.option[data-chosen] .box {
+  position: relative;
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary);
+}
+
+/* Max 201e77a7: a white tick, so a chosen box reads as ticked. */
+.option[data-chosen] .box::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dsw-alias-brand-primary-invert);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  content: '✓';
+}
+
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionLabel {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+.optionDescription {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.otherLabel {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+.number {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.otherInput,
+.textInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--dsw-alias-brand-primary);
+  border-radius: var(--dsw-radius-md);
+  outline: none;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+/* Max 201e77a7: the strip's dot in the strip's blue (the approval strip's is yellow). */
+.dot0 {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-brand-primary);
+}
+
+.dot0[data-answered] { opacity: 0.5; }
+
+/* The dsh secondary button: grey, regular weight. */
+.secondary {
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}

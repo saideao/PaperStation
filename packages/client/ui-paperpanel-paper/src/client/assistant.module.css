@@ -1,0 +1,92 @@
+/* The assistant in the 340px side panel (layout-plan.html 2): the embedded conversation fills the panel; the pale
+   indigo context strip sits above the composer card. */
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.empty {
+  padding: 24px 16px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 8px;
+  padding: 4px 6px 4px 9px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--pp-context-fill, color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent));
+  color: var(--pp-context-ink, var(--dsw-alias-brand-primary));
+  font-size: 12px;
+}
+
+.stripText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stripClear {
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* The cards above the composer: at most 45% of the panel, scrolling inside, 8px above the context strip (Max). */
+.cards {
+  max-height: 45vh;
+  margin: 0 0 8px;
+  overflow-y: auto;
+}
+
+/* The empty panel's two grey lines, a little above the middle (Max). */
+.hint {
+  position: absolute;
+  top: 32%;
+  right: 24px;
+  left: 24px;
+  z-index: 1;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hint p { margin: 0; }
+
+/* A message the page sent for the author did not go out (Max): one amber line under the strip, with 再试一次. */
+.unsent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+}
+
+.unsentRetry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
