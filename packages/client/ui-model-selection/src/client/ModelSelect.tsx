@@ -38,7 +38,6 @@ import type { ModelReasoningEffort, ModelSelection } from '@deepseek-ai/dsh-api-
 import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseFillRegular,
   IconDataOutlineRegular, IconWarningOutlineRegular, Input, isMobileDevice, rankByName, StateDot, Tag, Toast, Tooltip,
-  PAPERSTATION_API_PROVIDER, PaperStationModelKeyHint, paperStationKeyOnly,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ModelLabelOwner, ModelSelectInjected } from './slots.ts'
@@ -129,14 +128,9 @@ export function ModelSelect(
     '--dsh-model-anchor': `--dsh-model-${id.replaceAll(':', '')}`,
   }
 
-  const keyOnly = paperStationKeyOnly()
-  const apiGroup = keyOnly ? PAPERSTATION_API_PROVIDER : undefined
-  const groups = useMemo(() => orderModelProviders(state.groups).map((group) => {
-    const name = group.id === apiGroup ? t('paperstation.models.title') : modelProviderName(group, t)
-    return { ...group, provider: { id: group.id, name } }
-  }).sort((a, b) => Number(b.id === apiGroup) - Number(a.id === apiGroup)), [state.groups, apiGroup, t])
-  const showKeyHint = keyOnly && openSettings !== undefined && state.status === 'ready'
-    && !groups.some(group => group.id === PAPERSTATION_API_PROVIDER && group.models.length > 0)
+  const groups = useMemo(() => orderModelProviders(state.groups).map(group => ({
+    ...group, provider: { id: group.id, name: modelProviderName(group, t) },
+  })), [state.groups, t])
   // PaperStation 本机 Agent (#UI-design:#22, #23 Max v2): each local agent switched on in Settings and available is a group
   // of its own after the API-key ones, titled 「Claude Code · 你的订阅」, with every model the CLI lists — its own default
   // first, named 「默认模型」. Thinking levels are chosen where an API-key model's are.
@@ -328,7 +322,7 @@ export function ModelSelect(
     const viewport = groupsRef.current
     if (viewport === null) return
     return observeStickyMenuGroups(viewport)
-  }, [available, open, pane, filteredGroups, showKeyHint, query])
+  }, [available, open, pane, filteredGroups, query])
 
   useLayoutEffect(() => {
     const sub = subRef.current
@@ -352,7 +346,7 @@ export function ModelSelect(
   // conversation (the paper assistant's, or the main one's), found by the failure's element.
   useEffect(() => {
     const onRequest = (event: Event): void => {
-      const from = (event as CustomEvent<{ from?: Element }>).detail?.from
+      const from = (event as CustomEvent<{ from?: Element } | null>).detail?.from
       const root = rootRef.current
       if (root === null || !root.isConnected || from === undefined) return
       if ((from.closest('[data-pp-assistant]') ?? null) !== (root.closest('[data-pp-assistant]') ?? null)) return
@@ -673,17 +667,9 @@ export function ModelSelect(
             strokeLinecap="round" aria-hidden="true">
             <circle cx="8" cy="8" r="6.2" /><path d="M8 7.2v3.8" /><circle cx="8" cy="5" r=".4" fill="currentColor" />
           </svg>
-          <span className={css.noModelText}>
-            {keyOnly
-              ? t(noModelCard.closest('[data-pp-assistant]') === null ? 'paperstation.models.keyChat' : 'paperstation.models.keyAsk')
-              : t(noModelCard.closest('[data-pp-assistant]') === null ? 'notice.chat' : 'notice.ask')}
-          </span>
-          <button type="button" className={css.noModelAction}
-            onClick={() => {
-              if (keyOnly) openSettings('models', PAPERSTATION_API_PROVIDER)
-              else openSettings('models')
-            }}>
-            {t(keyOnly ? 'paperstation.models.openSettings' : 'notice.add')}
+          <span className={css.noModelText}>{t('notice.byok')}</span>
+          <button type="button" className={css.noModelAction} onClick={() => { openSettings('models') }}>
+            {t('notice.add')}
           </button>
         </div>,
         noModelCard,
@@ -821,13 +807,9 @@ export function ModelSelect(
                 onScroll={moreOf === null ? undefined : () => { setMoreOf(null) }}
                 role="menu"
                 aria-label={t('menu.model')}
-                hidden={!showKeyHint && filteredGroups.length === 0 && refreshButton === undefined}
+                hidden={filteredGroups.length === 0 && refreshButton === undefined}
               >
-                {showKeyHint && query === '' && <PaperStationModelKeyHint t={t} onOpenSettings={() => {
-                  close(false)
-                  openSettings('models', PAPERSTATION_API_PROVIDER)
-                }} />}
-                {(!showKeyHint || query !== '') && shownGroups.length === 0 && refreshButton !== undefined && state.status === 'ready'
+                {shownGroups.length === 0 && refreshButton !== undefined && state.status === 'ready'
                   && <MenuGroup label={t('menu.model')} action={refreshButton} />}
                 {shownGroups.map((group, index) => {
                   return (
@@ -920,11 +902,11 @@ export function ModelSelect(
                   )
                 })}
               </div>
-              {state.status === 'ready' && filteredGroups.length === 0 && (!showKeyHint || query !== '') && (
+              {state.status === 'ready' && filteredGroups.length === 0 && (
                 <div className={css.empty} role="status">{t(choices.length === 0 ? 'empty.models' : 'search.empty')}</div>
               )}
               {/* PaperStation community edition (Max 6faf4db5): no models yet, one grey line and 「添加模型…」 to Settings → 模型. */}
-              {state.status === 'ready' && !showKeyHint && choices.length === 0 && openSettings !== undefined && (
+              {state.status === 'ready' && choices.length === 0 && openSettings !== undefined && (
                 <button type="button" className={clsx(css.option, css.addModel)} data-pp-add-model
                   onClick={() => { close(false); openSettings('models') }}>
                   <span className={css.optionCopy}>{t('empty.add')}</span>

@@ -69,12 +69,12 @@ import { PiAiAdapter, type PiAiAdapterOptions } from './adapter.ts'
 import { authContextFrom, credentialStoreFrom } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
 import { assertServiceable, Config, resolveProfiles } from './config.ts'
-import type { ResolvedPiAiProviderProfile } from './config.ts'
+import type { Options, ResolvedPiAiProviderProfile } from './config.ts'
 import { discoverModels } from './discovery.ts'
 import type { StoredModelDiscoveryProfile } from './discovery.ts'
 import { registerPiAiFlows } from './login.ts'
 import { providerDefaultsOf } from './provider-data.ts'
-import { CN_PRESETS, PAPERSTATION_API_KEY_REF, PAPERSTATION_API_PROVIDER, PAPERSTATION_API_URL } from './cn-presets.ts'
+import { CN_PRESETS } from './cn-presets.ts'
 import type { PiAiRequestHeaderContext } from './types.ts'
 
 export { PiAiAdapter } from './adapter.ts'
@@ -129,7 +129,66 @@ declare module '@deepseek-ai/cordis' {
 }
 
 const NS = 'llm-pi-ai'
-const LEGACY_PAPERSTATION_API_URL = 'https://api.paperstation.app/v1'
+const RETIRED_PROVIDER = 'paperstation-api'
+const RETIRED_KEY = 'PAPERSTATION_API_KEY'
+const retiredHosts = new Set(['api.paperstation.app', 'api.paperstationai.com'])
+
+/** Match the former route id or either exact gateway hostname in a saved profile. */
+function retiredRoute(provider: string | undefined, baseURL: string | undefined): boolean {
+  const host = baseURL === undefined ? undefined : URL.parse(baseURL)?.hostname.replace(/\.$/u, '')
+  return provider === RETIRED_PROVIDER || (host !== undefined && retiredHosts.has(host))
+}
+
+/** Determine whether a surviving configuration still names a reference, using redacted settings metadata. */
+function usesReference(value: unknown, ref: string): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  if ('apiKeyEnv' in value && value.apiKeyEnv === ref) return true
+  return Object.values(value).some(child => usesReference(child, ref))
+}
+
+/** Remove the retired user-layer profiles and their unshared app-managed credential references. */
+function installRetiredProviderMigration(ctx: Context, settingsNs: string): void {
+  ctx.inject(['settings', 'credentials'], (child) => {
+    let pending = Promise.resolve()
+    let checkedOrphan = false
+    const active = (): boolean => child.fiber.state === FiberState.ACTIVE
+    const migrate = (): void => {
+      // The notification runs inside describe(). Serialize after the descriptor and revision have settled.
+      pending = pending.then(async () => {
+        if (!active()) return
+        const descriptors = child.settings.describe({ redactSecrets: true })
+        const view = descriptors.find(row => row.ns === settingsNs)
+        if (view === undefined) return
+        const effective = (view.value as Options | undefined)?.providers ?? {}
+        const saved = (view.user as Options | undefined)?.providers ?? {}
+        const retired = Object.keys(saved).filter(provider => retiredRoute(provider, effective[provider]?.baseURL))
+        if (retired.length === 0 && checkedOrphan) return
+        const survivors = Object.entries(effective).filter(([provider, profile]) => !retiredRoute(provider, profile.baseURL))
+        const refs = new Set([RETIRED_KEY])
+        for (const provider of retired) {
+          const ref = saved[provider]?.apiKeyEnv
+          if (ref !== undefined) refs.add(ref)
+        }
+        for (const ref of refs) {
+          if (survivors.some(([, profile]) => profile.apiKeyEnv === ref)
+            || descriptors.some(row => row.ns !== settingsNs && usesReference(row.value, ref))) continue
+          // Unset only the managed value. The migration never resolves or displays a credential.
+          await child.credentials.unset(credentialRef(ref))
+        }
+        checkedOrphan = true
+        if (retired.length > 0 && active()) {
+          await child.settings.mutate(settingsNs,
+            retired.map(provider => ({ op: 'unset', path: ['providers', provider] })), view.revision)
+        }
+      }).catch(() => { child.logger.warn('llm-pi-ai: could not remove the retired provider settings') })
+    }
+    child.on('settings/document-updated', (ns) => { if (ns === settingsNs) migrate() })
+    // The settings descriptor exists once the Loader has activated the owning entry.
+    void child.root.loader.await().then(migrate).catch(() => {
+      child.logger.warn('llm-pi-ai: could not start the retired provider migration')
+    })
+  })
+}
 
 /**
  * The registry captures these per route; a change here must re-register.
@@ -225,22 +284,9 @@ export function createContextPiAiAdapter(
 export function apply(ctx: Context, config: Config): void {
   const settingsNs = ctx.fiber.entry?.options.id ?? NS
   ctx.inject(['settings'], (child) => {
-    child.on('settings/document-updated', (ns) => {
-      if (ns !== settingsNs || config.providers.get()[PAPERSTATION_API_PROVIDER]?.baseURL !== LEGACY_PAPERSTATION_API_URL) return
-      // The event fires inside describe(). Wait for the revision and user layer to settle before editing.
-      void Promise.resolve().then(async () => {
-        if (child.fiber.state !== FiberState.ACTIVE) return
-        const settings = child.settings
-        const view = settings.describe({ redactSecrets: true }).find(row => row.ns === settingsNs)
-        const user = view?.user as import('./config.ts').Options | undefined
-        if (view === undefined || user?.providers?.[PAPERSTATION_API_PROVIDER]?.baseURL !== LEGACY_PAPERSTATION_API_URL) return
-        await settings.mutate(settingsNs, [
-          { op: 'set', path: ['providers', PAPERSTATION_API_PROVIDER, 'baseURL'], value: PAPERSTATION_API_URL },
-        ], view.revision)
-      }).catch(() => { child.logger.warn('llm-pi-ai: could not migrate the saved PaperStation API URL') })
-    })
     child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
   })
+  installRetiredProviderMigration(ctx, settingsNs)
   let lastRaw: ReturnType<Config['providers']['get']> | undefined
   let memoized: ReadonlyMap<string, ResolvedPiAiProviderProfile> | undefined
   /**
@@ -255,7 +301,10 @@ export function apply(ctx: Context, config: Config): void {
   const profiles = (): ReadonlyMap<string, ResolvedPiAiProviderProfile> => {
     const raw = config.providers.get()
     if (raw === lastRaw && memoized !== undefined) return memoized
-    const next = resolveProfiles(structuredClone(raw) as import('./config.ts').Options['providers'], 'deferred')
+    const configured = structuredClone(raw) as NonNullable<Options['providers']>
+    // Withdraw historic routes before settings cleanup so they cannot appear in the UI or run a request.
+    const next = resolveProfiles(Object.fromEntries(Object.entries(configured)
+      .filter(([provider, profile]) => !retiredRoute(provider, profile.baseURL))), 'deferred')
     lastRaw = raw
     memoized = next
     return next
@@ -264,10 +313,10 @@ export function apply(ctx: Context, config: Config): void {
   ctx.on('internal/config', (fiber, next) => {
     const raw: unknown = next()
     if (fiber !== ctx.fiber) return raw
-    const candidate = Config(raw as import('./config.ts').Options)
+    const candidate = Config(raw as Options)
     assertServiceable(
-      { providers: structuredClone(candidate.providers.get()) } as import('./config.ts').Options,
-      { providers: structuredClone(config.providers.get()) } as import('./config.ts').Options,
+      { providers: structuredClone(candidate.providers.get()) } as Options,
+      { providers: structuredClone(config.providers.get()) } as Options,
     )
     return raw
   })
@@ -302,14 +351,6 @@ export function apply(ctx: Context, config: Config): void {
   const auth = { credentials: credentialStoreFrom(ctx), authContext: authContextFrom(ctx) }
   const adapter = createContextPiAiAdapter(ctx, profiles, {
     resolveApiKey: (provider, profile) => resolveApiKey(provider, profile.apiKeyEnv),
-    requestTransport: request => request.provider === PAPERSTATION_API_PROVIDER ? {
-      fetch: (input, init) => {
-        const url = input instanceof Request ? input.url : String(input)
-        if (url !== PAPERSTATION_API_URL + '/chat/completions') throw new Error('PaperStation API endpoint mismatch')
-        return globalThis.fetch(input, { ...init, redirect: 'error' })
-      },
-      failure: () => undefined,
-    } : undefined,
     prepareHeaders: (request, headers) => ctx.waterfall('llm-pi-ai/request-headers', request, headers, () => headers),
     preparePayload: (request, payload) => ctx.waterfall('llm-pi-ai/request-payload', request, payload, () => payload),
     onReplayDegrade: ({ provider, model, reason }) => {
@@ -356,13 +397,10 @@ export function apply(ctx: Context, config: Config): void {
   ): StoredModelDiscoveryProfile | undefined => {
     if (provider === undefined) return undefined
     const profile = profiles().get(provider)
-    // The fixed PaperStation card can finish setup with a previously stored key
-    // even when there is no model profile yet.
-    if (profile === undefined && provider !== PAPERSTATION_API_PROVIDER) return undefined
-    const ref = provider === PAPERSTATION_API_PROVIDER ? credentialRef(PAPERSTATION_API_KEY_REF) : profile?.apiKeyEnv
+    if (profile === undefined) return undefined
     return {
-      headers: profile?.headers,
-      resolveApiKey: () => resolveApiKey(provider, ref),
+      headers: profile.headers,
+      resolveApiKey: () => resolveApiKey(provider, profile.apiKeyEnv),
     }
   }
   // Interrogating an endpoint is a configuration-time action over a draft, so
@@ -371,15 +409,13 @@ export function apply(ctx: Context, config: Config): void {
   // except the stored credential and deployment-owned headers: the curated UI
   // accepts neither, so an already-configured route supplies both inside the
   // Host rather than widening the discovery request.
-  ctx.llm.registerModelDiscovery(settingsNs, (request, signal) => discoverModels(
-    {
-      ...request,
-      ...request.provider === PAPERSTATION_API_PROVIDER
-        ? { baseURL: PAPERSTATION_API_URL, api: 'openai-completions' } : {},
-      ...signal === undefined ? {} : { signal },
-    },
-    () => storedDiscoveryProfile(request.provider),
-  ))
+  ctx.llm.registerModelDiscovery(settingsNs, (request, signal) => {
+    if (retiredRoute(request.provider, request.baseURL)) {
+      throw new LlmError('This provider is no longer available.', 'DISCOVERY_FAILED')
+    }
+    return discoverModels({ ...request, ...signal === undefined ? {} : { signal } },
+      () => storedDiscoveryProfile(request.provider))
+  })
   // Route effects bind to this apply fiber via the stable `ctx` reference,
   // even when a swap runs inside the scoped settings callback below. A bare
   // mount (zero routes) is the dormant posture: nothing registers until a

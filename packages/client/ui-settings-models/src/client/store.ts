@@ -11,7 +11,6 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {
   CredentialInfo, LlmConfigurableProvider, LlmNativeAuth, LlmProviderInfo, SettingsNamespaceView,
 } from '@deepseek-ai/dsh-api-remotes/client'
-import { PAPERSTATION_API_PROVIDER } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SettingsDescribeFace } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { paperStationUi } from './paperstation.ts'
@@ -87,7 +86,7 @@ export interface ProviderRow {
   accountAvailable?: boolean
   /** The directory entry (route id, display name, settings address, live state). */
   entry: ProviderDirectoryEntry
-  /** Whether the row appears among configured providers or is a fixed card. */
+  /** Whether the row appears among configured providers. */
   configured: boolean
   /** Whether the user can remove this row through Settings. */
   removable: boolean
@@ -131,7 +130,6 @@ export interface ModelsSettingsState {
  * @returns the derived reference name (e.g. `MINIMAX_CN_API_KEY`).
  */
 export function deriveKeyRef(provider: string): string {
-  if (provider === PAPERSTATION_API_PROVIDER) return 'PAPERSTATION_API_KEY'
   return `${provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_API_KEY`
 }
 
@@ -259,20 +257,15 @@ export class ModelsSettingsStore {
     const namespaces = new Map(views.map(view => [view.ns, view]))
     const rows: ProviderRow[] = providers.map((entry) => {
       const namespace = namespaces.get(entry.settingsNs)
-      // PaperStation ships this directory entry with a stable settings address.
-      // Its fixed card uses the very same path as the pre-existing user profile,
-      // so upgrades keep both the credential reference and the selected route.
-      const fixed = entry.provider === PAPERSTATION_API_PROVIDER
       const bundledDeepSeek = paperStationUi() && entry.provider === DEEPSEEK_OFFICIAL_PROVIDER
       const removed = bundledDeepSeek && this.schema.getPath(namespace?.value, [DEEPSEEK_REMOVED_FIELD]) === true
       const configured = namespace !== undefined && !removed
-        && (fixed || entry.settingsPath.length === 0 || this.schema.getPath(namespace.value, entry.settingsPath) !== undefined)
-      const removable = namespace !== undefined && !fixed
+        && (entry.settingsPath.length === 0 || this.schema.getPath(namespace.value, entry.settingsPath) !== undefined)
+      const removable = namespace !== undefined
         && (bundledDeepSeek ? !removed : entry.settingsPath.length > 0
           && this.schema.hasPath(namespace.user, entry.settingsPath)
           && !this.schema.hasPath(namespace.base, entry.settingsPath))
-      const apiKeyEnv = fixed ? deriveKeyRef(entry.provider)
-        : entry.provider === 'deepseek-account' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema)
+      const apiKeyEnv = entry.provider === 'deepseek-account' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema)
       return {
         entry,
         configured,

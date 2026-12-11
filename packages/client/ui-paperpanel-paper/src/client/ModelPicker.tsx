@@ -7,17 +7,16 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  MenuSurface, useDismissOnOutsidePointer, Tooltip, PAPERSTATION_API_PROVIDER, PaperStationModelKeyHint, paperStationKeyOnly,
+  MenuSurface, useDismissOnOutsidePointer, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ReviewModel } from './review-bridge.ts'
 import { DEFAULT_LOCAL_MODEL, isLocal, isMainLocalModel, localAgent, localModelName } from './local-agents.ts'
-import { openModelProviderSettings, openModelSettings } from './ModelNotice.tsx'
+import { openModelSettings } from './ModelNotice.tsx'
 import css from './ModelPicker.module.css'
 
 /** About the open menu's height (its rows scroll past 360px), to choose between opening down or up. */
 const MENU_ROOM = 420
-const PAPERSTATION_API_NAME = 'PaperStation API'
 
 /** One row of the menu. */
 export interface PickerItem {
@@ -50,23 +49,18 @@ export const modelKey = (model: { readonly provider: string; readonly model: str
  * @returns the groups.
  */
 export function reviewGroups(models: readonly ReviewModel[], t: PropsLocale<'paperpanelPaper'>['t']): readonly PickerGroup[] {
-  const api = models.filter(model => !isLocal(model.provider) && model.provider !== PAPERSTATION_API_PROVIDER)
+  const api = models.filter(model => !isLocal(model.provider))
   const local = models.filter(model => isLocal(model.provider))
   const apiItem = (model: ReviewModel): PickerItem => ({ key: modelKey(model), label: model.label })
   const groups: PickerGroup[] = []
-  const ownKeys = models.filter(model => model.provider === PAPERSTATION_API_PROVIDER)
-  if (ownKeys.length > 0) groups.push({
-    id: PAPERSTATION_API_PROVIDER,
-    title: paperStationKeyOnly() ? t('paperstation.models.title') : ownKeys[0]?.providerName ?? PAPERSTATION_API_NAME,
-    items: ownKeys.map(apiItem),
-  })
   if (local.length === 0) {
     const providers = [...new Set(api.map(model => model.provider))]
-    if (providers.length < 2) return [...groups, { id: 'api', items: api.map(apiItem) }]
-    return [...groups, ...providers.map((provider) => {
+    if (providers.length === 0) return []
+    if (providers.length === 1) return [{ id: 'api', items: api.map(apiItem) }]
+    return providers.map((provider) => {
       const rows = api.filter(model => model.provider === provider)
       return { id: provider, title: rows[0]?.providerName ?? provider, items: rows.map(apiItem) }
-    })]
+    })
   }
   // 本机 Agent (#23, Max v2; #24 owner via Cindy ab563b94): each agent a group 「Claude Code · 你的订阅」, its own default
   // first as 「默认模型」, then its main models; the others under 「更多模型 ›」. Chosen, a model reads 「Claude Sonnet 5.5 ·
@@ -221,11 +215,6 @@ export function ModelPicker(props: ModelPickerProps): ReactNode {
         >
           {/* The rows scroll inside, so the menu's material stays behind all of them. */}
           <div ref={scrollRef} className={css.scroll} onScroll={() => { setMoreOf(undefined) }}>
-            {manage && paperStationKeyOnly() && !groups.some(group => group.id === PAPERSTATION_API_PROVIDER)
-              && <PaperStationModelKeyHint t={t} onOpenSettings={() => {
-                setOpen(false)
-                openModelProviderSettings(PAPERSTATION_API_PROVIDER)
-              }} />}
             {groups.map((group, index) => {
               const items = group.items.map(item => renderItem(item, group, false))
               return (

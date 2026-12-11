@@ -41,7 +41,7 @@ PaperStation brings reading, reviewing, revising and versioning a manuscript int
 - **Word, LaTeX and PDF.** PDF-only manuscripts can be read and reviewed; writing changes back needs the Word or LaTeX source.
 - **Comments anchored to the text.** Every review comment points to a specific place in the manuscript.
 - **You decide every change.** AI never edits your manuscript directly. You confirm each edit card, and saved versions can be compared at any time.
-- **Your choice of model.** Use your own API key (such as DeepSeek or OpenAI), PaperStation API, or a Claude Code, Codex or CodeBuddy you have installed and signed in to.
+- **Your choice of model.** Use your own API key (such as DeepSeek or OpenAI) or connect to Claude Code, Codex or CodeBuddy you have installed and signed in to.
 - **Your manuscript stays on your computer.** Paper files are stored locally; manuscript content is sent only to the model service you choose, when you use it.
 - **macOS and Windows.** The application shell is open source under AGPL-3.0.
 
@@ -54,7 +54,7 @@ Download the macOS (Apple silicon) or Windows (x64) installer from [GitHub Relea
 
 ## Set up a model
 
-You can enter your own API key for a provider such as DeepSeek or OpenAI, use PaperStation API, an API aggregator co-operated by PaperStation and its partners, with usage-based billing (get a key from the [PaperStation console](https://paperstationai.com)), or connect to a locally installed Claude Code, Codex or CodeBuddy that you have already signed in to.
+You can enter your own API key for a provider such as DeepSeek or OpenAI, or connect to a locally installed Claude Code, Codex or CodeBuddy that you have already signed in to.
 
 ## TODO
 

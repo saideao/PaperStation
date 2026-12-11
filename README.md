@@ -41,7 +41,7 @@ PaperStation 把读稿、审稿、改稿和版本管理放进同一个桌面应�
 - **三种稿件都能用**：Word、LaTeX、PDF。只有 PDF 的稿件可以阅读和审稿，要写回改动需要 Word 或 LaTeX 源文件。
 - **意见落到原文**：每条审稿意见都对应稿件里的具体位置，不用自己去找是哪一句。
 - **每一处改动由你决定**：AI 不会直接改你的稿件，改稿卡逐条确认；存过的版本随时能比较。
-- **模型自己选**：填自己的 API key（如 DeepSeek、OpenAI），用 PaperStation API，或者接入本机已登录的 Claude Code、Codex、CodeBuddy。
+- **模型自己选**：填自己的 API key（如 DeepSeek、OpenAI），或者接入本机已登录的 Claude Code、Codex、CodeBuddy。
 - **稿件留在你的电脑上**：论文文件保存在本机；只有调用你选的模型时，稿件内容才会发给那个模型服务。
 - **macOS 和 Windows 都支持**，外壳代码以 AGPL-3.0 开源。
 
@@ -54,7 +54,7 @@ PaperStation 把读稿、审稿、改稿和版本管理放进同一个桌面应�
 
 ## 使用前准备一个模型
 
-你可以填写自己的 API key，例如 DeepSeek 或 OpenAI，或使用 PaperStation API（PaperStation 合作运营的 API 聚合站，按用量计费，key 在 [PaperStation 控制台](https://paperstationai.com) 获取），也可以接入本机已登录的 Claude Code、Codex 或 CodeBuddy。
+你可以填写自己的 API key，例如 DeepSeek 或 OpenAI，也可以接入本机已登录的 Claude Code、Codex 或 CodeBuddy。
 
 ## TODO
 

@@ -1026,26 +1026,3 @@ select.input {
   line-height: 20px;
   text-align: center;
 }
-
-.accountLink {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  color: var(--dsw-alias-link);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* PaperStation (Max local-agent-v1 1): 「自带 key」, small and grey, over the provider cards. */
-.groupLabel {
-  margin: 12px 0 -6px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
-}
-
-.groupLabel + .rows {
-  margin-top: 0;
-}

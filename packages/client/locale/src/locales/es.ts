@@ -3,12 +3,6 @@ import type { en } from './en.ts'
 
 /** Complete Spanish copy for the common namespace. */
 export const es = {
-  'paperstation.models.title': 'Modelos de PaperStation',
-  'paperstation.models.addKey': 'Añade una clave API en Ajustes para usar estos modelos',
-  'paperstation.models.keyChat': 'Añade una clave API de PaperStation u otro modelo para iniciar un chat.',
-  'paperstation.models.keyAsk': 'Añade una clave API de PaperStation u otro modelo para hacer una pregunta.',
-  'paperstation.models.keyReview': 'Añade una clave API de PaperStation u otro modelo para iniciar una revisión.',
-  'paperstation.models.openSettings': 'Abrir Ajustes',
   'paperstation.models.selectModel': 'Seleccionar modelo',
   'ok': 'OK',
   'cancel': 'Cancelar',

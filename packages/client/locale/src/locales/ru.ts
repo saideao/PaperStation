@@ -3,12 +3,6 @@ import type { en } from './en.ts'
 
 /** Complete Russian copy for the common namespace. */
 export const ru = {
-  'paperstation.models.title': 'Модели PaperStation',
-  'paperstation.models.addKey': 'Для работы добавьте ключ API в настройках',
-  'paperstation.models.keyChat': 'Чтобы начать чат, добавьте ключ API PaperStation или другую модель.',
-  'paperstation.models.keyAsk': 'Чтобы задать вопрос, добавьте ключ API PaperStation или другую модель.',
-  'paperstation.models.keyReview': 'Чтобы начать рецензирование, добавьте ключ API PaperStation или другую модель.',
-  'paperstation.models.openSettings': 'Открыть настройки',
   'paperstation.models.selectModel': 'Выбрать модель',
   'ok': 'OK',
   'cancel': 'Отмена',

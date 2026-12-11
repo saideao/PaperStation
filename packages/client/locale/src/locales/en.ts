@@ -2,12 +2,6 @@ import type { CommonKey } from './zh.ts'
 
 /** en base dictionary for the common namespace, checked complete against the zh key set. */
 export const en = {
-  'paperstation.models.title': 'PaperStation models',
-  'paperstation.models.addKey': 'Add an API key in Settings to use',
-  'paperstation.models.keyChat': 'Add a PaperStation API key or another model to start a chat.',
-  'paperstation.models.keyAsk': 'Add a PaperStation API key or another model to ask a question.',
-  'paperstation.models.keyReview': 'Add a PaperStation API key or another model to start a review.',
-  'paperstation.models.openSettings': 'Open Settings',
   'paperstation.models.selectModel': 'Select model',
   'ok': 'OK',
   'cancel': 'Cancel',

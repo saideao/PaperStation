@@ -274,7 +274,6 @@ if (location.protocol === `${SCHEME}:` && location.hostname === 'app' && process
     startReviewFromCard: (cardId: string, provider: string, model: string, draftChoice?: unknown) =>
       papers('startReviewFromCard', { cardId, provider, model, draftChoice }),
   })
-  contextBridge.exposeInMainWorld('paperStationConsole', () => ipcRenderer.invoke(DESKTOP_IPC.paperStationConsole))
   // PaperStation: Settings → 关于 → 开源许可. `text()` resolves { ok, text, chromium } (chromium: its notices exist);
   // `openChromium()` opens Chromium's original HTML notice in its own window.
   contextBridge.exposeInMainWorld('paperpanelLicenses', {

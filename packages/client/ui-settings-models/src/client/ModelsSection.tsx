@@ -23,7 +23,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconPlusOutlineRegular, Modal, PAPERSTATION_API_PROVIDER, SegmentedControl, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconPlusOutlineRegular, Modal, SegmentedControl, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsRenderSlots, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import type { LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
@@ -140,7 +140,7 @@ const COMMON_CATALOG = [DEEPSEEK_OFFICIAL_PROVIDER, 'deepseek', 'moonshotai-cn',
  * and 「通义千问」; the Token Plan and z.ai international entries below the divider say what they are. Brand names stay as
  * they are; the ones that need words are localised.
  */
-const PROVIDER_NAMES: Readonly<Record<string, string | ModelsKey>> = {
+const PROVIDER_NAMES: Readonly<Partial<Record<string, string>>> = {
   [DEEPSEEK_OFFICIAL_PROVIDER]: 'DeepSeek', 'deepseek': 'DeepSeek', 'moonshotai-cn': 'Kimi', 'moonshotai': 'providerKimiIntl', 'zhipu': 'providerZhipu',
   'dashscope': 'providerQwen', 'openai': 'OpenAI', 'anthropic': 'Anthropic', 'google': 'Gemini',
   'zai': 'providerZhipuIntl', 'qwen-token-plan-cn': 'providerQwenTokenPlan',
@@ -171,7 +171,6 @@ function renderProviderEditor({ target, row, ...props }: ProviderEditorRenderPro
     <ProviderEditor
       provider={target.provider}
       displayName={target.displayName}
-      hideTitle={target.provider === PAPERSTATION_API_PROVIDER}
       settingsPath={target.settingsPath}
       {...target.declared === true ? { declared: true } : {}}
       {...target.defaultBaseURL === undefined ? {} : { defaultBaseURL: target.defaultBaseURL }}
@@ -437,10 +436,8 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   // One fact decides both first-run postures on this page and the onboarding
   // step: whether the user already has a provider to talk to.
   const anyUsable = state.rows.some(providerUsable)
-  const fixed = state.rows.find(row => row.entry.provider === PAPERSTATION_API_PROVIDER && row.configured)
-  const otherRows = state.rows.filter(row => row.entry.provider !== PAPERSTATION_API_PROVIDER)
-  const configured = otherRows.filter(row => row.configured)
-  const configurable = otherRows.filter(row => state.namespaces.has(row.entry.settingsNs))
+  const configured = state.rows.filter(row => row.configured)
+  const configurable = state.rows.filter(row => state.namespaces.has(row.entry.settingsNs))
   const canRestoreDeepSeek = configurable.some(row => row.entry.provider === DEEPSEEK_OFFICIAL_PROVIDER && !row.configured)
   const addable: AddableRow[] = configurable.flatMap((row) => {
     // The catalog also has a pi-ai route called DeepSeek. While restoring the
@@ -547,7 +544,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       shipped one it also has a stored profile for, so the tag
                       follows its answer and stays off when it gives none. */}
                   {/* PaperStation: our own presets (智谱 GLM, 通义千问) are declared routes too, but not the user's. */}
-                  {row.entry.declared === true && row.entry.provider !== PAPERSTATION_API_PROVIDER
+                  {row.entry.declared === true
                     && !(paperStationUi() && PAPERSTATION_PRESETS.has(row.entry.provider))
                     ? <span className={styles['rowTag']}>{t('customTag')}</span>
                     : null}
@@ -595,7 +592,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                         ? (
                           <span className={styles['keyStatus']} data-pp-key-status="missing">
                             <span className={`${styles['credentialDot']} ${styles['credentialDotEmpty']}`} aria-hidden="true" />
-                            {t(row.entry.provider === PAPERSTATION_API_PROVIDER ? 'paperStationNoKey' : 'credentialNotFilled')}
+                            {t('credentialNotFilled')}
                           </span>
                         )
                         : null}
@@ -681,11 +678,6 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
             {providerCopy(t('savedProvider'), savedIdentity)}
           </p>
         )}
-      {fixed === undefined ? null : <>
-        <p className={styles['groupLabel']}>{fixed.entry.displayName}</p>
-        {renderRows([fixed])}
-      </>}
-      {paperStationUi() ? <p className={styles['groupLabel']}>{t('apiKeyGroup')}</p> : null}
       {configured.length > 0 ? renderRows(configured) : null}
       <div className={styles['addBlock']}>
         {addOpen

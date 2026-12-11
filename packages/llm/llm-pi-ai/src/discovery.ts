@@ -23,9 +23,8 @@
  * @module dsh-llm-pi-ai/discovery
  */
 
-import { PAPERSTATION_API_PROVIDER } from './cn-presets.ts'
 import { INVALID_CREDENTIAL_CODE, isModelAuthenticationFailure, LlmError, normalizeApiKey } from '@deepseek-ai/dsh-llm'
-import type { LlmDiscoveredModel, LlmModelDiscoveryOperation, LlmModelDiscoveryResult } from '@deepseek-ai/dsh-llm'
+import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@deepseek-ai/dsh-llm'
 import { attributionHeaders } from '@deepseek-ai/dsh-llm'
 import { catalogModels } from './catalog.ts'
 
@@ -94,7 +93,6 @@ interface ListingEntry {
   maxTokens?: unknown
   limit?: ListingLimit | null
   top_provider?: ListingTopProvider | null
-  supported_endpoint_types?: unknown
 }
 
 /** A positive integer field of a listing entry, or `undefined` when absent or unusable. */
@@ -190,7 +188,7 @@ async function readBounded(response: Response, url: string): Promise<string> {
  * a working endpoint's catalog. Missing names fall back to the adopted id so
  * the Web form receives a complete human-readable row.
  */
-function readListing(body: unknown, textOnly: boolean): LlmModelDiscoveryResult {
+function readListing(body: unknown): readonly LlmDiscoveredModel[] {
   const listing = body as { data?: unknown; models?: unknown } | null
   const data = listing?.data
   let listed: { readonly key?: string; readonly raw: unknown }[]
@@ -211,13 +209,10 @@ function readListing(body: unknown, textOnly: boolean): LlmModelDiscoveryResult 
       .map(([key, raw]) => ({ key, raw }))
   }
   const models: LlmDiscoveredModel[] = []
-  const textIds = new Set<string>()
   for (const { key, raw } of listed) {
     const entry = raw as ListingEntry | null
     const id = label(key, entry?.id)
     if (id === undefined) continue
-    const endpointTypes = entry?.supported_endpoint_types
-    if (textOnly && Array.isArray(endpointTypes) && endpointTypes.includes('text-generation')) textIds.add(id)
     const name = label(entry?.name, entry?.display_name, entry?.displayName) ?? id
     const contextWindow = capacity(
       entry?.contextWindow,
@@ -241,12 +236,7 @@ function readListing(body: unknown, textOnly: boolean): LlmModelDiscoveryResult 
       ...maxTokens === undefined ? {} : { maxTokens },
     })
   }
-  if (textIds.size === 0) return models
-  const excludedModelIds = [...new Set(models.map(model => model.id).filter(id => !textIds.has(id)))]
-  return excludedModelIds.length === 0 ? models : {
-    models: models.filter(model => textIds.has(model.id)),
-    excludedModelIds,
-  }
+  return models
 }
 
 /** One entry of a Gemini `GET /models` reply. */
@@ -325,14 +315,14 @@ export interface StoredModelDiscoveryProfile {
  * @param storedProfile - Host-owned headers and lazy credential resolution for
  *   the named route. It is read only on the path that reaches the network; the
  *   credential is resolved only when the draft carries none.
- * @returns eligible models in endpoint order and any explicitly excluded IDs.
+ * @returns eligible models in endpoint order.
  * @throws LlmError when the protocol has no readable listing, the endpoint
  *   refuses or fails the request, or the reply is not a model listing.
  */
 export async function discoverModels(
   request: LlmModelDiscoveryOperation,
   storedProfile?: () => StoredModelDiscoveryProfile | undefined,
-): Promise<LlmModelDiscoveryResult> {
+): Promise<readonly LlmDiscoveredModel[]> {
   // A catalog route already has its answer, and a better one: the installed
   // entries carry context windows and output caps no listing endpoint reports.
   if (request.provider !== undefined) {
@@ -392,7 +382,6 @@ export async function discoverModels(
     response = await fetch(url, {
       method: 'GET',
       headers,
-      ...request.provider === PAPERSTATION_API_PROVIDER ? { redirect: 'error' } : {},
       ...request.signal === undefined ? {} : { signal: request.signal },
     })
   } catch (error: unknown) {
@@ -428,5 +417,5 @@ export async function discoverModels(
   }
   return api === 'google-generative-ai'
     ? readGeminiListing(body)
-    : readListing(body, request.provider === PAPERSTATION_API_PROVIDER)
+    : readListing(body)
 }

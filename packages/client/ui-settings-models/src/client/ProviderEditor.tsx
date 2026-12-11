@@ -25,14 +25,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { openPaperStationConsole, PAPERSTATION_API_PROVIDER, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
 import {
   DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.tsx'
 import type { DeepSeekModelsValidationFailure } from './DeepSeekModelsEditor.tsx'
 import { apiKeyFailure } from './apiKey.ts'
 import { EditorFooter } from './EditorFooter.tsx'
-import { adoptDiscoveredModel, ModelListEditor } from './ModelListEditor.tsx'
+import { ModelListEditor } from './ModelListEditor.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import type { ReasoningEffortsFailure } from './ModelReasoningEfforts.tsx'
 import { DEEPSEEK_REMOVED_FIELD, deriveKeyRef, protocolChoices, reasoningLevelChoices } from './store.ts'
@@ -47,7 +47,6 @@ import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './Re
 import { paperStationUi } from './paperstation.ts'
 import styles from './ModelsSection.module.css'
 
-const PAPERSTATION_API_URL = 'https://api.paperstationai.com/v1'
 
 /** Per-adapter-family curated field sets (unknown namespaces get the hint alone). */
 type EditorLayout = 'deepseek' | 'pi-ai' | 'unknown'
@@ -231,8 +230,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const fallback = schema.getPath(namespace.value, settingsPath)
   const disabled = props.readOnly || busy
   const layout = layoutOf(namespace.ns)
-  const paperStationApi = props.provider === PAPERSTATION_API_PROVIDER
-  const keyRef = paperStationApi ? deriveKeyRef(props.provider) : refFor(schema, namespace, settingsPath, props.provider)
+  const keyRef = refFor(schema, namespace, settingsPath, props.provider)
   // The same schema read the create card makes, so the choices offered here
   // and there cannot drift apart: both come from the adapter's own `Config`.
   // Only the pi-ai layout has a per-route protocol for the read to find, and
@@ -309,9 +307,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // Naming the route lets an adapter that already describes it answer from
     // its own registry — better metadata, no network call, no endpoint needed.
     provider: props.provider,
-    ...paperStationApi
-      ? { baseURL: PAPERSTATION_API_URL, api: 'openai-completions' }
-      : { ...probeBaseURL === undefined ? {} : { baseURL: probeBaseURL }, ...probeApi === undefined ? {} : { api: probeApi } },
+    ...probeBaseURL === undefined ? {} : { baseURL: probeBaseURL },
+    ...probeApi === undefined ? {} : { api: probeApi },
     ...keyValue.length === 0 ? {} : { apiKey: keyValue },
   }
   /**
@@ -326,29 +323,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const profileDraft = clearsDerivedRef ? schema.deletePath(draft, ['apiKeyEnv']) : draft
     // A pi-ai profile names the conventional reference only when this page is
     // about to store a key. Otherwise the provider keeps its native auth path.
-    const finishSetupWithStoredKey = paperStationApi && props.credential?.configured === true && fallback === undefined
-      && keyRemoval === undefined && !schema.hasPath(profileDraft, ['models'])
-    let next = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
+    const next = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
       && stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv') === undefined
-      && (keyValue.length > 0 || finishSetupWithStoredKey)
+      && keyValue.length > 0
       ? schema.setPath(profileDraft, ['apiKeyEnv'], keyRef)
       : profileDraft
-    if (paperStationApi && (keyValue.length > 0 || finishSetupWithStoredKey)) {
-      const listed = await operations.discoverModels(ns, probe)
-      if (listed.kind === 'auth-required') return t('paperStationApiRejected')
-      if (listed.kind === 'refused') return listed.message
-      if (listed.models.length === 0) return t('fetchEmpty')
-      if (!schema.hasPath(next, ['models'])) {
-        next = schema.setPath(next, ['models'], listed.models.map(adoptDiscoveredModel))
-      } else if (listed.excludedModelIds !== undefined) {
-        const configured = modelDrafts(schema.getPath(next, ['models']))
-        const excluded = new Set(listed.excludedModelIds)
-        const kept = configured.filter(model => typeof model['id'] !== 'string' || !excluded.has(model['id']))
-        if (kept.length !== configured.length) {
-          next = schema.setPath(next, ['models'], kept.length > 0 ? kept : listed.models.map(adoptDiscoveredModel))
-        }
-      }
-    }
     if (props.credentialOnly !== true) {
       // The same checker gates the submit button, so a card cannot reach this
       // with a bad row; it stays because the schema check below would refuse
@@ -437,7 +416,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // What a hand-declared route names for itself and nothing else can supply.
     // A whole-section `llm-deepseek` profile is a composition fact with no
     // per-route identity for its schema to carry, hence the family test.
-    const ownsIdentity = family === 'pi-ai' && props.declared === true && !paperStationApi
+    const ownsIdentity = family === 'pi-ai' && props.declared === true
     const customModels = schema.getPath(draft, ['models'])
     const modelsOverridden = schema.hasPath(draft, ['models'])
     const models = modelDrafts(modelsOverridden ? customModels : inheritedModels())
@@ -451,7 +430,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // A named reference is the only credential the adapter reads for this
     // route. Without one, a catalog route authenticates the way the directory
     // reports, and a declared route sends no key at all.
-    const namedRef = paperStationApi ? keyRef : clearsDerivedRef
+    const namedRef = clearsDerivedRef
       ? stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv')
       : stringAt(fallback, 'apiKeyEnv')
     const nativeAuth = namedRef === undefined ? props.nativeAuth : undefined
@@ -509,11 +488,10 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       onReset: () => { setDraft(current => schema.deletePath(current, ['models'])) },
     }
     // Keep the first-use form on key setup until the models are saved.
-    const paperStationReady = paperStationApi && detectedRef !== undefined && fallback !== undefined
     const modelList = (
       <ModelListEditor
         {...catalogProps}
-        catalogProvider={props.declared === true || paperStationApi ? undefined : props.provider}
+        catalogProvider={props.declared === true ? undefined : props.provider}
         reasoningLevels={reasoning.levels}
         reasoningLevelsOnly={reasoning.levelsOnly}
         defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
@@ -563,21 +541,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
             {shownKeyFailure === undefined
               ? null
               : <p className={styles[protocolKeyMissing ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
-            {paperStationApi && <p className={styles['advancedHint']}>
-              {t('paperStationApiHint')}{' '}
-              <button type="button" className={styles['accountLink']} onClick={openPaperStationConsole}>
-                {t('paperStationApiCreateKey')}
-              </button>
-            </p>}
           </div>}
-        {paperStationReady && <div className={styles['field']}>
-          <span className={styles['fieldLabel']}>{t('baseUrl')}</span>
-          <span className={styles['advancedHint']}>
-            <code>{PAPERSTATION_API_URL}</code>{' · '}{t('paperStationApiFixed')}
-          </span>
-        </div>}
-        {paperStationReady && modelList}
-        {props.credentialOnly === true || paperStationApi ? null : <details
+        {props.credentialOnly === true ? null : <details
           className={styles['customized']}
           onToggle={(event) => { setCustomizedOpen(event.currentTarget.open) }}
         >
@@ -729,7 +694,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
           || (props.credentialOnly !== true && modelFailure !== undefined)
           || retryFailure !== undefined
           || shownKeyFailure !== undefined
-          || ((props.credentialRequired === true || paperStationApi && props.credential?.configured !== true) && keyValue.length === 0)}
+          || (props.credentialRequired === true && keyValue.length === 0)}
         submitLabelKey={props.submitLabelKey ?? 'apply'}
         submitBusyLabelKey={props.submitBusyLabelKey ?? 'applying'}
         cancelLabelKey={keyRemoval?.removed === true ? 'close' : props.cancelLabelKey ?? 'cancel'}

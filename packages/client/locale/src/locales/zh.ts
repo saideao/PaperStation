@@ -1,11 +1,5 @@
 /** zh base dictionary for the common namespace: cross-feature standard words. */
 export const zh = {
-  'paperstation.models.title': 'PaperStation 模型',
-  'paperstation.models.addKey': '在设置里填 API key 后可用',
-  'paperstation.models.keyChat': '填一个 PaperStation API key，或添加其他模型，才能开始对话。',
-  'paperstation.models.keyAsk': '填一个 PaperStation API key，或添加其他模型，才能提问。',
-  'paperstation.models.keyReview': '填一个 PaperStation API key，或添加其他模型，才能开始审稿。',
-  'paperstation.models.openSettings': '去设置',
   'paperstation.models.selectModel': '请选择模型',
   'ok': '确定',
   'cancel': '取消',

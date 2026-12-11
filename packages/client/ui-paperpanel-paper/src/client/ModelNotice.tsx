@@ -19,9 +19,6 @@ export function setOpenModelSettings(open: (provider?: string) => void): void { 
 /** Open Settings → 模型. */
 export function openModelSettings(): void { openModels() }
 
-/** Open a provider editor in Settings → 模型. */
-export function openModelProviderSettings(provider: string): void { openModels(provider) }
-
 function InfoGlyph(): ReactNode {
   return (
     <svg className={css.icon} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"

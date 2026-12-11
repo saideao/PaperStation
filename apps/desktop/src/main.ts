@@ -539,10 +539,6 @@ async function main(): Promise<void> {
     const host = backend.host
     return host === undefined ? Promise.reject(new Error('Desktop skills Host unavailable')) : host.paperpanel('skills.catalog', {})
   })
-  ipcMain.handle(DESKTOP_IPC.paperStationConsole, (event) => {
-    assertProductSender(event)
-    return shell.openExternal('https://paperstationai.com')
-  })
   // PaperPanel: this bridge is exposed only to the owning Desktop document under the native-Agent opt-in.
   installNativeAgentBridge(assertProductSender, (op, args) => {
     const host = backend.host

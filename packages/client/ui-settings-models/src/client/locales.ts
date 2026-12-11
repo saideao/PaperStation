@@ -2,18 +2,11 @@
 
 /** English strings (the key-set source of truth for this pair). */
 export const en = {
-  paperStationApiFixed: 'Fixed',
-  paperStationApiCreateKey: 'Get a key ↗',
-  paperStationApiHint: 'Create a key in the PaperStation console and paste it here. Usage is charged to your PaperStation balance.',
-  paperStationApiRejected: 'PaperStation did not accept this API key.',
   nav: 'Models',
   deepSeekAccount: 'DeepSeek Account',
   title: 'Models',
   intro: 'Enter your API keys to use models from the following providers.',
-  /** PaperStation (Max local-agent-v1 1): the label over the providers, above 「本机 Agent」. */
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Set up PaperStation API, your own API keys and local agents here.',
-  paperStationNoKey: 'No key',
+  introPaperStation: 'Connect models with your own API key.',
   edit: 'Edit',
   editProvider: 'Edit {provider}',
   remove: 'Delete',
@@ -199,17 +192,11 @@ export type ModelsKey = keyof typeof en
 
 /** Chinese strings (same keys as {@link en}). */
 export const zh: { [Key in keyof typeof en]: string } = {
-  paperStationApiFixed: '固定地址',
-  paperStationApiCreateKey: '获取 key ↗',
-  paperStationApiHint: '在 PaperStation 控制台创建 key，粘贴到这里就能用。费用从你的 PaperStation 账户余额扣。',
-  paperStationApiRejected: 'PaperStation 未接受这个 API 密钥。',
   nav: '模型',
   deepSeekAccount: 'DeepSeek 账号',
   title: '模型',
   intro: '填入各提供商的 API 密钥即可使用其模型。',
-  apiKeyGroup: '自带 key',
-  introPaperStation: 'PaperStation API、自带 key 的模型商和本机 Agent 都在这里设置。',
-  paperStationNoKey: '未填 key',
+  introPaperStation: '用你自己的 API Key 接入模型',
   edit: '编辑',
   editProvider: '编辑 {provider}',
   remove: '删除',
@@ -392,17 +379,11 @@ export const zh: { [Key in keyof typeof en]: string } = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
-  paperStationApiFixed: '固定',
-  paperStationApiCreateKey: 'キーを取得 ↗',
-  paperStationApiHint: 'PaperStation コンソールでキーを作成し、ここに貼り付けてください。利用料金は PaperStation の残高から差し引かれます。',
-  paperStationApiRejected: 'PaperStation がこの API キーを受け付けませんでした。',
   'nav': 'モデル',
   'deepSeekAccount': 'DeepSeekアカウント',
   'title': 'モデル',
   'intro': '以下のプロバイダーのモデルを使用するには、APIキーを入力してください。',
-  'apiKeyGroup': 'API keys',
-  introPaperStation: 'PaperStation API、自分の API キー、ローカルエージェントを設定します。',
-  paperStationNoKey: 'キー未入力',
+  introPaperStation: '自分の API キーでモデルに接続できます。',
   'edit': '編集',
   'editProvider': '{provider}を編集',
   'remove': '削除',
@@ -585,17 +566,11 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
-  paperStationApiFixed: 'Fija',
-  paperStationApiCreateKey: 'Obtener una clave ↗',
-  paperStationApiHint: 'Crea una clave en la consola de PaperStation y pégala aquí. El coste se descuenta de tu saldo de PaperStation.',
-  paperStationApiRejected: 'PaperStation no aceptó esta clave API.',
   nav: 'Modelos',
   deepSeekAccount: 'Cuenta DeepSeek',
   title: 'Modelos',
   intro: 'Ingrese sus claves API para usar modelos de los siguientes proveedores.',
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Configura PaperStation API, tus propias claves API y agentes locales.',
-  paperStationNoKey: 'Sin clave',
+  introPaperStation: 'Conecta modelos con tu propia clave API.',
   edit: 'Editar',
   editProvider: 'Editar {provider}',
   remove: 'Eliminar',
@@ -778,17 +753,11 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
-  paperStationApiFixed: 'Fixe',
-  paperStationApiCreateKey: 'Obtenir une clé ↗',
-  paperStationApiHint: 'Créez une clé dans la console PaperStation et collez-la ici. Le coût est déduit de votre solde PaperStation.',
-  paperStationApiRejected: 'PaperStation a refusé cette clé API.',
   nav: 'Modèles',
   deepSeekAccount: 'Compte DeepSeek',
   title: 'Modèles',
   intro: 'Entrez vos clés API pour utiliser les modèles des fournisseurs suivants.',
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Configurez PaperStation API, vos clés API et vos agents locaux.',
-  paperStationNoKey: 'Clé manquante',
+  introPaperStation: 'Connectez des modèles avec votre propre clé API.',
   edit: 'Modifier',
   editProvider: 'Modifier {provider}',
   remove: 'Supprimer',
@@ -971,17 +940,11 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
-  paperStationApiFixed: 'Fest',
-  paperStationApiCreateKey: 'Schlüssel holen ↗',
-  paperStationApiHint: 'Erstelle einen Schlüssel in der PaperStation-Konsole und füge ihn hier ein. Die Kosten werden von deinem PaperStation-Guthaben abgezogen.',
-  paperStationApiRejected: 'PaperStation hat diesen API-Schlüssel abgelehnt.',
   nav: 'Modelle',
   deepSeekAccount: 'DeepSeek-Konto',
   title: 'Modelle',
   intro: 'Geben Sie Ihre API-Schlüssel ein, um Modelle der folgenden Anbieter zu verwenden.',
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Richte PaperStation API, eigene API-Schlüssel und lokale Agenten ein.',
-  paperStationNoKey: 'Kein Schlüssel',
+  introPaperStation: 'Verbinde Modelle mit deinem eigenen API-Schlüssel.',
   edit: 'Bearbeiten',
   editProvider: 'Bearbeiten Sie {provider}',
   remove: 'Löschen',
@@ -1164,17 +1127,11 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
-  paperStationApiFixed: 'Фиксированный',
-  paperStationApiCreateKey: 'Получить ключ ↗',
-  paperStationApiHint: 'Создайте ключ в консоли PaperStation и вставьте его сюда. Плата за использование списывается с баланса PaperStation.',
-  paperStationApiRejected: 'PaperStation не принял этот ключ API.',
   nav: 'Модели',
   deepSeekAccount: 'DeepSeek Аккаунт',
   title: 'Модели',
   intro: 'Введите ключи API, чтобы использовать модели следующих поставщиков.',
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Настройте PaperStation API, собственные ключи API и локальных агентов.',
-  paperStationNoKey: 'Нет ключа',
+  introPaperStation: 'Подключайте модели со своим ключом API.',
   edit: 'Редактировать',
   editProvider: 'Редактировать {provider}',
   remove: 'Удалить',
@@ -1357,17 +1314,11 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
-  paperStationApiFixed: 'Fixo',
-  paperStationApiCreateKey: 'Obter uma chave ↗',
-  paperStationApiHint: 'Crie uma chave no console do PaperStation e cole-a aqui. O custo é descontado do seu saldo do PaperStation.',
-  paperStationApiRejected: 'O PaperStation não aceitou essa chave de API.',
   nav: 'Modelos',
   deepSeekAccount: 'DeepSeek Conta',
   title: 'Modelos',
   intro: 'Insira suas chaves API para usar modelos dos seguintes fornecedores.',
-  apiKeyGroup: 'API keys',
-  introPaperStation: 'Configure PaperStation API, suas chaves de API e seus agentes locais.',
-  paperStationNoKey: 'Sem chave',
+  introPaperStation: 'Conecte modelos com sua própria chave de API.',
   edit: 'Editar',
   editProvider: 'Editar {provider}',
   remove: 'Excluir',

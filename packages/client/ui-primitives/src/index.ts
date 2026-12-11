@@ -155,5 +155,3 @@ export type { MarkdownMenuTarget } from './markdown/MarkdownDelegate.tsx'
 
 export { ScrollToBottomButton } from './ScrollToBottomButton.tsx'
 export { isNearScrollEnd, isWithinScrollEnd, ScrollTailAnchor, scrollTailRoom, setScrollTailRoom } from './scroll-tail-anchor.ts'
-export { PAPERSTATION_API_PROVIDER, openPaperStationConsole, paperStationKeyOnly } from './paperstation-api.ts'
-export { PaperStationModelKeyHint } from './PaperStationModelKeyHint.tsx'

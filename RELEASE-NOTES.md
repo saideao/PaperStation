@@ -4,6 +4,10 @@
 
 PaperStation is an all-in-one platform for research and writing, helping you through the last mile to submission. Read, review, revise, and keep versions of your manuscript in one desktop app.
 
+## What's new in 0.1.2
+
+- **Bring your own API key.** Starting in 0.1.2, enter your own API key in **Settings → Models** to use online models. The previously built-in model service has been removed. When you upgrade, it and any custom entries that connect to the same service are deleted automatically, along with their saved keys (keys that other providers still use are kept). If your current model came from it, PaperStation switches to another model you've added; if you haven't added any, follow the prompt to add a model provider.
+
 ## What you can do in this release
 
 - **Read and review.** Open a Word (.docx) file, LaTeX project, or PDF and have AI read the whole manuscript. Click a review comment to jump to the passage it refers to. You can also run a cross-review with several AI reviewers, or import reviews from a journal or adviser and work through them next to the manuscript.

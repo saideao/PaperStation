@@ -6,9 +6,6 @@
  * Cross review (Max cross-review-v2 1): 「单人审稿 | 交叉审稿」 on top (the last choice is remembered); in cross the
  * dialog widens to 640 and the model line gives way to the review team (the AC and 2 to 8 reviewers).
  */
-import {
-  PAPERSTATION_API_PROVIDER, paperStationKeyOnly,
-} from '@deepseek-ai/dsh-client-ui-primitives'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
@@ -82,7 +79,6 @@ export function StartReviewDialog({ paper, version, onStarted, onClose, saveDraf
     localStorage.setItem(MODE_KEY, next)
   }
   const cross = mode === 'cross'
-  const keyOnly = paperStationKeyOnly()
   const noModel = choice !== undefined && choice.options.length === 0
   // Whether a model can call tools is known only once a run tries (Kai 8c1de656): a run that cannot stops with no_tools.
   const ready = cross ? team !== undefined : model !== undefined
@@ -198,9 +194,7 @@ export function StartReviewDialog({ paper, version, onStarted, onClose, saveDraf
         )}
         {failed && <p className={css.error} role="alert">{t('startReview.failed')}</p>}
         {noModel && <div className={css.notice}>
-          <ModelNotice text={t(keyOnly ? 'paperstation.models.keyReview' : 'model.add.review')}
-            action={t(keyOnly ? 'paperstation.models.openSettings' : 'model.add.action')}
-            provider={keyOnly ? PAPERSTATION_API_PROVIDER : undefined} />
+          <ModelNotice text={t('model.add.review')} action={t('model.add.action')} />
         </div>}
         <div className={css.footer} data-pp-model-picker-boundary>
           {!cross && !noModel && (

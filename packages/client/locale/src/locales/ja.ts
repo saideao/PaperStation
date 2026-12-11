@@ -3,12 +3,6 @@ import type { en } from './en.ts'
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
-  'paperstation.models.title': 'PaperStation モデル',
-  'paperstation.models.addKey': '設定で API キーを入力すると使えます',
-  'paperstation.models.keyChat': 'チャットを始めるには、PaperStation API キーを入力するか、別のモデルを追加してください。',
-  'paperstation.models.keyAsk': '質問するには、PaperStation API キーを入力するか、別のモデルを追加してください。',
-  'paperstation.models.keyReview': 'レビューを始めるには、PaperStation API キーを入力するか、別のモデルを追加してください。',
-  'paperstation.models.openSettings': '設定を開く',
   'paperstation.models.selectModel': 'モデルを選択',
   'ok': 'OK',
   'cancel': 'キャンセル',

@@ -19,14 +19,7 @@ export interface CnPreset {
   readonly models: readonly PiAiModelProfile[]
 }
 
-export const PAPERSTATION_API_PROVIDER = 'paperstation-api'
-export const PAPERSTATION_API_URL = 'https://api.paperstationai.com/v1'
-export const PAPERSTATION_API_KEY_REF = 'PAPERSTATION_API_KEY'
-
 export const CN_PRESETS: Readonly<Record<string, CnPreset>> = {
-  [PAPERSTATION_API_PROVIDER]: {
-    displayName: 'PaperStation API', baseURL: PAPERSTATION_API_URL, apiKeyEnv: PAPERSTATION_API_KEY_REF, models: [],
-  },
   zhipu: {
     displayName: '智谱 GLM',
     baseURL: 'https://open.bigmodel.cn/api/paas/v4',
@@ -62,10 +55,6 @@ export const CN_PRESETS: Readonly<Record<string, CnPreset>> = {
 export function withCnPreset(provider: string, profile: PiAiProviderProfile): PiAiProviderProfile {
   const preset = Object.hasOwn(CN_PRESETS, provider) ? CN_PRESETS[provider] : undefined
   if (preset === undefined) return profile
-  if (provider === PAPERSTATION_API_PROVIDER) return {
-    ...profile,
-    api: 'openai-completions', baseURL: preset.baseURL, displayName: preset.displayName, apiKeyEnv: preset.apiKeyEnv,
-  }
   return {
     api: 'openai-completions',
     displayName: preset.displayName,

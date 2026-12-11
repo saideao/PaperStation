@@ -26,7 +26,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { PAPERSTATION_API_PROVIDER } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { apiKeyFailure } from './apiKey.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
@@ -78,9 +77,7 @@ const BASE_URL_PLACEHOLDERS: Readonly<Record<string, ModelsKey>> = {
 export function routeFromName(name: string, taken: readonly string[]): string {
   const words = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/gu, '-').replace(/^-+|-+$/gu, '')
   const stem = words === '' ? 'custom' : /^[a-z]/u.test(words) ? words : `p-${words}`
-  // A fixed provider's name should report the collision, not suggest a
-  // second route with the same display name.
-  if (stem === PAPERSTATION_API_PROVIDER || !taken.includes(stem)) return stem
+  if (!taken.includes(stem)) return stem
   for (let n = 2; ; n += 1) if (!taken.includes(`${stem}-${String(n)}`)) return `${stem}-${String(n)}`
 }
 
@@ -155,7 +152,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const profileDisabled = disabled || committed
 
   const routeInvalid = route.length > 0 && !ROUTE_PATTERN.test(route)
-  const routeTaken = route === PAPERSTATION_API_PROVIDER || taken.includes(route)
+  const routeTaken = taken.includes(route)
   const normalizedBaseURL = baseURL.trim()
   const baseUrlInvalid = baseURL.length > 0 && !isHttpUrl(normalizedBaseURL)
   // Rows are checked by the same per-row validator the editor cards use, so a
