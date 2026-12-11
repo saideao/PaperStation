@@ -259,6 +259,8 @@ export interface Config {
    * and registers them the moment a settings section supplies profiles.
    */
   providers: Volatile<Record<string, PiAiProviderProfile>>
+  /** User-layer marker for the one-time PaperStation gateway cleanup. */
+  retiredProviderCleanupComplete: Volatile<boolean>
 }
 
 /** Plain options accepted by the provider resolver. */
@@ -393,6 +395,7 @@ const profile = z.object({
 /** Runtime schema for {@link Config}. */
 export const Config = z.object({
   providers: z.dict(profile).default({}).volatile(),
+  retiredProviderCleanupComplete: z.boolean().default(false).volatile(),
 })
 
 /**

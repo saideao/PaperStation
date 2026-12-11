@@ -54,7 +54,7 @@
  *
  * @module @deepseek-ai/dsh-llm-pi-ai
  */
-import type {} from '@deepseek-ai/dsh-settings'
+import type { SettingsPathOp } from '@deepseek-ai/dsh-settings'
 
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 
@@ -146,47 +146,39 @@ function usesReference(value: unknown, ref: string): boolean {
   return Object.values(value).some(child => usesReference(child, ref))
 }
 
-/** Remove the retired user-layer profiles and their unshared app-managed credential references. */
+/** Remove retired user-layer profiles and unshared managed references once per saved profile. */
 function installRetiredProviderMigration(ctx: Context, settingsNs: string): void {
   ctx.inject(['settings', 'credentials'], (child) => {
-    let pending = Promise.resolve()
-    let checkedOrphan = false
     const active = (): boolean => child.fiber.state === FiberState.ACTIVE
-    const migrate = (): void => {
-      // The notification runs inside describe(). Serialize after the descriptor and revision have settled.
-      pending = pending.then(async () => {
-        if (!active()) return
-        const descriptors = child.settings.describe({ redactSecrets: true })
-        const view = descriptors.find(row => row.ns === settingsNs)
-        if (view === undefined) return
-        const effective = (view.value as Options | undefined)?.providers ?? {}
-        const saved = (view.user as Options | undefined)?.providers ?? {}
-        const retired = Object.keys(saved).filter(provider => retiredRoute(provider, effective[provider]?.baseURL))
-        if (retired.length === 0 && checkedOrphan) return
-        const survivors = Object.entries(effective).filter(([provider, profile]) => !retiredRoute(provider, profile.baseURL))
-        const refs = new Set([RETIRED_KEY])
-        for (const provider of retired) {
-          const ref = saved[provider]?.apiKeyEnv
-          if (ref !== undefined) refs.add(ref)
-        }
-        for (const ref of refs) {
-          if (survivors.some(([, profile]) => profile.apiKeyEnv === ref)
-            || descriptors.some(row => row.ns !== settingsNs && usesReference(row.value, ref))) continue
-          // Unset only the managed value. The migration never resolves or displays a credential.
-          await child.credentials.unset(credentialRef(ref))
-        }
-        checkedOrphan = true
-        if (retired.length > 0 && active()) {
-          await child.settings.mutate(settingsNs,
-            retired.map(provider => ({ op: 'unset', path: ['providers', provider] })), view.revision)
-        }
-      }).catch(() => { child.logger.warn('llm-pi-ai: could not remove the retired provider settings') })
-    }
-    child.on('settings/document-updated', (ns) => { if (ns === settingsNs) migrate() })
-    // The settings descriptor exists once the Loader has activated the owning entry.
-    void child.root.loader.await().then(migrate).catch(() => {
-      child.logger.warn('llm-pi-ai: could not start the retired provider migration')
-    })
+    // The Loader must activate the settings entry before we can describe its user layer.
+    void child.root.loader.await().then(async () => {
+      if (!active()) return
+      const descriptors = child.settings.describe({ redactSecrets: true })
+      const view = descriptors.find(row => row.ns === settingsNs)
+      const saved = view?.user as Options | undefined
+      if (view === undefined || saved?.retiredProviderCleanupComplete === true) return
+
+      const effective = (view.value as Options | undefined)?.providers ?? {}
+      const retired = Object.keys(saved?.providers ?? {}).filter(provider => retiredRoute(provider, effective[provider]?.baseURL))
+      const retiredIds = new Set(retired)
+      const survivors = Object.entries(effective).filter(([provider]) => !retiredIds.has(provider))
+      const refs = new Set([RETIRED_KEY])
+      for (const provider of retired) {
+        const ref = saved?.providers?.[provider]?.apiKeyEnv
+        if (ref !== undefined) refs.add(ref)
+      }
+      for (const ref of refs) {
+        if (survivors.some(([, profile]) => profile.apiKeyEnv === ref)
+          || descriptors.some(row => row.ns !== settingsNs && usesReference(row.value, ref))) continue
+        // Unset only the managed value. The migration never resolves or displays a credential.
+        await child.credentials.unset(credentialRef(ref))
+      }
+      if (!active()) return
+      const ops: SettingsPathOp[] = retired.map(provider => ({ op: 'unset', path: ['providers', provider] }))
+      ops.push({ op: 'set', path: ['retiredProviderCleanupComplete'], value: true })
+      // Persist the marker in the same edit, including when a previous release left nothing to remove.
+      await child.settings.mutate(settingsNs, ops, view.revision)
+    }).catch(() => { child.logger.warn('llm-pi-ai: could not remove the retired provider settings') })
   })
 }
 
@@ -302,9 +294,7 @@ export function apply(ctx: Context, config: Config): void {
     const raw = config.providers.get()
     if (raw === lastRaw && memoized !== undefined) return memoized
     const configured = structuredClone(raw) as NonNullable<Options['providers']>
-    // Withdraw historic routes before settings cleanup so they cannot appear in the UI or run a request.
-    const next = resolveProfiles(Object.fromEntries(Object.entries(configured)
-      .filter(([provider, profile]) => !retiredRoute(provider, profile.baseURL))), 'deferred')
+    const next = resolveProfiles(configured, 'deferred')
     lastRaw = raw
     memoized = next
     return next
@@ -409,13 +399,9 @@ export function apply(ctx: Context, config: Config): void {
   // except the stored credential and deployment-owned headers: the curated UI
   // accepts neither, so an already-configured route supplies both inside the
   // Host rather than widening the discovery request.
-  ctx.llm.registerModelDiscovery(settingsNs, (request, signal) => {
-    if (retiredRoute(request.provider, request.baseURL)) {
-      throw new LlmError('This provider is no longer available.', 'DISCOVERY_FAILED')
-    }
-    return discoverModels({ ...request, ...signal === undefined ? {} : { signal } },
-      () => storedDiscoveryProfile(request.provider))
-  })
+  ctx.llm.registerModelDiscovery(settingsNs, (request, signal) =>
+    discoverModels({ ...request, ...signal === undefined ? {} : { signal } },
+      () => storedDiscoveryProfile(request.provider)))
   // Route effects bind to this apply fiber via the stable `ctx` reference,
   // even when a swap runs inside the scoped settings callback below. A bare
   // mount (zero routes) is the dormant posture: nothing registers until a
