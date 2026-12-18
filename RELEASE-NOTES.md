@@ -6,7 +6,7 @@ PaperStation is an all-in-one platform for research and writing, helping you thr
 
 ## What's new in 0.1.2
 
-- **Bring your own API key.** Starting in 0.1.2, enter your own API key in **Settings → Models** to use online models. The previously built-in model service has been removed. When you upgrade, it and any custom entries that connect to the same service are deleted automatically, along with their saved keys (keys that other providers still use are kept). If your current model came from it, PaperStation switches to another model you've added; if you haven't added any, follow the prompt to add a model provider.
+- **Bring your own API key.** Starting in 0.1.2, enter your own API key in **Settings → Models** to use online models.
 
 ## What you can do in this release
 
