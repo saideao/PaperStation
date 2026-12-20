@@ -56,6 +56,16 @@ Download the macOS (Apple silicon) or Windows (x64) installer from [GitHub Relea
 
 You can enter your own API key for a provider such as DeepSeek or OpenAI, or connect to a locally installed Claude Code, Codex or CodeBuddy that you have already signed in to.
 
+## Join the WeChat group
+
+Scan the QR code to join the "PaperStation 科研交流站" WeChat group for feedback, tips and release news.
+
+<p align="center">
+  <img src=".github/wechat-group.jpg" width="260" alt="QR code for the PaperStation WeChat group">
+</p>
+
+> WeChat group QR codes expire after 7 days. If this one has expired, open an [issue](https://github.com/saideao/PaperStation/issues) and we'll refresh it.
+
 ## TODO
 
 - [ ] **Word add-in**: review and revise with PaperStation directly in Word.

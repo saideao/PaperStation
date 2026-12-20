@@ -56,6 +56,16 @@ PaperStation 把读稿、审稿、改稿和版本管理放进同一个桌面应�
 
 你可以填写自己的 API key，例如 DeepSeek 或 OpenAI，也可以接入本机已登录的 Claude Code、Codex 或 CodeBuddy。
 
+## 加入微信交流群
+
+扫码加入「PaperStation 科研交流站」微信群，反馈问题、交流使用心得、第一时间获取更新。
+
+<p align="center">
+  <img src=".github/wechat-group.jpg" width="260" alt="PaperStation 科研交流站微信群二维码">
+</p>
+
+> 群二维码每 7 天更新一次；如果已过期，请在 [Issues](https://github.com/saideao/PaperStation/issues) 留言，我们会尽快更新。
+
 ## TODO
 
 - [ ] **Word 插件**：在 Word 里直接使用 PaperStation 审稿和改稿。
